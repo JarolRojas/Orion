@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-005] 2026-12-05 — Remove Super+Return Terminal Keybind (`feat/hyprland-lua-and-installer`) {#t-005}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-005]`) | **Plan:** `docs/plans/004-remove-super-return.md`
+- **Commits (immutable):** `61b9a9f` — `chore(hyprland): remove Super+Return terminal binding`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Removed redundant `SUPER + Return` binding from `hypr/hyprland.lua`; only `SUPER + T` launches the terminal.
+- **Attempt log:**
+  - Attempt 1/3: Removed exact line, passed `./tools/check-gates.sh`, committed `61b9a9f`.
+  - Architect audit: Verified full diff and `luac -p hypr/hyprland.lua`.
+- **Handoff notes for next AI:**
+  - Terminal keybind is exclusively `Super+T`.
+
 ## [T-004] 2026-12-05 — Update Hyprland Close & Terminal Keybinds (`feat/hyprland-lua-and-installer`) {#t-004}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-004]`) | **Plan:** `docs/plans/003-hyprland-keybinds.md`
 - **Commits (immutable):** `1a094c9` — `chore(hyprland): bind Super+Q to close window and Super+T to terminal`

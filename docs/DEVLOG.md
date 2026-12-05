@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-005] 2026-12-05 — Remove Super+Return Terminal Keybind (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Remove `Super+Return` terminal keybind so only `Super+T` opens the terminal.
+- **Solution summary:** Deleted the `SUPER + Return` binding from `hypr/hyprland.lua`.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/004-remove-super-return.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Keeps terminal launching strictly on `Super+T` without redundant bindings.
+- **Traceability:** `docs/ai-trace.md#t-005` | Plan: `docs/plans/004-remove-super-return.md` | Commits: `61b9a9f` (`chore(hyprland): remove Super+Return terminal binding`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User validates `./install.sh --update`, SDDM login, and Hyprland session on Arch before merging `feat/hyprland-lua-and-installer` into `main`.
+
 ## [T-004] 2026-12-05 — Update Hyprland Close & Terminal Keybinds (`feat/hyprland-lua-and-installer`)
 - **Requested task:** Change Hyprland keybinds so `Super+Q` closes the active window and `Super+T` (alongside `Super+Return`) opens the terminal.
 - **Solution summary:** Updated lines 116–118 of `hypr/hyprland.lua` to bind `SUPER + T` and `SUPER + Return` to `terminal_launcher()` and `SUPER + Q` to `hl.dsp.window.close()`.
