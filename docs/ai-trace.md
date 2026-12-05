@@ -2,6 +2,24 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-002] 2026-12-05 — Hyprland Native Lua Base & Arch Installer v1 (`feat/hyprland-lua-and-installer`) {#t-002}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-002]`) | **Plan:** `docs/plans/001-hyprland-lua-installer.md`
+- **Commits (immutable):** `355e14e` — `feat(hyprland): add native Lua config and Arch installer`
+- **Execution:** `Kimi (attempt 2/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Verified Hyprland `0.57.2-2` Lua API directly from `/usr/share/hypr/hyprland.lua` and `/usr/share/hypr/stubs/hl.meta.lua` (`hl.monitor`, `hl.env`, `hl.config`, `hl.curve`, `hl.animation`, `hl.window_rule`, `hl.layer_rule`, `hl.bind`, `hl.dsp.*`, `hl.on`).
+  - `hypr/orion_vars.lua` merges `~/.config/orion/hypr_vars.lua` via `pcall(dofile, ...)` so user customizations survive repo updates.
+  - `terminal_launcher()` in `hypr/hyprland.lua` tries `vars.terminal` then falls back through `ghostty`, `kitty`, `alacritty`, `foot`, `wezterm`, `xdg-terminal-exec` so uninstalling `ghostty` never breaks terminal keybinds.
+  - `install.sh` validates backup paths strictly against `$HOME/.config/hypr.orion-backup-*` before restoring on `--uninstall`, uses `pacman -S --needed`, and writes initial `~/.config/orion/settings.json` only if missing.
+  - Moonshot API (`https://api.moonshot.ai/anthropic`) returned 404 for `kimi-k3.1-pro[1m]` and 200 for `kimi-k3.1-pro`; updated `tools/run-coder.sh` to default to `kimi-k3.1-pro` and strip any trailing `[1m]`.
+- **Attempt log:**
+  - Attempt 1/3: `kimi-k3.1-pro` created `hypr/orion_vars.lua` and `hypr/hyprland.lua` before hitting `max_turns (12)`.
+  - Attempt 2/3: Completed `install.sh`, ran `./tools/check-gates.sh`, and committed `355e14e`.
+  - Architect audit: Verified full diff of all 3 files + `bash -n install.sh`, `./install.sh --help`, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Whenever a new system package, font, or CLI tool is introduced in Rust/UI tasks, add it to the `packages` array in `install.sh`.
+  - When `Cargo.toml` is added, extend `install.sh` (`install` and `--update`) to compile and install the `orion` binary into `~/.local/bin/orion` (or `/usr/local/bin/orion`).
+
 ## [T-001] 2026-12-05 — Installer, Bilingual i18n (`en`/`es`) & Flexible Workflow Rules (`docs/installer-i18n-rules`) {#t-001}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-001]`) | **Plan:** `N/A` (architect rules & living docs alignment)
 - **Commits (immutable):** `docs/installer-i18n-rules` — `docs(rules): add installer rule and bilingual en/es UI requirement`
