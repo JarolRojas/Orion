@@ -113,9 +113,9 @@ local function terminal_launcher()
 end
 
 local mainMod = "SUPER"
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal_launcher()))
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal_launcher()))
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal_launcher()))
-hl.bind(mainMod .. " + C", hl.dsp.window.close())
+hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(1))
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
