@@ -11,7 +11,7 @@ Flexible capability tracker. Milestones do not enforce a rigid order; features c
 - [x] Installer & bilingual (`en` default / `es`) project rules (`.agents/rules/installer.md`)
 
 ## Living Installer & Distribution (Continuous)
-- [ ] Beginner-proof idempotent `install.sh` (blank Arch ready, `pacman -S --needed`, language picker `en`/`es`, swappable `ghostty` default terminal, `--update`, `--uninstall`, safe `~/.config/hypr` backup & restore)
+- [x] Beginner-proof idempotent `install.sh` v1 (blank Arch ready, `pacman -S --needed`, language picker `en`/`es`, swappable `ghostty` default terminal, `--update`, `--uninstall`, safe `~/.config/hypr` backup & restore) — *updated continuously*
 - [ ] Arch `PKGBUILD` (AUR-ready for native `yay` / `pacman` installation and updates)
 
 ## Core Runtime, IPC, i18n & Hyprland Base
@@ -20,7 +20,7 @@ Flexible capability tracker. Milestones do not enforce a rigid order; features c
 - [ ] Single binary daemon + Unix socket IPC (`orion ping`, `toggle`, `launcher`, `settings`, `reload-css`, `quit`)
 - [ ] JSON settings (`~/.config/orion/settings.json`) and rotating error log (`~/.cache/orion/logs/error.log`)
 - [ ] Neutral glassmorphism CSS tokens (`assets/styles/tokens.css`, Dark/Light) + hot-reload
-- [ ] Native Lua Hyprland config (`hypr/hyprland.lua`, `orion_vars.lua`, floating-first + snapping + Alt+Tab, verified for Hyprland 0.57.2 Lua) + default wallpaper
+- [x] Native Lua Hyprland config (`hypr/hyprland.lua`, `orion_vars.lua`, floating-first + snapping + Alt+Tab, verified for Hyprland 0.57.2 Lua) *(default wallpaper pending)*
 
 ## Minimalist Top Bar (`ui/bar/`)
 - [ ] Transparent slim `gtk4-layer-shell` top bar (`32px`, `Layer::Top`, `--windowed` fallback)

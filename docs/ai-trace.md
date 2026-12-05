@@ -2,6 +2,104 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-008] 2026-12-06 — 100% Monitor Scale, Sharp XWayland & Keyboard Layout Setup (`feat/hyprland-lua-and-installer`) {#t-008}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-008]`) | **Plan:** `docs/plans/007-scale-xwayland-keyboard.md`
+- **Commits (immutable):** `19e2869` — `fix(hyprland): set 100% scale, sharp XWayland, and kb_layout setup`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `scale = "auto"` picked `1.25` on the user's laptop, causing blurry XWayland apps (Spotify) and reducing logical half-screen width below Spotify's ~800px minimum.
+  - Set `monitor_scale = 1` in `hypr/orion_vars.lua`, wired `scale = vars.monitor_scale`, and enabled `xwayland = { force_zero_scaling = true }` (verified in `HL.ConfigOpt.Xwayland` in `/usr/share/hypr/stubs/hl.meta.lua`).
+  - Added `detect_kb_layout()` and bilingual `kb_layout` prompt in `install.sh`, persisting `kb_layout` to `~/.config/orion/hypr_vars.lua` and initial `settings.json`.
+- **Attempt log:**
+  - Attempt 1/3: Updated all 3 files cleanly, passed `./tools/check-gates.sh`, committed `19e2869`.
+  - Architect audit: Verified full diff, `bash -n install.sh`, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Future `orion settings` should read/write `kb_layout` and `monitor_scale` in `settings.json` + `~/.config/orion/hypr_vars.lua`.
+
+## [T-007] 2026-12-06 — Simplify Floating Snap to Single-Arrow Actions (`feat/hyprland-lua-and-installer`) {#t-007}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-007]`) | **Plan:** `docs/plans/006-simplify-orion-snap.md`
+- **Commits (immutable):** `6ad9847` — `refactor(hyprland): simplify floating snap to single-arrow actions`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Live Arch testing showed simultaneous 2-arrow chords were unreliable/unnecessary when tiling mode already handles 3+ pane layouts.
+  - Removed `held` state and release binds; kept single-arrow floating snap (`up` maximize, `left`/`right` 50% full-height, `down` restore saved geometry or center) and tiled move.
+  - Fixed `mon.reserved` fallback indices to `[left, top, right, bottom]` and rounded resize/move coordinates with `math.floor`.
+- **Attempt log:**
+  - Attempt 1/3: Simplified `hypr/orion_snap.lua`, passed `./tools/check-gates.sh`, committed `6ad9847`.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - `hypr/orion_snap.lua` is now single-arrow only and ready for Orion's `32px` top bar reserved area.
+
+## [T-006] 2026-12-06 — Floating Window Snap Chords & Updated Keybinds (`feat/hyprland-lua-and-installer`) {#t-006}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-006]`) | **Plan:** `docs/plans/005-hyprland-snap-and-binds.md`
+- **Commits (immutable):** `3f87036` — `feat(hyprland): add floating snap chords and updated keybinds`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Verified native Hyprland 0.57.2 Lua APIs (`hl.bind` Lua callbacks + `{ release = true, ignore_mods = true }`, `hl.get_active_window()`, `hl.get_active_monitor()`, `hl.dispatch(hl.dsp.window.resize/move/center)`).
+  - `hypr/orion_snap.lua` tracks `held = { left, right, up, down }` so holding `Super` + any horizontal + vertical arrow snaps to the corresponding quarter regardless of press order, while single `Super+Up` always maximizes and `Super+Down` restores pre-snap geometry or centers.
+  - `Super+Ctrl+Left/Right` and `Super+Ctrl+Shift+Left/Right` use `r-1`/`r+1` for unlimited dynamic workspace navigation without mouse wheel bindings.
+- **Attempt log:**
+  - Attempt 1/3: Created `hypr/orion_snap.lua`, updated `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `3f87036`.
+  - Architect audit: Verified full diff + `luac -p hypr/*.lua`. Noted minor future refinement in `hypr/orion_snap.lua`: confirm `mon.reserved` index order (`[left, top, right, bottom]` vs `[top, bottom, left, right]`) and `math.floor` integer rounding once top bar reserved area is active or if runtime check flags it.
+- **Handoff notes for next AI:**
+  - Orion keybinds are now: `Super+T` (terminal), `Super+Q` (close), `Super+Space` (launcher), `Super+C` (island toggle), `Super+I` (settings), `Super+Ctrl(+Shift)+Left/Right` (workspaces).
+
+## [T-005] 2026-12-05 — Remove Super+Return Terminal Keybind (`feat/hyprland-lua-and-installer`) {#t-005}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-005]`) | **Plan:** `docs/plans/004-remove-super-return.md`
+- **Commits (immutable):** `61b9a9f` — `chore(hyprland): remove Super+Return terminal binding`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Removed redundant `SUPER + Return` binding from `hypr/hyprland.lua`; only `SUPER + T` launches the terminal.
+- **Attempt log:**
+  - Attempt 1/3: Removed exact line, passed `./tools/check-gates.sh`, committed `61b9a9f`.
+  - Architect audit: Verified full diff and `luac -p hypr/hyprland.lua`.
+- **Handoff notes for next AI:**
+  - Terminal keybind is exclusively `Super+T`.
+
+## [T-004] 2026-12-05 — Update Hyprland Close & Terminal Keybinds (`feat/hyprland-lua-and-installer`) {#t-004}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-004]`) | **Plan:** `docs/plans/003-hyprland-keybinds.md`
+- **Commits (immutable):** `1a094c9` — `chore(hyprland): bind Super+Q to close window and Super+T to terminal`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Updated `hypr/hyprland.lua` lines 116–118: `SUPER + T` and `SUPER + Return` invoke `terminal_launcher()`, `SUPER + Q` invokes `hl.dsp.window.close()`.
+- **Attempt log:**
+  - Attempt 1/3: Applied exact edit, passed `./tools/check-gates.sh`, committed `1a094c9` in 23s.
+  - Architect audit: Verified full diff and `luac -p hypr/hyprland.lua`.
+- **Handoff notes for next AI:**
+  - Keep `Super+Q` = close window and `Super+T` = terminal across all future docs and shortcuts.
+
+## [T-003] 2026-12-05 — Installer ANSI Colors & Automatic SDDM Setup (`feat/hyprland-lua-and-installer`) {#t-003}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-003]`) | **Plan:** `docs/plans/002-installer-colors-sddm.md`
+- **Commits (immutable):** `19671b1` — `feat(installer): add ANSI colors and SDDM display manager setup`
+- **Execution:** `Kimi (attempt 2/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - ANSI escape sequences use Bash `$'\033[...'` syntax and activate only when `[[ -t 1 && -z "${NO_COLOR:-}" ]]` so piped logs and `NO_COLOR=1` runs remain clean.
+  - `has_active_display_manager()` checks `systemctl is-enabled --quiet` across `display-manager.service`, `sddm.service`, `gdm.service`, `lightdm.service`, `greetd.service`, and `ly.service` so `sddm` is installed and enabled only on systems lacking a display manager.
+- **Attempt log:**
+  - Attempt 1/3: Added color helpers and SDDM logic before hitting `max_turns (12)` prior to wiring `print_banner`.
+  - Attempt 2/3: Wired `print_banner`, verified `./tools/check-gates.sh`, and committed `19671b1`.
+  - Architect audit: Verified full `git diff HEAD~1 -- install.sh`, `bash -n install.sh`, `./install.sh --help`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - SDDM theming can later be added as an optional step in `install.sh` without touching the existing display-manager preservation check.
+
+## [T-002] 2026-12-05 — Hyprland Native Lua Base & Arch Installer v1 (`feat/hyprland-lua-and-installer`) {#t-002}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-002]`) | **Plan:** `docs/plans/001-hyprland-lua-installer.md`
+- **Commits (immutable):** `355e14e` — `feat(hyprland): add native Lua config and Arch installer`
+- **Execution:** `Kimi (attempt 2/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Verified Hyprland `0.57.2-2` Lua API directly from `/usr/share/hypr/hyprland.lua` and `/usr/share/hypr/stubs/hl.meta.lua` (`hl.monitor`, `hl.env`, `hl.config`, `hl.curve`, `hl.animation`, `hl.window_rule`, `hl.layer_rule`, `hl.bind`, `hl.dsp.*`, `hl.on`).
+  - `hypr/orion_vars.lua` merges `~/.config/orion/hypr_vars.lua` via `pcall(dofile, ...)` so user customizations survive repo updates.
+  - `terminal_launcher()` in `hypr/hyprland.lua` tries `vars.terminal` then falls back through `ghostty`, `kitty`, `alacritty`, `foot`, `wezterm`, `xdg-terminal-exec` so uninstalling `ghostty` never breaks terminal keybinds.
+  - `install.sh` validates backup paths strictly against `$HOME/.config/hypr.orion-backup-*` before restoring on `--uninstall`, uses `pacman -S --needed`, and writes initial `~/.config/orion/settings.json` only if missing.
+  - Moonshot API (`https://api.moonshot.ai/anthropic`) returned 404 for `kimi-k3.1-pro[1m]` and 200 for `kimi-k3.1-pro`; updated `tools/run-coder.sh` to default to `kimi-k3.1-pro` and strip any trailing `[1m]`.
+- **Attempt log:**
+  - Attempt 1/3: `kimi-k3.1-pro` created `hypr/orion_vars.lua` and `hypr/hyprland.lua` before hitting `max_turns (12)`.
+  - Attempt 2/3: Completed `install.sh`, ran `./tools/check-gates.sh`, and committed `355e14e`.
+  - Architect audit: Verified full diff of all 3 files + `bash -n install.sh`, `./install.sh --help`, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Whenever a new system package, font, or CLI tool is introduced in Rust/UI tasks, add it to the `packages` array in `install.sh`.
+  - When `Cargo.toml` is added, extend `install.sh` (`install` and `--update`) to compile and install the `orion` binary into `~/.local/bin/orion` (or `/usr/local/bin/orion`).
+
 ## [T-001] 2026-12-05 — Installer, Bilingual i18n (`en`/`es`) & Flexible Workflow Rules (`docs/installer-i18n-rules`) {#t-001}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-001]`) | **Plan:** `N/A` (architect rules & living docs alignment)
 - **Commits (immutable):** `docs/installer-i18n-rules` — `docs(rules): add installer rule and bilingual en/es UI requirement`

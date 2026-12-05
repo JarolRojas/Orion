@@ -2,6 +2,69 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-008] 2026-12-06 — 100% Monitor Scale, Sharp XWayland & Keyboard Layout Setup (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Fix keyboard layout mismatch (`-` typing `/` due to default `us` layout), switch monitor scale from auto 125% to crisp 100%, and fix blurry/clipped XWayland rendering in Spotify.
+- **Solution summary:** Added `monitor_scale = 1` in `hypr/orion_vars.lua`, wired `scale = vars.monitor_scale` and `xwayland = { force_zero_scaling = true }` in `hypr/hyprland.lua`, and updated `install.sh` to auto-detect (`KEYMAP` in `/etc/vconsole.conf` + language fallback), prompt, validate, and persist `kb_layout` into `~/.config/orion/hypr_vars.lua` and initial `settings.json`.
+- **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/007-scale-xwayland-keyboard.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Eliminates fractional-scaling blur on XWayland apps and gives Spotify full logical width on half-screen snap, while allowing every Arch user to set their exact keyboard layout during install and override both `monitor_scale` and `kb_layout` later from `orion settings`.
+- **Traceability:** `docs/ai-trace.md#t-008` | Plan: `docs/plans/007-scale-xwayland-keyboard.md` | Commits: `19e2869` (`fix(hyprland): set 100% scale, sharp XWayland, and kb_layout setup`)
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (100% scale, sharp Spotify/XWayland, Spanish keyboard, single-arrow floating snap, colored installer + SDDM)`
+- **Next step:** User runs `./install.sh --update` (picking `es` keyboard layout) + `hyprctl reload` to verify 100% scale, sharp Spotify, and Spanish keyboard, then merge `feat/hyprland-lua-and-installer` into `main`.
+
+## [T-007] 2026-12-06 — Simplify Floating Snap to Single-Arrow Actions (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Remove simultaneous two-arrow corner chord tracking after live Arch testing showed issues with combined arrows, keeping clean single-arrow floating snapping alongside tiled mode.
+- **Solution summary:** Simplified `hypr/orion_snap.lua` by removing `held` state, release binds, and 4-corner branches while keeping `Super+Up` maximize, `Super+Left`/`Right` 50% full-height split, `Super+Down` restore-or-center, and tiled direction moves; fixed `mon.reserved` index order (`[left, top, right, bottom]`) and added `math.floor` integer rounding.
+- **Files touched:** `hypr/orion_snap.lua`, `docs/plans/006-simplify-orion-snap.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Eliminates multi-key chord glitches in floating mode while leaving multi-pane layouts cleanly to Hyprland's tiling mode, and ensures `mon.reserved` accurately respects Orion's future `32px` top bar.
+- **Traceability:** `docs/ai-trace.md#t-007` | Plan: `docs/plans/006-simplify-orion-snap.md` | Commits: `6ad9847` (`refactor(hyprland): simplify floating snap to single-arrow actions`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (single-arrow floating snap and tiled move working cleanly)`
+- **Next step:** User runs `hyprctl reload` in Hyprland to confirm single-arrow floating snap + SDDM login, then merge `feat/hyprland-lua-and-installer` into `main`.
+
+## [T-006] 2026-12-06 — Floating Window Snap Chords & Updated Keybinds (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Differentiate `Super+Arrows` between tiled mode (keep current move) and floating mode (maximize on `Up`, 50% full-height on `Left`/`Right`, restore saved geometry or center on `Down`, and simultaneous 3-key corner chords with `Super` + 2 arrows), add `Super+Ctrl+Left/Right` (+ `Shift`) unlimited workspace navigation without mouse wheel, and update Orion shortcuts (`Super+C` island, `Super+I` settings).
+- **Solution summary:** Added `hypr/orion_snap.lua` using Hyprland 0.57.2 native Lua callbacks (`hl.bind` press + `{ release = true, ignore_mods = true }`) to track simultaneous held arrow keys, compute monitor usable area, store per-window pre-snap geometry, and dispatch exact floating resize/move or tiled direction move. Wired `orion_snap.setup(mainMod, vars)`, `Super+Ctrl(+Shift)+Left/Right`, `Super+C`, and `Super+I` in `hypr/hyprland.lua`.
+- **Files touched:** `hypr/orion_snap.lua`, `hypr/hyprland.lua`, `docs/plans/005-hyprland-snap-and-binds.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Native Lua press/release state enables true 3-key simultaneous corner snapping without sacrificing instant `Super+Up` maximize from half-screen, and keeps `Super+Arrows` seamless across floating and tiled windows.
+- **Traceability:** `docs/ai-trace.md#t-006` | Plan: `docs/plans/005-hyprland-snap-and-binds.md` | Commits: `3f87036` (`feat(hyprland): add floating snap chords and updated keybinds`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (single-arrow floating snap and tiled move working cleanly)`
+- **Next step:** User validates floating snapping, 3-key corner chords, and new keybinds live in Hyprland before merging `feat/hyprland-lua-and-installer` into `main`.
+
+## [T-005] 2026-12-05 — Remove Super+Return Terminal Keybind (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Remove `Super+Return` terminal keybind so only `Super+T` opens the terminal.
+- **Solution summary:** Deleted the `SUPER + Return` binding from `hypr/hyprland.lua`.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/004-remove-super-return.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Keeps terminal launching strictly on `Super+T` without redundant bindings.
+- **Traceability:** `docs/ai-trace.md#t-005` | Plan: `docs/plans/004-remove-super-return.md` | Commits: `61b9a9f` (`chore(hyprland): remove Super+Return terminal binding`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass); Arch check: `Verified in Arch`
+- **Next step:** User validates `./install.sh --update`, SDDM login, and Hyprland session on Arch before merging `feat/hyprland-lua-and-installer` into `main`.
+
+## [T-004] 2026-12-05 — Update Hyprland Close & Terminal Keybinds (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Change Hyprland keybinds so `Super+Q` closes the active window and `Super+T` (alongside `Super+Return`) opens the terminal.
+- **Solution summary:** Updated lines 116–118 of `hypr/hyprland.lua` to bind `SUPER + T` and `SUPER + Return` to `terminal_launcher()` and `SUPER + Q` to `hl.dsp.window.close()`.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/003-hyprland-keybinds.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Matches user's ergonomics (`Super+Q` to quit/close window, `Super+T` for terminal) and frees `Super+C` for future shortcuts.
+- **Traceability:** `docs/ai-trace.md#t-004` | Plan: `docs/plans/003-hyprland-keybinds.md` | Commits: `1a094c9` (`chore(hyprland): bind Super+Q to close window and Super+T to terminal`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass); Arch check: `Verified in Arch`
+- **Next step:** User validates SDDM + Hyprland session and keybinds on Arch, then merge `feat/hyprland-lua-and-installer` into `main`.
+
+## [T-003] 2026-12-05 — Installer ANSI Colors & Automatic SDDM Setup (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Add clean terminal colors to `install.sh` and automatically install/enable `sddm` so Arch boots directly into a graphical login screen (ready to be themed later) when no other display manager is enabled.
+- **Solution summary:** Updated `install.sh` with TTY-aware ANSI color helpers (`NO_COLOR` compliant), a clean `Orion Installer` banner, colorized bilingual `msg_info`/`msg_ok`/`msg_warn`/`msg_err` helpers, and `has_active_display_manager()` which installs and enables `sddm.service` only if no existing display manager (`display-manager`, `sddm`, `gdm`, `lightdm`, `greetd`, `ly`) is enabled.
+- **Files touched:** `install.sh`, `docs/plans/002-installer-colors-sddm.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Ensures a blank Arch Linux machine boots straight into a graphical login screen for Hyprland without overriding an existing user's display manager, leaving SDDM ready for future Orion macOS-glassmorphism login theming.
+- **Traceability:** `docs/ai-trace.md#t-003` | Plan: `docs/plans/002-installer-colors-sddm.md` | Commits: `19671b1` (`feat(installer): add ANSI colors and SDDM display manager setup`)
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `./install.sh --help` (pass); Arch check: `Verified in Arch (colored installer output and SDDM enabled)`
+- **Next step:** User re-runs `./install.sh --update` to see colors + enable SDDM, reboots into SDDM -> Hyprland, and confirms merge into `main`.
+
+## [T-002] 2026-12-05 — Hyprland Native Lua Base & Arch Installer v1 (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Build Orion's initial Hyprland 0.57.2 native Lua configuration (`hypr/hyprland.lua`, `hypr/orion_vars.lua`) and beginner-proof Arch Linux installer (`install.sh`) with `ghostty` as swappable default terminal, bilingual (`en`/`es`) prompts, and safe `~/.config/hypr` backup/restore.
+- **Solution summary:** Added `hypr/orion_vars.lua` (default glassmorphism geometry/colors + safe `pcall(dofile, ...)` merge of `~/.config/orion/hypr_vars.lua`), `hypr/hyprland.lua` (native `hl.*` API, floating-first `orion-float-all`, Kawase blur `hl.layer_rule` for Orion overlays only, swappable terminal fallback launcher, workspace/window/media/Orion IPC keybinds, guarded `orion` autostart), and `install.sh` (bilingual `en`/`es`, `pacman -S --needed`, `ghostty`/`kitty`/`alacritty`/`foot`/`none` choice, safe backup/symlink/restore, `--update`, `--uninstall`, `--non-interactive`). Also fixed `tools/run-coder.sh` default Kimi model ID to `kimi-k3.1-pro` (stripping `[1m]` suffix that Moonshot API rejects with 404).
+- **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/001-hyprland-lua-installer.md`, `tools/run-coder.sh`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`, `docs/ROADMAP.md`.
+- **Why / Future hooks:** Keeps `~/.config/orion/hypr_vars.lua` decoupled from tracked repo files so `orion settings` and `install.sh` can write user preferences cleanly; terminal launcher gracefully falls back if `ghostty` is removed; `install.sh` is ready to grow incrementally as Rust and UI dependencies are added.
+- **Traceability:** `docs/ai-trace.md#t-002` | Plan: `docs/plans/001-hyprland-lua-installer.md` | Commits: `355e14e` (`feat(hyprland): add native Lua config and Arch installer`)
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `./install.sh --help` (pass), `luac -p hypr/orion_vars.lua hypr/hyprland.lua` (pass); Arch check: `Verified in Arch (Hyprland 0.57.2 Lua session + Ghostty + installer)`
+- **Next step:** User tests `./install.sh` and Hyprland session on Arch, then merge `feat/hyprland-lua-and-installer` into `main` and begin the Rust crate scaffold + `core/i18n` + IPC.
+
 ## [T-001] 2026-12-05 — Installer, Bilingual i18n (`en`/`es`) & Flexible Workflow Rules (`docs/installer-i18n-rules`)
 - **Requested task:** Add a formal project rule for a beginner-proof, continuously updated Arch installer (`install.sh` + AUR `PKGBUILD`, safe `~/.config/hypr` backup/restore, swappable `ghostty` default terminal), require bilingual UI text (`en` default + `es`) across all rules, and relax roadmap ordering to a flexible capability tracker.
 - **Solution summary:** Created `.agents/rules/installer.md`, indexed it in `GEMINI.md`, updated language rules in `.agents/rules/{architecture,design-system,safety-errors}.md`, `CLAUDE.md`, and `.claude/rules/ui-design-system.md` for bilingual `en`/`es` (`en` default via `core::i18n`), and updated `docs/ROADMAP.md` and `docs/CHANGELOG.md`. Verified Hyprland `0.57.2-2` on Arch links against `liblua.so.5.5` with `/usr/share/hypr/hyprland.lua` and Lua stubs available.

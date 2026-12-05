@@ -52,7 +52,8 @@ if [[ -f "$HOME/.config/orion/kimi.env" ]]; then
 fi
 
 KIMI_BASE_URL="${KIMI_BASE_URL:-https://api.moonshot.ai/anthropic}"
-KIMI_MODEL="${KIMI_MODEL:-kimi-k3.1-pro[1m]}"
+KIMI_MODEL="${KIMI_MODEL:-kimi-k3.1-pro}"
+KIMI_MODEL="${KIMI_MODEL%\[1m\]}"
 KIMI_TURNS="${TURNS_OVERRIDE:-${KIMI_MAX_TURNS:-12}}"
 KIMI_EFFORT_LVL="${EFFORT_OVERRIDE:-${KIMI_EFFORT:-medium}}"
 KIMI_MAX_ATTEMPTS="${KIMI_MAX_ATTEMPTS:-3}"

@@ -1,0 +1,152 @@
+local vars = require("orion_vars")
+
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vars.monitor_scale })
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+
+hl.config({
+    general = {
+        gaps_in = vars.gaps_in,
+        gaps_out = vars.gaps_out,
+        border_size = vars.border_size,
+        col = {
+            active_border = vars.active_border,
+            inactive_border = vars.inactive_border,
+        },
+        resize_on_border = true,
+        layout = "dwindle",
+        snap = {
+            enabled = true,
+            window_gap = 8,
+            monitor_gap = 8,
+            respect_gaps = true,
+        },
+    },
+    decoration = {
+        rounding = vars.rounding,
+        rounding_power = 2,
+        active_opacity = 0.97,
+        inactive_opacity = 0.94,
+        shadow = {
+            enabled = true,
+            range = 18,
+            render_power = 3,
+            color = "rgba(00000055)",
+        },
+        blur = {
+            enabled = true,
+            size = vars.blur_size,
+            passes = vars.blur_passes,
+            vibrancy = 0.12,
+            popups = true,
+        },
+    },
+    animations = { enabled = true },
+    input = {
+        kb_layout = vars.kb_layout,
+        follow_mouse = 1,
+        touchpad = { natural_scroll = true },
+    },
+    xwayland = { force_zero_scaling = true },
+    dwindle = { preserve_split = true },
+    misc = {
+        disable_hyprland_logo = true,
+        force_default_wallpaper = 0,
+    },
+})
+
+hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
+hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
+hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
+hl.curve("easy", { type = "spring", mass = 1, stiffness = 238.1191, damping = 24.21279333 })
+hl.animation({ leaf = "global", enabled = true, speed = 8, bezier = "quick" })
+hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 87%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "almostLinear", style = "popin 87%" })
+hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
+hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+
+hl.window_rule({
+    name = "orion-float-all",
+    match = { class = ".*" },
+    float = true,
+})
+hl.window_rule({
+    name = "fix-xwayland-drags",
+    match = {
+        class = "^$",
+        title = "^$",
+        xwayland = true,
+        float = true,
+        fullscreen = false,
+        pin = false,
+    },
+    no_focus = true,
+})
+hl.layer_rule({
+    name = "orion-overlay-blur",
+    match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
+    blur = true,
+    ignore_alpha = 0.25,
+})
+
+local function shell_quote(value)
+    return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+local function terminal_launcher()
+    local candidates = {
+        vars.terminal,
+        "ghostty",
+        "kitty",
+        "alacritty",
+        "foot",
+        "wezterm",
+        "xdg-terminal-exec",
+    }
+    local quoted = {}
+    for _, candidate in ipairs(candidates) do
+        quoted[#quoted + 1] = shell_quote(candidate)
+    end
+    return "for terminal in " .. table.concat(quoted, " ")
+        .. "; do if command -v \"$terminal\" >/dev/null 2>&1; then exec \"$terminal\"; fi; done"
+end
+
+local mainMod = "SUPER"
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal_launcher()))
+hl.bind(mainMod .. " + Q", hl.dsp.window.close())
+hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(1))
+hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
+require("orion_snap").setup(mainMod, vars)
+hl.bind(mainMod .. " + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
+hl.bind(mainMod .. " + CTRL + Right", hl.dsp.focus({ workspace = "r+1" }))
+hl.bind(mainMod .. " + CTRL + SHIFT + Left", hl.dsp.window.move({ workspace = "r-1" }))
+hl.bind(mainMod .. " + CTRL + SHIFT + Right", hl.dsp.window.move({ workspace = "r+1" }))
+
+for workspace = 1, 10 do
+    local key = workspace % 10
+    hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = workspace }))
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }))
+end
+
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("orion launcher"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("orion toggle"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
+hl.on("hyprland.start", function()
+    hl.exec_cmd("command -v orion >/dev/null 2>&1 && orion")
+end)
