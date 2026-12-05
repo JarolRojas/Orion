@@ -2,6 +2,21 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-010] 2026-12-06 — Fix XWayland/Spotify Popup Blur & Add Super+H Hide/Show (`fix/hyprland-popup-blur`) {#t-010}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-010]`) | **Plan:** `docs/plans/009-claude-xwayland-blur-and-hide.md`
+- **Commits (immutable):** `20d8a39` — `fix(hyprland): disable blur on XWayland popups and add Super+H hide` (follows `[T-009]` Kimi commit `c19edb6`)
+- **Execution:** `Claude (/claude direct — runtime/visual bug escalation)`
+- **Technical reasoning & mental model:**
+  - Spotify's menus on XWayland are unmanaged floating windows rather than Wayland `xdg_popup`s, so `decoration.blur.popups = false` (`c19edb6`) did not strip blur from their shadow margins.
+  - Added `xwayland-popup-no-decor` (`class="^$", title="^$", xwayland=true, float=true`) and `xwayland-untitled-no-decor` (`title="^$", xwayland=true, float=true`) with `no_blur = true`, `no_shadow = true`, `border_size = 0`, `rounding = 0`.
+  - Added smart `SUPER + H` callback (moves active window to `special:hidden` without following, or restores it to `mon.active_workspace.id` when already in `special:hidden`) and `SUPER + SHIFT + H` (`toggle_special("hidden")`).
+- **Attempt log:**
+  - Prior Kimi `[T-009]` (`c19edb6`): Disabled `blur.popups` and forced window opacity, but XWayland popup blur persisted at runtime.
+  - Claude direct (`20d8a39`): Added XWayland window rules + `Super+H` / `Super+Shift+H`, passed `./tools/check-gates.sh` in 35s.
+  - Architect audit: Verified full `git diff HEAD~1 -- hypr/hyprland.lua` and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Verify on live Hyprland 0.57.2 whether `no_blur` / `no_shadow` reload cleanly without Lua property warnings (or if Spotify menus carry a non-empty `title`/`class` requiring a `spotify`-scoped rule).
+
 ## [T-009] 2026-12-06 — Disable App Popup Blur & Forced Window Opacity (`fix/hyprland-popup-blur`) {#t-009}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-009]`) | **Plan:** `docs/plans/008-fix-popup-blur.md`
 - **Commits (immutable):** `c19edb6` — `fix(hyprland): disable popup blur and forced window opacity`

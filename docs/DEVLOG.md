@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-010] 2026-12-06 — Fix XWayland/Spotify Popup Blur & Add Super+H Hide/Show (`fix/hyprland-popup-blur`)
+- **Requested task:** Eliminate the persistent light blurry backdrop behind Spotify's XWayland dropdown menus (after `[T-009]`'s `blur.popups = false` did not remove it) and add `Super+H` / `Super+Shift+H` to hide/restore windows via `special:hidden`.
+- **Solution summary:** Escalated directly to Claude Master (`--coder claude`). Added `xwayland-popup-no-decor` and `xwayland-untitled-no-decor` `hl.window_rule`s (`no_blur = true`, `no_shadow = true`, `border_size = 0`, `rounding = 0`) in `hypr/hyprland.lua` while keeping `orion-overlay-blur` intact, and wired `SUPER + H` (hide to `special:hidden` without following, or restore to active workspace when inside `special:hidden`) + `SUPER + SHIFT + H` (`toggle_special("hidden")`).
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/009-claude-xwayland-blur-and-hide.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Targets XWayland unmanaged floating menus directly without disabling compositor blur for Orion overlays, and gives users a fast `special:hidden` scratchpad compatible with future Orion dock minimization.
+- **Traceability:** `docs/ai-trace.md#t-010` | Plan: `docs/plans/009-claude-xwayland-blur-and-hide.md` | Linked: `[T-009]` (`c19edb6`) | Commits: `20d8a39` (`fix(hyprland): disable blur on XWayland popups and add Super+H hide`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload` in Hyprland to verify Spotify menus and `Super+H` / `Super+Shift+H`, then merge `fix/hyprland-popup-blur` into `main`.
+
 ## [T-009] 2026-12-06 — Disable App Popup Blur & Forced Window Opacity (`fix/hyprland-popup-blur`)
 - **Requested task:** Fix the light blurry halo appearing behind Spotify's dropdown menus (File/Edit/Playback) and other application popups.
 - **Solution summary:** Updated `hypr/hyprland.lua` decoration settings to `blur.popups = false`, `active_opacity = 1.0`, and `inactive_opacity = 1.0`, while keeping `blur.enabled = true` and `hl.layer_rule` `orion-overlay-blur` for Orion overlays.
