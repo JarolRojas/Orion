@@ -8,7 +8,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/007-scale-xwayland-keyboard.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
 - **Why / Future hooks:** Eliminates fractional-scaling blur on XWayland apps and gives Spotify full logical width on half-screen snap, while allowing every Arch user to set their exact keyboard layout during install and override both `monitor_scale` and `kb_layout` later from `orion settings`.
 - **Traceability:** `docs/ai-trace.md#t-008` | Plan: `docs/plans/007-scale-xwayland-keyboard.md` | Commits: `19e2869` (`fix(hyprland): set 100% scale, sharp XWayland, and kb_layout setup`)
-- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (100% scale, sharp Spotify/XWayland, Spanish keyboard, single-arrow floating snap, colored installer + SDDM)`
 - **Next step:** User runs `./install.sh --update` (picking `es` keyboard layout) + `hyprctl reload` to verify 100% scale, sharp Spotify, and Spanish keyboard, then merge `feat/hyprland-lua-and-installer` into `main`.
 
 ## [T-007] 2026-12-06 — Simplify Floating Snap to Single-Arrow Actions (`feat/hyprland-lua-and-installer`)
@@ -17,7 +17,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_snap.lua`, `docs/plans/006-simplify-orion-snap.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
 - **Why / Future hooks:** Eliminates multi-key chord glitches in floating mode while leaving multi-pane layouts cleanly to Hyprland's tiling mode, and ensures `mon.reserved` accurately respects Orion's future `32px` top bar.
 - **Traceability:** `docs/ai-trace.md#t-007` | Plan: `docs/plans/006-simplify-orion-snap.md` | Commits: `6ad9847` (`refactor(hyprland): simplify floating snap to single-arrow actions`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (single-arrow floating snap and tiled move working cleanly)`
 - **Next step:** User runs `hyprctl reload` in Hyprland to confirm single-arrow floating snap + SDDM login, then merge `feat/hyprland-lua-and-installer` into `main`.
 
 ## [T-006] 2026-12-06 — Floating Window Snap Chords & Updated Keybinds (`feat/hyprland-lua-and-installer`)
@@ -26,7 +26,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_snap.lua`, `hypr/hyprland.lua`, `docs/plans/005-hyprland-snap-and-binds.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
 - **Why / Future hooks:** Native Lua press/release state enables true 3-key simultaneous corner snapping without sacrificing instant `Super+Up` maximize from half-screen, and keeps `Super+Arrows` seamless across floating and tiled windows.
 - **Traceability:** `docs/ai-trace.md#t-006` | Plan: `docs/plans/005-hyprland-snap-and-binds.md` | Commits: `3f87036` (`feat(hyprland): add floating snap chords and updated keybinds`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (single-arrow floating snap and tiled move working cleanly)`
 - **Next step:** User validates floating snapping, 3-key corner chords, and new keybinds live in Hyprland before merging `feat/hyprland-lua-and-installer` into `main`.
 
 ## [T-005] 2026-12-05 — Remove Super+Return Terminal Keybind (`feat/hyprland-lua-and-installer`)
@@ -35,7 +35,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/hyprland.lua`, `docs/plans/004-remove-super-return.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Keeps terminal launching strictly on `Super+T` without redundant bindings.
 - **Traceability:** `docs/ai-trace.md#t-005` | Plan: `docs/plans/004-remove-super-return.md` | Commits: `61b9a9f` (`chore(hyprland): remove Super+Return terminal binding`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass); Arch check: `Verified in Arch`
 - **Next step:** User validates `./install.sh --update`, SDDM login, and Hyprland session on Arch before merging `feat/hyprland-lua-and-installer` into `main`.
 
 ## [T-004] 2026-12-05 — Update Hyprland Close & Terminal Keybinds (`feat/hyprland-lua-and-installer`)
@@ -44,7 +44,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/hyprland.lua`, `docs/plans/003-hyprland-keybinds.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Matches user's ergonomics (`Super+Q` to quit/close window, `Super+T` for terminal) and frees `Super+C` for future shortcuts.
 - **Traceability:** `docs/ai-trace.md#t-004` | Plan: `docs/plans/003-hyprland-keybinds.md` | Commits: `1a094c9` (`chore(hyprland): bind Super+Q to close window and Super+T to terminal`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass); Arch check: `Verified in Arch`
 - **Next step:** User validates SDDM + Hyprland session and keybinds on Arch, then merge `feat/hyprland-lua-and-installer` into `main`.
 
 ## [T-003] 2026-12-05 — Installer ANSI Colors & Automatic SDDM Setup (`feat/hyprland-lua-and-installer`)
@@ -53,7 +53,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `install.sh`, `docs/plans/002-installer-colors-sddm.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
 - **Why / Future hooks:** Ensures a blank Arch Linux machine boots straight into a graphical login screen for Hyprland without overriding an existing user's display manager, leaving SDDM ready for future Orion macOS-glassmorphism login theming.
 - **Traceability:** `docs/ai-trace.md#t-003` | Plan: `docs/plans/002-installer-colors-sddm.md` | Commits: `19671b1` (`feat(installer): add ANSI colors and SDDM display manager setup`)
-- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `./install.sh --help` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `./install.sh --help` (pass); Arch check: `Verified in Arch (colored installer output and SDDM enabled)`
 - **Next step:** User re-runs `./install.sh --update` to see colors + enable SDDM, reboots into SDDM -> Hyprland, and confirms merge into `main`.
 
 ## [T-002] 2026-12-05 — Hyprland Native Lua Base & Arch Installer v1 (`feat/hyprland-lua-and-installer`)
@@ -62,7 +62,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/001-hyprland-lua-installer.md`, `tools/run-coder.sh`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`, `docs/ROADMAP.md`.
 - **Why / Future hooks:** Keeps `~/.config/orion/hypr_vars.lua` decoupled from tracked repo files so `orion settings` and `install.sh` can write user preferences cleanly; terminal launcher gracefully falls back if `ghostty` is removed; `install.sh` is ready to grow incrementally as Rust and UI dependencies are added.
 - **Traceability:** `docs/ai-trace.md#t-002` | Plan: `docs/plans/001-hyprland-lua-installer.md` | Commits: `355e14e` (`feat(hyprland): add native Lua config and Arch installer`)
-- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `./install.sh --help` (pass), `luac -p hypr/orion_vars.lua hypr/hyprland.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `./install.sh --help` (pass), `luac -p hypr/orion_vars.lua hypr/hyprland.lua` (pass); Arch check: `Verified in Arch (Hyprland 0.57.2 Lua session + Ghostty + installer)`
 - **Next step:** User tests `./install.sh` and Hyprland session on Arch, then merge `feat/hyprland-lua-and-installer` into `main` and begin the Rust crate scaffold + `core/i18n` + IPC.
 
 ## [T-001] 2026-12-05 — Installer, Bilingual i18n (`en`/`es`) & Flexible Workflow Rules (`docs/installer-i18n-rules`)
