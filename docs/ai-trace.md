@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-008] 2026-12-06 — 100% Monitor Scale, Sharp XWayland & Keyboard Layout Setup (`feat/hyprland-lua-and-installer`) {#t-008}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-008]`) | **Plan:** `docs/plans/007-scale-xwayland-keyboard.md`
+- **Commits (immutable):** `19e2869` — `fix(hyprland): set 100% scale, sharp XWayland, and kb_layout setup`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `scale = "auto"` picked `1.25` on the user's laptop, causing blurry XWayland apps (Spotify) and reducing logical half-screen width below Spotify's ~800px minimum.
+  - Set `monitor_scale = 1` in `hypr/orion_vars.lua`, wired `scale = vars.monitor_scale`, and enabled `xwayland = { force_zero_scaling = true }` (verified in `HL.ConfigOpt.Xwayland` in `/usr/share/hypr/stubs/hl.meta.lua`).
+  - Added `detect_kb_layout()` and bilingual `kb_layout` prompt in `install.sh`, persisting `kb_layout` to `~/.config/orion/hypr_vars.lua` and initial `settings.json`.
+- **Attempt log:**
+  - Attempt 1/3: Updated all 3 files cleanly, passed `./tools/check-gates.sh`, committed `19e2869`.
+  - Architect audit: Verified full diff, `bash -n install.sh`, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Future `orion settings` should read/write `kb_layout` and `monitor_scale` in `settings.json` + `~/.config/orion/hypr_vars.lua`.
+
 ## [T-007] 2026-12-06 — Simplify Floating Snap to Single-Arrow Actions (`feat/hyprland-lua-and-installer`) {#t-007}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-007]`) | **Plan:** `docs/plans/006-simplify-orion-snap.md`
 - **Commits (immutable):** `6ad9847` — `refactor(hyprland): simplify floating snap to single-arrow actions`

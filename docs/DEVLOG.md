@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-008] 2026-12-06 — 100% Monitor Scale, Sharp XWayland & Keyboard Layout Setup (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Fix keyboard layout mismatch (`-` typing `/` due to default `us` layout), switch monitor scale from auto 125% to crisp 100%, and fix blurry/clipped XWayland rendering in Spotify.
+- **Solution summary:** Added `monitor_scale = 1` in `hypr/orion_vars.lua`, wired `scale = vars.monitor_scale` and `xwayland = { force_zero_scaling = true }` in `hypr/hyprland.lua`, and updated `install.sh` to auto-detect (`KEYMAP` in `/etc/vconsole.conf` + language fallback), prompt, validate, and persist `kb_layout` into `~/.config/orion/hypr_vars.lua` and initial `settings.json`.
+- **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/007-scale-xwayland-keyboard.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Eliminates fractional-scaling blur on XWayland apps and gives Spotify full logical width on half-screen snap, while allowing every Arch user to set their exact keyboard layout during install and override both `monitor_scale` and `kb_layout` later from `orion settings`.
+- **Traceability:** `docs/ai-trace.md#t-008` | Plan: `docs/plans/007-scale-xwayland-keyboard.md` | Commits: `19e2869` (`fix(hyprland): set 100% scale, sharp XWayland, and kb_layout setup`)
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update` (picking `es` keyboard layout) + `hyprctl reload` to verify 100% scale, sharp Spotify, and Spanish keyboard, then merge `feat/hyprland-lua-and-installer` into `main`.
+
 ## [T-007] 2026-12-06 — Simplify Floating Snap to Single-Arrow Actions (`feat/hyprland-lua-and-installer`)
 - **Requested task:** Remove simultaneous two-arrow corner chord tracking after live Arch testing showed issues with combined arrows, keeping clean single-arrow floating snapping alongside tiled mode.
 - **Solution summary:** Simplified `hypr/orion_snap.lua` by removing `held` state, release binds, and 4-corner branches while keeping `Super+Up` maximize, `Super+Left`/`Right` 50% full-height split, `Super+Down` restore-or-center, and tiled direction moves; fixed `mon.reserved` index order (`[left, top, right, bottom]`) and added `math.floor` integer rounding.
