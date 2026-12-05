@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-003] 2026-12-05 — Installer ANSI Colors & Automatic SDDM Setup (`feat/hyprland-lua-and-installer`) {#t-003}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-003]`) | **Plan:** `docs/plans/002-installer-colors-sddm.md`
+- **Commits (immutable):** `19671b1` — `feat(installer): add ANSI colors and SDDM display manager setup`
+- **Execution:** `Kimi (attempt 2/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - ANSI escape sequences use Bash `$'\033[...'` syntax and activate only when `[[ -t 1 && -z "${NO_COLOR:-}" ]]` so piped logs and `NO_COLOR=1` runs remain clean.
+  - `has_active_display_manager()` checks `systemctl is-enabled --quiet` across `display-manager.service`, `sddm.service`, `gdm.service`, `lightdm.service`, `greetd.service`, and `ly.service` so `sddm` is installed and enabled only on systems lacking a display manager.
+- **Attempt log:**
+  - Attempt 1/3: Added color helpers and SDDM logic before hitting `max_turns (12)` prior to wiring `print_banner`.
+  - Attempt 2/3: Wired `print_banner`, verified `./tools/check-gates.sh`, and committed `19671b1`.
+  - Architect audit: Verified full `git diff HEAD~1 -- install.sh`, `bash -n install.sh`, `./install.sh --help`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - SDDM theming can later be added as an optional step in `install.sh` without touching the existing display-manager preservation check.
+
 ## [T-002] 2026-12-05 — Hyprland Native Lua Base & Arch Installer v1 (`feat/hyprland-lua-and-installer`) {#t-002}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-002]`) | **Plan:** `docs/plans/001-hyprland-lua-installer.md`
 - **Commits (immutable):** `355e14e` — `feat(hyprland): add native Lua config and Arch installer`

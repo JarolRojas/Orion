@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-003] 2026-12-05 — Installer ANSI Colors & Automatic SDDM Setup (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Add clean terminal colors to `install.sh` and automatically install/enable `sddm` so Arch boots directly into a graphical login screen (ready to be themed later) when no other display manager is enabled.
+- **Solution summary:** Updated `install.sh` with TTY-aware ANSI color helpers (`NO_COLOR` compliant), a clean `Orion Installer` banner, colorized bilingual `msg_info`/`msg_ok`/`msg_warn`/`msg_err` helpers, and `has_active_display_manager()` which installs and enables `sddm.service` only if no existing display manager (`display-manager`, `sddm`, `gdm`, `lightdm`, `greetd`, `ly`) is enabled.
+- **Files touched:** `install.sh`, `docs/plans/002-installer-colors-sddm.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Ensures a blank Arch Linux machine boots straight into a graphical login screen for Hyprland without overriding an existing user's display manager, leaving SDDM ready for future Orion macOS-glassmorphism login theming.
+- **Traceability:** `docs/ai-trace.md#t-003` | Plan: `docs/plans/002-installer-colors-sddm.md` | Commits: `19671b1` (`feat(installer): add ANSI colors and SDDM display manager setup`)
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `./install.sh --help` (pass); Arch check: `Pending Arch check`
+- **Next step:** User re-runs `./install.sh --update` to see colors + enable SDDM, reboots into SDDM -> Hyprland, and confirms merge into `main`.
+
 ## [T-002] 2026-12-05 — Hyprland Native Lua Base & Arch Installer v1 (`feat/hyprland-lua-and-installer`)
 - **Requested task:** Build Orion's initial Hyprland 0.57.2 native Lua configuration (`hypr/hyprland.lua`, `hypr/orion_vars.lua`) and beginner-proof Arch Linux installer (`install.sh`) with `ghostty` as swappable default terminal, bilingual (`en`/`es`) prompts, and safe `~/.config/hypr` backup/restore.
 - **Solution summary:** Added `hypr/orion_vars.lua` (default glassmorphism geometry/colors + safe `pcall(dofile, ...)` merge of `~/.config/orion/hypr_vars.lua`), `hypr/hyprland.lua` (native `hl.*` API, floating-first `orion-float-all`, Kawase blur `hl.layer_rule` for Orion overlays only, swappable terminal fallback launcher, workspace/window/media/Orion IPC keybinds, guarded `orion` autostart), and `install.sh` (bilingual `en`/`es`, `pacman -S --needed`, `ghostty`/`kitty`/`alacritty`/`foot`/`none` choice, safe backup/symlink/restore, `--update`, `--uninstall`, `--non-interactive`). Also fixed `tools/run-coder.sh` default Kimi model ID to `kimi-k3.1-pro` (stripping `[1m]` suffix that Moonshot API rejects with 404).
