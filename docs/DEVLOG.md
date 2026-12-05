@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-006] 2026-12-06 — Floating Window Snap Chords & Updated Keybinds (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Differentiate `Super+Arrows` between tiled mode (keep current move) and floating mode (maximize on `Up`, 50% full-height on `Left`/`Right`, restore saved geometry or center on `Down`, and simultaneous 3-key corner chords with `Super` + 2 arrows), add `Super+Ctrl+Left/Right` (+ `Shift`) unlimited workspace navigation without mouse wheel, and update Orion shortcuts (`Super+C` island, `Super+I` settings).
+- **Solution summary:** Added `hypr/orion_snap.lua` using Hyprland 0.57.2 native Lua callbacks (`hl.bind` press + `{ release = true, ignore_mods = true }`) to track simultaneous held arrow keys, compute monitor usable area, store per-window pre-snap geometry, and dispatch exact floating resize/move or tiled direction move. Wired `orion_snap.setup(mainMod, vars)`, `Super+Ctrl(+Shift)+Left/Right`, `Super+C`, and `Super+I` in `hypr/hyprland.lua`.
+- **Files touched:** `hypr/orion_snap.lua`, `hypr/hyprland.lua`, `docs/plans/005-hyprland-snap-and-binds.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Native Lua press/release state enables true 3-key simultaneous corner snapping without sacrificing instant `Super+Up` maximize from half-screen, and keeps `Super+Arrows` seamless across floating and tiled windows.
+- **Traceability:** `docs/ai-trace.md#t-006` | Plan: `docs/plans/005-hyprland-snap-and-binds.md` | Commits: `3f87036` (`feat(hyprland): add floating snap chords and updated keybinds`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User validates floating snapping, 3-key corner chords, and new keybinds live in Hyprland before merging `feat/hyprland-lua-and-installer` into `main`.
+
 ## [T-005] 2026-12-05 — Remove Super+Return Terminal Keybind (`feat/hyprland-lua-and-installer`)
 - **Requested task:** Remove `Super+Return` terminal keybind so only `Super+T` opens the terminal.
 - **Solution summary:** Deleted the `SUPER + Return` binding from `hypr/hyprland.lua`.

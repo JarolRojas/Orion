@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-006] 2026-12-06 — Floating Window Snap Chords & Updated Keybinds (`feat/hyprland-lua-and-installer`) {#t-006}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-006]`) | **Plan:** `docs/plans/005-hyprland-snap-and-binds.md`
+- **Commits (immutable):** `3f87036` — `feat(hyprland): add floating snap chords and updated keybinds`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Verified native Hyprland 0.57.2 Lua APIs (`hl.bind` Lua callbacks + `{ release = true, ignore_mods = true }`, `hl.get_active_window()`, `hl.get_active_monitor()`, `hl.dispatch(hl.dsp.window.resize/move/center)`).
+  - `hypr/orion_snap.lua` tracks `held = { left, right, up, down }` so holding `Super` + any horizontal + vertical arrow snaps to the corresponding quarter regardless of press order, while single `Super+Up` always maximizes and `Super+Down` restores pre-snap geometry or centers.
+  - `Super+Ctrl+Left/Right` and `Super+Ctrl+Shift+Left/Right` use `r-1`/`r+1` for unlimited dynamic workspace navigation without mouse wheel bindings.
+- **Attempt log:**
+  - Attempt 1/3: Created `hypr/orion_snap.lua`, updated `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `3f87036`.
+  - Architect audit: Verified full diff + `luac -p hypr/*.lua`. Noted minor future refinement in `hypr/orion_snap.lua`: confirm `mon.reserved` index order (`[left, top, right, bottom]` vs `[top, bottom, left, right]`) and `math.floor` integer rounding once top bar reserved area is active or if runtime check flags it.
+- **Handoff notes for next AI:**
+  - Orion keybinds are now: `Super+T` (terminal), `Super+Q` (close), `Super+Space` (launcher), `Super+C` (island toggle), `Super+I` (settings), `Super+Ctrl(+Shift)+Left/Right` (workspaces).
+
 ## [T-005] 2026-12-05 — Remove Super+Return Terminal Keybind (`feat/hyprland-lua-and-installer`) {#t-005}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-005]`) | **Plan:** `docs/plans/004-remove-super-return.md`
 - **Commits (immutable):** `61b9a9f` — `chore(hyprland): remove Super+Return terminal binding`
