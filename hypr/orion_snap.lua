@@ -1,6 +1,5 @@
 local M = {}
 
-local held = { left = false, right = false, up = false, down = false }
 local saved = {}
 
 local function pair(value)
@@ -18,10 +17,10 @@ local function usable_area(mon, gaps_out)
     end
 
     local reserved = mon.reserved or {}
-    local top = reserved.top or reserved[1] or 0
-    local bottom = reserved.bottom or reserved[2] or 0
-    local left = reserved.left or reserved[3] or 0
-    local right = reserved.right or reserved[4] or 0
+    local left = reserved.left or reserved[1] or 0
+    local top = reserved.top or reserved[2] or 0
+    local right = reserved.right or reserved[3] or 0
+    local bottom = reserved.bottom or reserved[4] or 0
 
     return {
         x = (mon.x or 0) + left + gaps_out,
@@ -33,17 +32,8 @@ end
 
 local function target_geometry(area, dir, gaps_in)
     local half_w = (area.w - gaps_in) / 2
-    local half_h = (area.h - gaps_in) / 2
 
-    if held.left and held.up then
-        return area.x, area.y, half_w, half_h
-    elseif held.right and held.up then
-        return area.x + half_w + gaps_in, area.y, half_w, half_h
-    elseif held.left and held.down then
-        return area.x, area.y + half_h + gaps_in, half_w, half_h
-    elseif held.right and held.down then
-        return area.x + half_w + gaps_in, area.y + half_h + gaps_in, half_w, half_h
-    elseif dir == "up" then
+    if dir == "up" then
         return area.x, area.y, area.w, area.h
     elseif dir == "left" then
         return area.x, area.y, half_w, area.h
@@ -54,8 +44,8 @@ local function target_geometry(area, dir, gaps_in)
 end
 
 local function apply_geometry(x, y, w, h)
-    hl.dispatch(hl.dsp.window.resize({ x = w, y = h, relative = false }))
-    hl.dispatch(hl.dsp.window.move({ x = x, y = y, relative = false }))
+    hl.dispatch(hl.dsp.window.resize({ x = math.floor(w), y = math.floor(h), relative = false }))
+    hl.dispatch(hl.dsp.window.move({ x = math.floor(x), y = math.floor(y), relative = false }))
 end
 
 local function save_geometry(win)
@@ -68,7 +58,6 @@ local function save_geometry(win)
 end
 
 local function on_press(dir, vars)
-    held[dir] = true
     local win = hl.get_active_window()
     if not win then
         return
@@ -112,9 +101,6 @@ function M.setup(mainMod, vars)
         hl.bind(key, function()
             on_press(dir, vars)
         end)
-        hl.bind(key, function()
-            held[dir] = false
-        end, { release = true, ignore_mods = true })
     end
 end
 
