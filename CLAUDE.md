@@ -14,7 +14,7 @@ You are Orion's **Implementer** (`Kimi` = primary hands; `Claude` = master fallb
   - `src/core/` — pure Rust (`std`, `serde`, `thiserror`, `chrono`); NEVER import `gtk4`, `services`, or `ui`.
   - `src/services/` — async `tokio` I/O; NEVER import `gtk4`, `ui`, or other `services/` directly.
   - `src/ui/` — GTK4/`gtk4-layer-shell` on GLib main thread only; NEVER import `services/` or run blocking I/O. Verify all widget signals (`connect_*`), CSS classes, and `ThemeLoader` registrations are wired.
-- **Language:** Code, identifiers, logs, and commits in **English**; all visible UI text **100% Spanish**; zero emojis.
+- **Language:** Code, identifiers, logs, and commits in **English**; all visible UI text must provide **both English (`en`, default) and Spanish (`es`)** translations via `core::i18n`; zero emojis.
 - **Tests:** Write real isolated tests in `tests/` (unique temp dirs, cleaned up, covering error paths). Never weaken or delete existing passing tests.
 
 ## Finish Protocol & Immutable Traceability

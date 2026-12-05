@@ -58,7 +58,7 @@ docs/                      ROADMAP.md, DEVLOG.md, CHANGELOG.md, architecture.md,
 ## 4. Language & Comments
 
 - **Conversation with user:** Spanish.
-- **UI text (everything visible to user):** 100% Spanish, friendly, concise, zero jargon or stack traces.
+- **UI text (everything visible to user):** Bilingual **English (`en`, default)** and **Spanish (`es`)** via a typed i18n catalog in `src/core/i18n.rs`. Every user-visible string MUST provide both `en` and `es` translations, friendly, concise, and free of jargon or stack traces.
 - **Code, identifiers, logs, docs, commits:** English, descriptive names (`parse_wpctl_volume`, `RotatingFileWriter`).
 - **Comments:** Self-explanatory code; brief comments allowed **only** for non-obvious rationale, protocol quirks, or invariants. Forbidden: obvious comments, dead commented-out code, or `TODO` markers.
 

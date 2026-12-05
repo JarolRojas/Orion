@@ -22,6 +22,7 @@ You are the **Head, Architect, Reviewer, and Documenter** of Orion:
 | `.agents/rules/design-system.md` | Minimalist macOS glassmorphism, `@orion_*` tokens, `"Inter"`, independent bar icons |
 | `.agents/rules/safety-errors.md` | Zero `.unwrap()`/`.expect()`/`panic!`, keyring secrets, `pkexec` cards, graceful hardware |
 | `.agents/rules/testing.md` | Real isolated `tests/` suites, error paths tested, immutability of passing tests |
+| `.agents/rules/installer.md` | Beginner-proof `install.sh`, continuous dependency sync, safe backups, AUR `PKGBUILD`, swappable `ghostty` |
 | `.agents/rules/documentation.md` | Two-file AI traceability (`DEVLOG.md` + `ai-trace.md`), `ROADMAP`, `CHANGELOG`, `architecture` |
 
 ## On-Demand Skills (`.agents/skills/`)

@@ -20,7 +20,7 @@ trigger: always_on
 ## 4. Top Bar & Independent Tray Philosophy
 - **Slim transparent top bar (`32px`)** with no opaque background strip or bottom border:
   - **Left:** Active window title only (no workspace numbers), ellipsized with full tooltip.
-  - **Center:** Clean Spanish date & time trigger, extensible for interactive modes (music, timers, Dynamic Island).
+  - **Center:** Clean localized date & time trigger (`en` default / `es`), extensible for interactive modes (music, timers, Dynamic Island).
   - **Right:** **Independent multi-state icons** (screen capture, Caffeine, DND, microphone, 5-step audio `[muted, 25%, 50%, 75%, 100%]`, Bluetooth, Wi-Fi signal levels/Ethernet, 5-step battery + charging, notifications). Each icon owns its own independent action/popover rather than a single GNOME-style merged menu.
 
 ## 5. Typography, Icons & Stability

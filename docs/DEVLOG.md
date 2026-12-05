@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-001] 2026-12-05 — Installer, Bilingual i18n (`en`/`es`) & Flexible Workflow Rules (`docs/installer-i18n-rules`)
+- **Requested task:** Add a formal project rule for a beginner-proof, continuously updated Arch installer (`install.sh` + AUR `PKGBUILD`, safe `~/.config/hypr` backup/restore, swappable `ghostty` default terminal), require bilingual UI text (`en` default + `es`) across all rules, and relax roadmap ordering to a flexible capability tracker.
+- **Solution summary:** Created `.agents/rules/installer.md`, indexed it in `GEMINI.md`, updated language rules in `.agents/rules/{architecture,design-system,safety-errors}.md`, `CLAUDE.md`, and `.claude/rules/ui-design-system.md` for bilingual `en`/`es` (`en` default via `core::i18n`), and updated `docs/ROADMAP.md` and `docs/CHANGELOG.md`. Verified Hyprland `0.57.2-2` on Arch links against `liblua.so.5.5` with `/usr/share/hypr/hyprland.lua` and Lua stubs available.
+- **Files touched:** `.agents/rules/installer.md`, `GEMINI.md`, `.agents/rules/architecture.md`, `.agents/rules/design-system.md`, `.agents/rules/safety-errors.md`, `CLAUDE.md`, `.claude/rules/ui-design-system.md`, `docs/ROADMAP.md`, `docs/CHANGELOG.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Ensures every future task keeps `install.sh` synced with new dependencies and provides both `en` and `es` strings from day one, preventing retrofit churn before public GitHub release.
+- **Traceability:** `docs/ai-trace.md#t-001` | Plan: `N/A` (rules & docs alignment) | Branch: `docs/installer-i18n-rules` (`docs(rules): add installer rule and bilingual en/es UI requirement`)
+- **Verification:** `git status` and `git diff` reviewed; `./tools/check-gates.sh` N/A (docs/rules only). Arch check: `Verified Hyprland 0.57.2-2 native Lua support`.
+- **Next step:** Merge `docs/installer-i18n-rules` into `main` (on user approval) and pick the first implementation task (e.g., initial `install.sh` + Hyprland Lua base, or Rust crate scaffold + `core/i18n` + IPC).
+
 ## [T-000] 2026-12-05 — Clean Phase 0 Foundation (`main`)
 - **Requested task:** Bootstrap a clean Orion Phase 0 repository with 3-tier multi-agent rules (`agy` Head, `Kimi` Hands, `Claude` Master), on-demand skills, 0-token gates, and two-file immutable traceability ready to clone on Arch Linux.
 - **Solution summary:** Added `.gitignore`, `.claudeignore`, `GEMINI.md`, `CLAUDE.md`, `README.md`, 7 architect rules (`.agents/rules/`), 5 skills (`.agents/skills/`, including `/claude`), 3 path-scoped coder rules (`.claude/rules/`), 0-token verification scripts (`tools/check-lines.sh`, `tools/check-gates.sh`), 3-attempt `Kimi (kimi-k3.1-pro[1m]) -> Claude (sonnet)` router (`tools/run-coder.sh`), and living docs (`docs/`).
