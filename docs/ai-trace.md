@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-004] 2026-12-05 — Update Hyprland Close & Terminal Keybinds (`feat/hyprland-lua-and-installer`) {#t-004}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-004]`) | **Plan:** `docs/plans/003-hyprland-keybinds.md`
+- **Commits (immutable):** `1a094c9` — `chore(hyprland): bind Super+Q to close window and Super+T to terminal`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Updated `hypr/hyprland.lua` lines 116–118: `SUPER + T` and `SUPER + Return` invoke `terminal_launcher()`, `SUPER + Q` invokes `hl.dsp.window.close()`.
+- **Attempt log:**
+  - Attempt 1/3: Applied exact edit, passed `./tools/check-gates.sh`, committed `1a094c9` in 23s.
+  - Architect audit: Verified full diff and `luac -p hypr/hyprland.lua`.
+- **Handoff notes for next AI:**
+  - Keep `Super+Q` = close window and `Super+T` = terminal across all future docs and shortcuts.
+
 ## [T-003] 2026-12-05 — Installer ANSI Colors & Automatic SDDM Setup (`feat/hyprland-lua-and-installer`) {#t-003}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-003]`) | **Plan:** `docs/plans/002-installer-colors-sddm.md`
 - **Commits (immutable):** `19671b1` — `feat(installer): add ANSI colors and SDDM display manager setup`

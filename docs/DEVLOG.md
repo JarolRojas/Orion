@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-004] 2026-12-05 — Update Hyprland Close & Terminal Keybinds (`feat/hyprland-lua-and-installer`)
+- **Requested task:** Change Hyprland keybinds so `Super+Q` closes the active window and `Super+T` (alongside `Super+Return`) opens the terminal.
+- **Solution summary:** Updated lines 116–118 of `hypr/hyprland.lua` to bind `SUPER + T` and `SUPER + Return` to `terminal_launcher()` and `SUPER + Q` to `hl.dsp.window.close()`.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/003-hyprland-keybinds.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Matches user's ergonomics (`Super+Q` to quit/close window, `Super+T` for terminal) and frees `Super+C` for future shortcuts.
+- **Traceability:** `docs/ai-trace.md#t-004` | Plan: `docs/plans/003-hyprland-keybinds.md` | Commits: `1a094c9` (`chore(hyprland): bind Super+Q to close window and Super+T to terminal`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User validates SDDM + Hyprland session and keybinds on Arch, then merge `feat/hyprland-lua-and-installer` into `main`.
+
 ## [T-003] 2026-12-05 — Installer ANSI Colors & Automatic SDDM Setup (`feat/hyprland-lua-and-installer`)
 - **Requested task:** Add clean terminal colors to `install.sh` and automatically install/enable `sddm` so Arch boots directly into a graphical login screen (ready to be themed later) when no other display manager is enabled.
 - **Solution summary:** Updated `install.sh` with TTY-aware ANSI color helpers (`NO_COLOR` compliant), a clean `Orion Installer` banner, colorized bilingual `msg_info`/`msg_ok`/`msg_warn`/`msg_err` helpers, and `has_active_display_manager()` which installs and enables `sddm.service` only if no existing display manager (`display-manager`, `sddm`, `gdm`, `lightdm`, `greetd`, `ly`) is enabled.
