@@ -1,0 +1,28 @@
+# Build & binary artifacts (save coder tokens)
+target/
+Cargo.lock
+.git/
+
+# Architect-only rules & skills (Kimi/Claude read CLAUDE.md + .claude/rules/)
+.agents/
+
+# Large binary/media assets
+assets/wallpapers/
+assets/icons/
+assets/sounds/
+*.png
+*.jpg
+*.jpeg
+*.ogg
+*.wav
+*.mp3
+
+# Architect-only roadmap/changelog (DEVLOG.md & ai-trace.md remain readable by explicit line range when escalated)
+docs/CHANGELOG.md
+docs/ROADMAP.md
+
+# Editor & logs
+.idea/
+.vscode/
+*.log
+*.bak
