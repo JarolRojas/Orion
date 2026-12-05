@@ -1,6 +1,6 @@
 local vars = require("orion_vars")
 
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vars.monitor_scale })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
@@ -47,6 +47,7 @@ hl.config({
         follow_mouse = 1,
         touchpad = { natural_scroll = true },
     },
+    xwayland = { force_zero_scaling = true },
     dwindle = { preserve_split = true },
     misc = {
         disable_hyprland_logo = true,

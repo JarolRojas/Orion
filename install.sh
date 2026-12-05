@@ -13,6 +13,7 @@ ACTION="install"
 NON_INTERACTIVE=0
 LANGUAGE="en"
 TERMINAL="ghostty"
+KB_LAYOUT=""
 
 usage() {
     cat <<'EOF'
@@ -103,13 +104,58 @@ load_preferences() {
             if [[ "$line" =~ \"terminal\"[[:space:]]*:[[:space:]]*\"(ghostty|kitty|alacritty|foot|none)\" ]]; then
                 TERMINAL="${BASH_REMATCH[1]}"
             fi
+            if [[ "$line" =~ \"kb_layout\"[[:space:]]*:[[:space:]]*\"([a-zA-Z0-9,_-]+)\" ]]; then
+                KB_LAYOUT="${BASH_REMATCH[1]}"
+            fi
         done < "$SETTINGS_FILE"
+    fi
+    if [[ -z "$KB_LAYOUT" && -f "$HYPR_VARS_FILE" ]]; then
+        while IFS= read -r line; do
+            if [[ "$line" =~ kb_layout[[:space:]]*=[[:space:]]*\"([a-zA-Z0-9,_-]+)\" ]]; then
+                KB_LAYOUT="${BASH_REMATCH[1]}"
+            fi
+        done < "$HYPR_VARS_FILE"
+    fi
+}
+
+detect_kb_layout() {
+    local line
+    local keymap=""
+    if [[ -n "$KB_LAYOUT" ]]; then
+        return
+    fi
+    if [[ -r /etc/vconsole.conf ]]; then
+        while IFS= read -r line; do
+            if [[ "$line" =~ ^[[:space:]]*KEYMAP=(.*)$ ]]; then
+                keymap="${BASH_REMATCH[1]}"
+                keymap="${keymap//[[:space:]\"\']/}"
+                break
+            fi
+        done < /etc/vconsole.conf
+    fi
+    case "$keymap" in
+        es*) KB_LAYOUT="es" ;;
+        la-latin1|latam*) KB_LAYOUT="latam" ;;
+        us*) KB_LAYOUT="us" ;;
+        de*) KB_LAYOUT="de" ;;
+        fr*) KB_LAYOUT="fr" ;;
+        pt*) KB_LAYOUT="pt" ;;
+        it*) KB_LAYOUT="it" ;;
+        uk|gb*) KB_LAYOUT="gb" ;;
+    esac
+    if [[ -z "$KB_LAYOUT" ]]; then
+        if [[ "$LANGUAGE" == "es" ]]; then
+            KB_LAYOUT="es"
+        else
+            KB_LAYOUT="us"
+        fi
     fi
 }
 
 prompt_preferences() {
     local reply
     if [[ "$NON_INTERACTIVE" == 1 ]]; then
+        detect_kb_layout
         return
     fi
 
@@ -146,15 +192,36 @@ prompt_preferences() {
                 ;;
         esac
     done
+
+    detect_kb_layout
+    while true; do
+        if [[ "$LANGUAGE" == "es" ]]; then
+            printf 'Distribución de teclado (ej. es, us, latam) (%s): ' "$KB_LAYOUT"
+        else
+            printf 'Keyboard layout (e.g. us, es, latam) (%s): ' "$KB_LAYOUT"
+        fi
+        if ! read -r reply; then
+            reply=""
+        fi
+        reply="${reply:-$KB_LAYOUT}"
+        if [[ "$reply" =~ ^[a-zA-Z0-9,_-]+$ ]]; then
+            KB_LAYOUT="$reply"
+            break
+        fi
+        msg_err \
+            "Use only letters, numbers, commas, underscores, or hyphens." \
+            "Usa solo letras, números, comas, guiones bajos o guiones."
+    done
 }
 
 write_preferences() {
     mkdir -p -- "$CONFIG_DIR/orion" "$STATE_DIR"
     if [[ ! -f "$SETTINGS_FILE" ]]; then
-        printf '{\n  "language": "%s",\n  "terminal": "%s"\n}\n' \
-            "$LANGUAGE" "$TERMINAL" > "$SETTINGS_FILE"
+        printf '{\n  "language": "%s",\n  "terminal": "%s",\n  "kb_layout": "%s"\n}\n' \
+            "$LANGUAGE" "$TERMINAL" "$KB_LAYOUT" > "$SETTINGS_FILE"
     fi
-    printf 'return {\n    terminal = "%s",\n}\n' "$TERMINAL" > "$HYPR_VARS_FILE"
+    printf 'return {\n    terminal = "%s",\n    kb_layout = "%s",\n}\n' \
+        "$TERMINAL" "$KB_LAYOUT" > "$HYPR_VARS_FILE"
 }
 
 check_install_environment() {
