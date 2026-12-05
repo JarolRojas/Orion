@@ -2,6 +2,19 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-009] 2026-12-06 — Disable App Popup Blur & Forced Window Opacity (`fix/hyprland-popup-blur`) {#t-009}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-009]`) | **Plan:** `docs/plans/008-fix-popup-blur.md`
+- **Commits (immutable):** `c19edb6` — `fix(hyprland): disable popup blur and forced window opacity`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `decoration.blur.popups = true` blurred the transparent shadow padding around XWayland/Electron dropdown menus (like Spotify's File/Edit/Playback), and `active_opacity = 0.97` / `inactive_opacity = 0.94` bled background blur through normal apps.
+  - Set `blur.popups = false`, `active_opacity = 1.0`, `inactive_opacity = 1.0` while preserving `orion-overlay-blur` layer rule.
+- **Attempt log:**
+  - Attempt 1/3: Updated `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `c19edb6` in 32s.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Keep normal application windows opaque (`1.0`) and `blur.popups = false`; apply glassmorphism only on Orion layer surfaces (`orion-overlay-blur`) and opt-in apps.
+
 ## [T-008] 2026-12-06 — 100% Monitor Scale, Sharp XWayland & Keyboard Layout Setup (`feat/hyprland-lua-and-installer`) {#t-008}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-008]`) | **Plan:** `docs/plans/007-scale-xwayland-keyboard.md`
 - **Commits (immutable):** `19e2869` — `fix(hyprland): set 100% scale, sharp XWayland, and kb_layout setup`

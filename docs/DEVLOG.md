@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-009] 2026-12-06 — Disable App Popup Blur & Forced Window Opacity (`fix/hyprland-popup-blur`)
+- **Requested task:** Fix the light blurry halo appearing behind Spotify's dropdown menus (File/Edit/Playback) and other application popups.
+- **Solution summary:** Updated `hypr/hyprland.lua` decoration settings to `blur.popups = false`, `active_opacity = 1.0`, and `inactive_opacity = 1.0`, while keeping `blur.enabled = true` and `hl.layer_rule` `orion-overlay-blur` for Orion overlays.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/008-fix-popup-blur.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Prevents Hyprland from drawing frosted blur boxes behind XWayland/Electron menu shadow margins while preserving glassmorphism exclusively for Orion surfaces and opt-in translucent terminals.
+- **Traceability:** `docs/ai-trace.md#t-009` | Plan: `docs/plans/008-fix-popup-blur.md` | Commits: `c19edb6` (`fix(hyprland): disable popup blur and forced window opacity`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload` to verify Spotify menus look crisp, then merge `fix/hyprland-popup-blur` into `main`.
+
 ## [T-008] 2026-12-06 — 100% Monitor Scale, Sharp XWayland & Keyboard Layout Setup (`feat/hyprland-lua-and-installer`)
 - **Requested task:** Fix keyboard layout mismatch (`-` typing `/` due to default `us` layout), switch monitor scale from auto 125% to crisp 100%, and fix blurry/clipped XWayland rendering in Spotify.
 - **Solution summary:** Added `monitor_scale = 1` in `hypr/orion_vars.lua`, wired `scale = vars.monitor_scale` and `xwayland = { force_zero_scaling = true }` in `hypr/hyprland.lua`, and updated `install.sh` to auto-detect (`KEYMAP` in `/etc/vconsole.conf` + language fallback), prompt, validate, and persist `kb_layout` into `~/.config/orion/hypr_vars.lua` and initial `settings.json`.
