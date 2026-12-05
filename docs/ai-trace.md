@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-007] 2026-12-06 — Simplify Floating Snap to Single-Arrow Actions (`feat/hyprland-lua-and-installer`) {#t-007}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-007]`) | **Plan:** `docs/plans/006-simplify-orion-snap.md`
+- **Commits (immutable):** `6ad9847` — `refactor(hyprland): simplify floating snap to single-arrow actions`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Live Arch testing showed simultaneous 2-arrow chords were unreliable/unnecessary when tiling mode already handles 3+ pane layouts.
+  - Removed `held` state and release binds; kept single-arrow floating snap (`up` maximize, `left`/`right` 50% full-height, `down` restore saved geometry or center) and tiled move.
+  - Fixed `mon.reserved` fallback indices to `[left, top, right, bottom]` and rounded resize/move coordinates with `math.floor`.
+- **Attempt log:**
+  - Attempt 1/3: Simplified `hypr/orion_snap.lua`, passed `./tools/check-gates.sh`, committed `6ad9847`.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - `hypr/orion_snap.lua` is now single-arrow only and ready for Orion's `32px` top bar reserved area.
+
 ## [T-006] 2026-12-06 — Floating Window Snap Chords & Updated Keybinds (`feat/hyprland-lua-and-installer`) {#t-006}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-006]`) | **Plan:** `docs/plans/005-hyprland-snap-and-binds.md`
 - **Commits (immutable):** `3f87036` — `feat(hyprland): add floating snap chords and updated keybinds`
