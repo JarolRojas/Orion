@@ -118,10 +118,11 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(1))
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
-hl.bind(mainMod .. " + Left", hl.dsp.window.move({ direction = "left" }))
-hl.bind(mainMod .. " + Right", hl.dsp.window.move({ direction = "right" }))
-hl.bind(mainMod .. " + Up", hl.dsp.window.move({ direction = "up" }))
-hl.bind(mainMod .. " + Down", hl.dsp.window.move({ direction = "down" }))
+require("orion_snap").setup(mainMod, vars)
+hl.bind(mainMod .. " + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
+hl.bind(mainMod .. " + CTRL + Right", hl.dsp.focus({ workspace = "r+1" }))
+hl.bind(mainMod .. " + CTRL + SHIFT + Left", hl.dsp.window.move({ workspace = "r-1" }))
+hl.bind(mainMod .. " + CTRL + SHIFT + Right", hl.dsp.window.move({ workspace = "r+1" }))
 
 for workspace = 1, 10 do
     local key = workspace % 10
@@ -143,8 +144,8 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("orion launcher"))
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("orion toggle"))
-hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("orion settings"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("orion toggle"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()
     hl.exec_cmd("command -v orion >/dev/null 2>&1 && orion")
 end)
