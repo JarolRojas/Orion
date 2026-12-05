@@ -84,6 +84,24 @@ hl.window_rule({
     },
     no_focus = true,
 })
+-- XWayland menus (e.g. Spotify) are unmanaged floating windows, not xdg_popups,
+-- so decoration.blur.popups does not apply: strip blur and decorations here.
+hl.window_rule({
+    name = "xwayland-popup-no-decor",
+    match = { class = "^$", title = "^$", xwayland = true, float = true },
+    no_blur = true,
+    no_shadow = true,
+    border_size = 0,
+    rounding = 0,
+})
+hl.window_rule({
+    name = "xwayland-untitled-no-decor",
+    match = { title = "^$", xwayland = true, float = true },
+    no_blur = true,
+    no_shadow = true,
+    border_size = 0,
+    rounding = 0,
+})
 hl.layer_rule({
     name = "orion-overlay-blur",
     match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
@@ -118,6 +136,22 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal_launcher()))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(1))
+hl.bind(mainMod .. " + H", function()
+    local win = hl.get_active_window()
+    if not win then
+        return
+    end
+    if win.workspace and win.workspace.name == "special:hidden" then
+        local mon = hl.get_active_monitor()
+        local ws = mon and mon.active_workspace
+        if ws and ws.id then
+            hl.dispatch(hl.dsp.window.move({ workspace = ws.id }))
+        end
+    else
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
+    end
+end)
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.workspace.toggle_special("hidden"))
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
 require("orion_snap").setup(mainMod, vars)
 hl.bind(mainMod .. " + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
