@@ -25,8 +25,8 @@ hl.config({
     decoration = {
         rounding = vars.rounding,
         rounding_power = 2,
-        active_opacity = 0.97,
-        inactive_opacity = 0.94,
+        active_opacity = 1.0,
+        inactive_opacity = 1.0,
         shadow = {
             enabled = true,
             range = 18,
@@ -38,7 +38,7 @@ hl.config({
             size = vars.blur_size,
             passes = vars.blur_passes,
             vibrancy = 0.12,
-            popups = true,
+            popups = false,
         },
     },
     animations = { enabled = true },
