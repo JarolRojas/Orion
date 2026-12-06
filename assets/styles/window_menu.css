@@ -1,0 +1,78 @@
+window.orion-window-menu-window,
+window.orion-window-menu-window.background,
+overlay.orion-menu-overlay,
+.orion-menu-backdrop {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+
+.orion-window-menu-card,
+.orion-window-submenu-card {
+    padding: 8px;
+    border-radius: 12px;
+    background-color: @orion_menu_bg;
+    background-image: linear-gradient(180deg, alpha(@orion_glass_top, 0.55), alpha(@orion_glass_bottom, 0.35));
+    border: 1px solid @orion_border;
+    box-shadow: inset 0 1px 0 @orion_glass_rim;
+}
+
+.orion-window-menu-card {
+    min-width: 212px;
+}
+
+.orion-window-submenu-card {
+    min-width: 160px;
+}
+
+button.orion-menu-item {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-height: 0;
+    color: @orion_text_primary;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 140ms ease;
+}
+
+button.orion-menu-item:hover,
+button.orion-menu-item:focus {
+    background-color: @orion_menu_hover;
+}
+
+.orion-menu-icon {
+    color: @orion_text_secondary;
+    -gtk-icon-size: 14px;
+}
+
+.orion-menu-sep {
+    background-color: alpha(@orion_border, 0.45);
+    min-height: 1px;
+    margin: 4px 6px;
+}
+
+button.orion-menu-item-danger,
+.orion-menu-item-danger .orion-menu-icon {
+    color: @orion_danger;
+}
+
+button.orion-menu-item-danger:hover,
+button.orion-menu-item-danger:focus {
+    background-color: alpha(@orion_danger, 0.18);
+}
+
+button.orion-menu-item-active {
+    background-color: @orion_menu_hover;
+}
+
+.orion-menu-chevron {
+    color: @orion_text_secondary;
+    -gtk-icon-size: 12px;
+}

@@ -14,20 +14,25 @@ Orion is a modular Wayland desktop shell built in **Rust + GTK4 + `gtk4-layer-sh
 - **`assets/`** — Modular CSS (`styles/tokens.css` + one file per surface/component), symbolic assets, wallpapers, and optional sounds.
 
 ## 3. Module Catalog
-- `src/core/i18n.rs` — Bilingual `Language` (`En` default / `Es`), `I18nKey`, `tr()`, `workspace_toast_label()`.
-- `src/core/settings.rs` — `ThemeMode`, `Settings` JSON load/save with corrupt-file recovery.
-- `src/core/events.rs` — `ToastMessage`, `ShellEvent`, `ShellAction`.
-- `src/core/ipc.rs` — `IpcCommand` (`Ping`, `Toast`, `Toggle`, `Launcher`, `Settings`, `ReloadCss`, `Quit`), `IpcResponse`, socket path.
-- `src/core/hyprland.rs` — Pure `parse_workspace_event()` parser (`workspace>>` / `workspacev2>>`).
-- `src/services/ipc.rs` — Async `tokio` Unix socket server (`run_server`) and client (`send_command`).
-- `src/services/hyprland.rs` — Async Hyprland `.socket2.sock` workspace watcher with consecutive deduplication.
-- `src/ui/theme_loader.rs` — Hot-reloadable `CssProvider` loading `tokens.css` + `osd.css`.
-- `src/ui/osd/mod.rs` — `OsdWindow` (`orion-osd`, `Layer::Overlay`, `KeyboardMode::None`, coalescing auto-dismiss).
-- `src/ui/mod.rs` — GLib main loop UI runner with `ApplicationHoldGuard`.
-- `src/main.rs` — Single binary entrypoint (daemon + CLI IPC client + `tokio`/GLib wiring).
+- `src/core/i18n.rs` — Bilingual `Language` (`En` default / `Es`), `I18nKey`, `WindowSubmenu`, `tr()`, `window_action_label()`, `window_submenu_label()`, `workspace_toast_label()`.
+- `src/core/settings.rs` — `ThemeMode`, `Settings` JSON load/save with corrupt-file recovery (`~/.config/orion/settings.json`).
+- `src/core/events.rs` — `ToastMessage`, `WindowAction`, `ActiveWindowState`, `WindowMenuPosition`, `WindowMenuContext`, `ShellEvent`, `ShellAction`.
+- `src/core/ipc.rs` — `IpcCommand` (`Ping`, `Toast`, `WindowMenu`, `Toggle`, `Launcher`, `Settings`, `ReloadCss`, `Quit`), `IpcResponse`, socket path.
+- `src/core/hyprland.rs` — Pure `parse_workspace_event()`, `parse_active_window_state()`, `ActiveWindowSnapshot` + `parse_active_window_snapshot()`, `compute_window_menu_position()`, and `window_action_dispatcher()`.
+- `src/services/ipc.rs` — Async `tokio` Unix socket server (`run_server`), client (`send_command`), and live Hyprland context queries for `WindowMenu`.
+- `src/services/hyprland.rs` — Async Hyprland `.socket2.sock` workspace watcher (deduplicated) + direct `.socket.sock` `query_socket_json()` and on-demand `wait_for_window_change()` watcher.
+- `src/services/window_actions.rs` — Async Hyprland Lua dispatcher executor (`execute_window_action`, 2s timeout).
+- `src/ui/theme_loader.rs` — Hot-reloadable `CssProvider` loading `tokens.css`, `osd.css`, and `window_menu.css`.
+- `src/ui/osd/mod.rs` — `OsdWindow` (`orion-osd`, `Layer::Overlay`, `KeyboardMode::None`, frosted glass + diffused shadow + coalescing auto-dismiss).
+- `src/ui/window_menu/{mod,items}.rs` — `WindowMenuPopup` (`orion-popover-window-menu`, 4-edge `gtk4::Overlay` with transparent click-outside `backdrop`, anchored `main_card`, independent `snap_card` and `workspace_card` side submenus, dynamic Adwaita icons, and `WatchWindowMenu` auto-dismiss).
+- `src/ui/mod.rs` — GLib main loop UI runner with `ApplicationHoldGuard` and `STYLE_PROVIDER_PRIORITY_USER`.
+- `src/main.rs` — Single binary entrypoint (single-instance guard, daemon + CLI IPC client + `tokio`/GLib wiring + on-demand window-menu watcher).
+- `plugins/orion-bars/` — Vendored Hyprland 0.57.2 C++ titlebar plugin with per-button `alignment = "left" | "right"` and `hover_fg_color` support (`orion-bars.so`).
 
 ## 4. Planned IPC Contract (`$XDG_RUNTIME_DIR/orion/orion.sock`)
 - `orion ping` — Daemon health check.
+- `orion toast <msg>` — Show transient frosted-glass OSD toast.
+- `orion window-menu` — Toggle dynamic window action menu anchored to active window's top-right corner.
 - `orion toggle` — Toggle floating Dynamic Island.
 - `orion launcher` — Toggle application launcher.
 - `orion settings` — Open live-preview Settings window.

@@ -1,6 +1,8 @@
 # Rust build artifacts
 /target/
+plugins/**/*.so
 **/target/
+plugins/**/*.so
 
 # Local environment and secrets
 .env

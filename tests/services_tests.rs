@@ -2,13 +2,13 @@ use async_channel::Receiver;
 use orion::core::events::{ShellEvent, ToastMessage};
 use orion::core::i18n::Language;
 use orion::core::ipc::{decode_response, IpcCommand, IpcResponse};
-use orion::services::hyprland::watch_workspaces;
+use orion::services::hyprland::{wait_for_window_change, watch_workspaces};
 use orion::services::ipc::{run_server, send_command};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{UnixListener, UnixStream};
 use tokio::task::JoinHandle;
 use tokio::time::{sleep, timeout};
@@ -88,6 +88,17 @@ async fn ipc_handles_commands_malformed_json_and_quit() {
     );
 
     assert_eq!(
+        send_command(&socket, &IpcCommand::WindowMenu)
+            .await
+            .unwrap(),
+        IpcResponse::Ok { message: None }
+    );
+    assert!(matches!(
+        events.recv().await.unwrap(),
+        ShellEvent::ToggleWindowMenu(_)
+    ));
+
+    assert_eq!(
         send_raw(&socket, b"not-json\n").await,
         IpcResponse::Err {
             message: "invalid command".into()
@@ -142,4 +153,30 @@ async fn assert_workspace_toast(language: Language, expected_title: &str) {
 async fn hyprland_deduplicates_workspace_events_in_both_languages() {
     assert_workspace_toast(Language::En, "Desktop 4").await;
     assert_workspace_toast(Language::Es, "Escritorio 4").await;
+}
+
+#[tokio::test]
+async fn hyprland_window_watcher_ignores_identical_snapshot_and_detects_geometry_change() {
+    let dir = TestDir::new("window-watcher");
+    let socket = dir.0.join(".socket.sock");
+    let listener = UnixListener::bind(&socket).unwrap();
+    let initial = r#"{"address":"0x123","at":[10,20],"size":[300,200],"workspace":{"id":1},"floating":false,"fullscreen":0,"pinned":false}"#;
+    let changed = r#"{"address":"0x123","at":[30,40],"size":[500,400],"workspace":{"id":1},"floating":false,"fullscreen":0,"pinned":false}"#;
+    let responses = [initial, initial, changed];
+    let server = tokio::spawn(async move {
+        for response in responses {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            let mut request = [0; 14];
+            stream.read_exact(&mut request).await.unwrap();
+            assert_eq!(&request, b"j/activewindow");
+            stream.write_all(response.as_bytes()).await.unwrap();
+            stream.shutdown().await.unwrap();
+        }
+    });
+
+    let changed = timeout(Duration::from_secs(1), wait_for_window_change(socket))
+        .await
+        .unwrap();
+    assert!(changed);
+    server.await.unwrap();
 }

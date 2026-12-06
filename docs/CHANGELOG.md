@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Three-zone floating window titlebar plugin (`plugins/orion-bars/`, compiled automatically in `install.sh` against `/usr/include/hyprland`): left macOS traffic lights | centered title | right transparent `···` button turning pure white on hover, guarded against unloaded plugin config errors.
+- Bilingual (`en` default / `es`) GTK4 `gtk4::Overlay` glassmorphism Window Menu popover (`orion window-menu`, `Super+.`, or right `···` titlebar button) anchored to the active window's top-right corner with dynamic state-aware labels/icons, separate floating side submenus (`Snap window`: Up/Down/Left/Right and `Move to desktop`: Left/Right), click-outside & Escape dismissal, automatic close when the active window moves/resizes/refocuses via direct `.socket.sock` watching, and `"Close window"` / `"Cerrar ventana"` action.
+- Upgraded `orion-osd` toasts with creamy frosted-glass background (`@orion_osd_bg`, `blur_size = 14`), smooth GPU layer fade-in/fade-out animations (`layersIn`/`layersOut`/`fadeLayersIn`/`fadeLayersOut`), and soft diffused drop shadow (`ignore_alpha = 0.28`).
+- Floating window z-order elevation on `Alt+Tab` and `Alt+Shift+Tab` (`cycle_next` + `bring_to_top`).
 - Minimalist `hyprlock` lock screen (`hypr/hyprlock.conf`, `Super+L`) with blurred default wallpaper and `Inter` clock.
 - Floating-only macOS-style window titlebars via `hyprbars` (left-side traffic lights: close, minimize to `special:hidden`, maximize; hidden on tiled windows), GTK3/GTK4 left-side button layout, and terminal-scoped translucent glass rule (`orion-terminal-glass`).
 - Minimalist default Orion wallpaper (`assets/wallpapers/orion-default.jpg`) managed via `hyprpaper` 0.8 (`hypr/hyprpaper.conf`, autostart in `hypr/hyprland.lua`, automatic install & cleanup in `install.sh`).

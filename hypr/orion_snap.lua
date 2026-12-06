@@ -89,6 +89,10 @@ local function on_press(dir, vars)
     apply_geometry(x, y, w, h)
 end
 
+function M.snap_direction(dir, vars)
+    on_press(dir, vars)
+end
+
 function M.toggle_maximize(vars)
     local win = hl.get_active_window()
     if not win then

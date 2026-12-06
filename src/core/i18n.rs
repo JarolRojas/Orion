@@ -1,3 +1,4 @@
+use crate::core::events::{ActiveWindowState, WindowAction};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,6 +30,62 @@ pub fn tr(language: Language, key: I18nKey) -> &'static str {
         }
         (Language::En, I18nKey::CssReloaded) => "CSS reloaded",
         (Language::Es, I18nKey::CssReloaded) => "CSS recargado",
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowSubmenu {
+    Snap,
+    MoveWorkspace,
+}
+
+pub fn window_submenu_label(language: Language, submenu: WindowSubmenu) -> &'static str {
+    match (language, submenu) {
+        (Language::En, WindowSubmenu::Snap) => "Snap window",
+        (Language::Es, WindowSubmenu::Snap) => "Ajustar ventana",
+        (Language::En, WindowSubmenu::MoveWorkspace) => "Move to desktop",
+        (Language::Es, WindowSubmenu::MoveWorkspace) => "Mover de escritorio",
+    }
+}
+
+pub fn window_action_label(
+    language: Language,
+    action: WindowAction,
+    state: ActiveWindowState,
+) -> &'static str {
+    match (language, action) {
+        (Language::En, WindowAction::ToggleFloat) if state.floating => "Switch to tiled",
+        (Language::Es, WindowAction::ToggleFloat) if state.floating => "Pasar a mosaico",
+        (Language::En, WindowAction::ToggleFloat) => "Switch to floating",
+        (Language::Es, WindowAction::ToggleFloat) => "Hacer flotante",
+        (Language::En, WindowAction::SnapUp) => "Up",
+        (Language::Es, WindowAction::SnapUp) => "Arriba",
+        (Language::En, WindowAction::SnapDown) => "Down",
+        (Language::Es, WindowAction::SnapDown) => "Abajo",
+        (Language::En, WindowAction::SnapLeft) => "Left",
+        (Language::Es, WindowAction::SnapLeft) => "Izquierda",
+        (Language::En, WindowAction::SnapRight) => "Right",
+        (Language::Es, WindowAction::SnapRight) => "Derecha",
+        (Language::En, WindowAction::Center) => "Center on screen",
+        (Language::Es, WindowAction::Center) => "Centrar en pantalla",
+        (Language::En, WindowAction::Fullscreen) if state.fullscreen => "Exit fullscreen",
+        (Language::Es, WindowAction::Fullscreen) if state.fullscreen => "Restaurar tamaño",
+        (Language::En, WindowAction::Fullscreen) => "Fullscreen",
+        (Language::Es, WindowAction::Fullscreen) => "Pantalla completa",
+        (Language::En, WindowAction::TogglePin) if state.pinned => "Unpin window",
+        (Language::Es, WindowAction::TogglePin) if state.pinned => "Desfijar ventana",
+        (Language::En, WindowAction::TogglePin) => "Pin window",
+        (Language::Es, WindowAction::TogglePin) => "Fijar ventana",
+        (Language::En, WindowAction::Hide | WindowAction::Unhide) if state.hidden => "Show",
+        (Language::Es, WindowAction::Hide | WindowAction::Unhide) if state.hidden => "Mostrar",
+        (Language::En, WindowAction::Hide | WindowAction::Unhide) => "Hide",
+        (Language::Es, WindowAction::Hide | WindowAction::Unhide) => "Ocultar",
+        (Language::En, WindowAction::MovePrevWorkspace) => "Left",
+        (Language::Es, WindowAction::MovePrevWorkspace) => "Izquierda",
+        (Language::En, WindowAction::MoveNextWorkspace) => "Right",
+        (Language::Es, WindowAction::MoveNextWorkspace) => "Derecha",
+        (Language::En, WindowAction::Close) => "Close window",
+        (Language::Es, WindowAction::Close) => "Cerrar ventana",
     }
 }
 

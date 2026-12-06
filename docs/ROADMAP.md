@@ -17,10 +17,11 @@ Flexible capability tracker. Milestones do not enforce a rigid order; features c
 ## Core Runtime, IPC, i18n & Hyprland Base
 - [x] Rust crate scaffold (`Cargo.toml`, `src/main.rs`, `src/lib.rs`, `core/`, `services/`, `ui/`)
 - [x] Bilingual i18n catalog (`src/core/i18n.rs`: English default + Spanish)
-- [x] Single binary daemon + Unix socket IPC (`orion ping`, `toast`, `toggle`, `launcher`, `settings`, `reload-css`, `quit`)
+- [x] Single binary daemon + Unix socket IPC (`orion ping`, `toast`, `window-menu`, `toggle`, `launcher`, `settings`, `reload-css`, `quit`)
 - [x] JSON settings (`~/.config/orion/settings.json`) *(rotating error log pending)*
 - [x] Neutral glassmorphism CSS tokens (`assets/styles/tokens.css`, Dark) + hot-reload *(Light mode pending)*
-- [x] Native Lua Hyprland config (`hypr/hyprland.lua`, `orion_vars.lua`, `orion_snap.lua`, `hyprpaper.conf`, floating-first + snapping + Alt+Tab, verified for Hyprland 0.57.2 Lua) + minimalist default wallpaper (`assets/wallpapers/orion-default.jpg`)
+- [x] Native Lua Hyprland config (`hypr/hyprland.lua`, `orion_vars.lua`, `orion_snap.lua`, `hyprpaper.conf`, `hyprlock.conf`, floating-first + snapping + `Alt+Tab`/`Alt+Shift+Tab` z-order raise, verified for Hyprland 0.57.2 Lua) + minimalist default wallpaper (`assets/wallpapers/orion-default.jpg`)
+- [x] Three-zone floating titlebar (`plugins/orion-bars/`) & dynamic bilingual `WindowMenuPopup` (`Super+.` / `···`, side submenus, click-outside & move/resize auto-dismiss)
 
 ## Minimalist Top Bar (`ui/bar/`)
 - [ ] Transparent slim `gtk4-layer-shell` top bar (`32px`, `Layer::Top`, `--windowed` fallback)

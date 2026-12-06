@@ -2,6 +2,173 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-036] 2026-12-06 — Auto-Dismiss Window Menu on Move/Resize & Rename "Close window" (`feat/window-menu-and-3zone-bars`) {#t-036}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-036]`) | **Plans:** `docs/plans/045-close-window-label-and-watcher.md`, `docs/plans/046-wire-window-menu-auto-dismiss.md`
+- **Commits (immutable):**
+  - `1d647a2` — `feat(window-menu): rename close window label and add active window change watcher`
+  - `4c40cfa` — `feat(window-menu): auto-close popup when active window moves or resizes`
+- **Execution:** `Kimi (kimi-k3.1-pro)` across both plans — **0 Claude tokens used** (Plan 045: attempt 2/5; Plan 046: attempt 1/5).
+- **Technical reasoning & mental model:**
+  - Verified against `/usr/bin/Hyprland` and `/usr/share/hypr/stubs/hl.meta.lua` that neither `.socket2.sock` nor `hl.on("window.update_state", ...)` emits events for floating window move/resize geometry changes (`Super+Shift+Arrows`, `Super+Arrows`, `Super+Mouse drag/resize`).
+  - Verified direct Unix socket `j/activewindow` query against `$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock` works in `< 0.1ms` with zero subprocess spawning.
+  - Spawning `wait_for_window_change` strictly between `WindowMenuPopup::toggle` (open) and `Menu::hide_all` (close) keeps idle CPU at 0% while auto-dismissing within `<= 50ms` on any `at`/`size`/`address`/`workspace_id`/`floating`/`fullscreen`/`pinned` change.
+  - Kept `watch_workspaces` untouched so `tests/services_tests.rs::hyprland_deduplicates_workspace_events_in_both_languages` remains 100% immutable.
+- **Attempt log:**
+  - Plan 045: Attempt 1/5 hit `max_turns (12)` while editing 5 files + tests; Attempt 2/5 finished mock socket read validation, passed `./tools/check-gates.sh` (23/23 tests), and committed `1d647a2`.
+  - Plan 046: Attempt 1/5 wired `ShellEvent::CloseWindowMenu` + `ShellAction::WatchWindowMenu(bool)` cleanly across all 5 files, passed `./tools/check-gates.sh` (23/23 tests), and committed `4c40cfa` in 1m41s.
+  - Architect audit: Inspected full diffs of `1d647a2` and `4c40cfa`, read `src/services/hyprland.rs`, and re-verified `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - `src/services/hyprland.rs::query_socket_json` is available for future direct Hyprland JSON queries (note: if used on long responses later, consider wrapping `write_all` + `read_to_string` inside the existing `timeout` block).
+
+## [T-035] 2026-12-06 — Raise Floating Windows to Front on `Alt+Tab` / `Alt+Shift+Tab` (`feat/window-menu-and-3zone-bars`) {#t-035}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-035]`) | **Plan:** `docs/plans/044-alt-tab-bring-floating-to-top.md`
+- **Commits (immutable):** `577f2e0` — `fix(hyprland): raise floating window to top on Alt+Tab`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Hyprland's `cycle_next()` changes keyboard focus without elevating the target floating window above overlapping floating windows.
+  - Verified live via `hyprctl repl` and `/usr/bin/Hyprland` strings that `hl.dsp.window.bring_to_top()` is a non-deprecated zero-arg Lua dispatcher in Hyprland 0.57.2 (whereas `alter_zorder` requires a `{ mode, window? }` table).
+  - Wrapping `cycle_next()` + `bring_to_top()` in Lua callbacks for both `ALT + Tab` and `ALT + SHIFT + Tab` raises floating windows cleanly on keyboard cycling without disturbing hover focus.
+- **Attempt log:**
+  - Attempt 1/5: Updated `ALT + Tab` and added `ALT + SHIFT + Tab` in `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `577f2e0` in 1m18s.
+  - Architect audit: Inspected full `git show 577f2e0`, verified `luac -p hypr/hyprland.lua`, and re-ran `./tools/check-gates.sh` (0 warnings, 20/20 tests).
+- **Handoff notes for next AI:**
+  - For any future keyboard focus-switching bind or window switcher surface, pair focus dispatch with `hl.dsp.window.bring_to_top()` so floating windows surface cleanly.
+
+## [T-034] 2026-12-06 — Fix Mouse Clicks Blocked Inside `WindowMenuPopup` (`feat/window-menu-and-3zone-bars`) {#t-034}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-034]`) | **Plan:** `docs/plans/043-fix-window-menu-clicks.md`
+- **Commits (immutable):** `c033ee0` — `fix(window-menu): remove card click claim that cancelled button clicks`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `gtk4::Button` triggers `connect_clicked` on pointer release inside its internal `GtkGestureClick`, leaving the sequence unclaimed on pointer-down.
+  - Calling `gesture.set_state(EventSequenceState::Claimed)` in a parent card's `connect_pressed` immediately denies/cancels child `Button` gestures, making buttons clickable only via keyboard activation.
+  - Because `main_card`, `snap_card`, and `workspace_card` are overlay siblings of `backdrop` inside `gtk4::Overlay` (not children of `backdrop`), clicks anywhere on the cards never bubble to `backdrop`'s outside-dismiss gesture anyway.
+- **Attempt log:**
+  - Attempt 1/5: Removed `consume` `GestureClick` from `card()` and unused `EventSequenceState` import in `src/ui/window_menu/mod.rs`, passed `cargo fmt` and `./tools/check-gates.sh`, committed `c033ee0` in 41s.
+  - Architect audit: Inspected full `git show c033ee0` and re-verified `./tools/check-gates.sh` (0 warnings, 20/20 tests).
+- **Handoff notes for next AI:**
+  - Never put a `GestureClick` calling `EventSequenceState::Claimed` on `pressed` onto a GTK4 container that wraps `Button` children; inside `gtk4::Overlay`, overlay cards naturally intercept clicks over their border boxes without leaking to `backdrop`.
+
+## [T-033] 2026-12-06 — Toast Frosted Glass Blur, Smooth Fade Animations & Diffused Outer Shadow (`feat/window-menu-and-3zone-bars`) {#t-033}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-033]`) | **Plan:** `docs/plans/042-toast-frosted-blur-fade-shadow.md`
+- **Commits (immutable):** `964b0cf` — `style(osd): add frosted glass tint, smooth fade animations, and diffused shadow`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Combining Hyprland Kawase blur with an outer CSS drop shadow requires careful alpha separation: `.orion-osd-pill` interior has alpha `0.42–0.50` (`@orion_osd_bg` `0.40` + glass gradient) and `.orion-window-menu-card` has `>= 0.62`, whereas `0 8px 22px 0 alpha(@orion_text_shadow, 0.42)` peaks around `~0.14` outside the pill border. Setting `ignore_alpha = 0.28` cleanly blurs 100% of every overlay card/pill interior while excluding the soft outer shadow halo.
+  - Giving `.orion-osd-pill` CSS `margin: 16px 24px 24px 24px` inside the transparent `orion-osd` window and lowering `Edge::Bottom` layer margin from `64` to `40` prevents GTK4/Wayland window-edge shadow clipping while keeping the exact `64px` screen offset.
+  - Explicitly defining `layersIn`, `layersOut`, `fadeLayersIn`, and `fadeLayersOut` plus `animation = "fade"` on `orion-overlay-blur` enables GPU-composited smooth fade-in and `CLayerFadeout` fade-out on unmap.
+- **Attempt log:**
+  - Attempt 1/5: Implemented all 5 file updates cleanly, passed `cargo fmt` and `./tools/check-gates.sh`, committed `964b0cf` in 1m38s (note: `luac -p` was blocked by coder shell prompt and validated by architect during audit).
+  - Architect audit: Inspected full `git show 964b0cf`, verified `luac -p hypr/hyprland.lua hypr/orion_vars.lua`, and re-ran `./tools/check-gates.sh` (0 warnings, 20/20 tests).
+- **Handoff notes for next AI:**
+  - Keep `ignore_alpha = 0.28` aligned with future overlay card alphas (`>= 0.38`) and outer shadow peak alphas (`<= 0.16`) so blur never rings around drop shadows.
+
+## [T-032] 2026-12-06 — Fix `WindowMenuPopup` Not Mapping on Wayland (`resizable(true)`) (`feat/window-menu-and-3zone-bars`) {#t-032}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-032]`) | **Plan:** `docs/plans/041-fix-overlay-window-resizable.md`
+- **Commits (immutable):** `a40451f` — `fix(window-menu): enable resizable window so 4-edge layer-shell maps on Wayland`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Under Wayland `gtk4-layer-shell`, anchoring all 4 edges (`Top`, `Bottom`, `Left`, `Right`) asks the compositor to configure the surface to full monitor dimensions (`1920x1080`).
+  - When `Window::builder().resizable(false)` is paired with an empty `gtk4::Overlay` base child (`backdrop` measuring `0x0`), GTK4 refuses to commit a valid non-zero buffer, so Hyprland never maps the layer surface (`hyprctl layers` showed nothing in `Layer level 3`).
+  - Setting `.resizable(true)` and `backdrop.set_size_request(1, 1)` guarantees a valid initial geometry and lets GTK4 adopt the full-monitor compositor configure size cleanly.
+- **Attempt log:**
+  - Attempt 1/5: Applied exact 2-line fix in `src/ui/window_menu/mod.rs`, passed `cargo fmt` and `./tools/check-gates.sh` (0 warnings, 20/20 tests), committed `a40451f` in 52s.
+  - Architect audit: Inspected full `git show a40451f`, full `src/ui/window_menu/{mod,items}.rs`, `src/ui/mod.rs`, `src/main.rs`, and re-verified `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Every 4-edge anchored `gtk4-layer-shell` `Overlay` window in Orion MUST set `.resizable(true)` and `backdrop.set_size_request(1, 1)`.
+
+## [T-031] 2026-12-06 — Clean `gtk4::Overlay` Rebuild of `WindowMenuPopup` (`/claude`) (`feat/window-menu-and-3zone-bars`) {#t-031}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-031]`) | **Plan:** `docs/plans/040-claude-rebuild-window-menu.md`
+- **Commits (immutable):** `71f25df` — `refactor(window-menu): rebuild popup with gtk4 Overlay, separate submenus, and exact positioning` (replaces `gtk4::Fixed` design from `[T-030]` `338ef71`, `9bc1010`)
+- **Execution:** `Claude (/claude direct — user-requested escalation)`
+- **Technical reasoning & mental model:**
+  - `gtk4::Fixed` caused stretched allocations, stale submenu heights when swapping 4 vs 2 items, and fragile bounds-checking.
+  - Rebuilt around `gtk4::Overlay`: transparent full-monitor `backdrop` (`GestureClick` `set_button(0)`) + 3 separate `Align::Start` non-expanding cards (`main_card`, `snap_card`, `workspace_card`) each claiming clicks via `EventSequenceState::Claimed`.
+  - Crucial GTK4 measurement nuance handled cleanly: GTK4 returns `0` for `preferred_size()` on hidden widgets and includes margins in measured sizes, so `show_submenu` resets target margins to `0` and shows `target` before measuring `target.preferred_size().1.width()`, and subtracts `main_x` when computing `main_card` width, yielding an exact `8px` gap with zero overlap.
+- **Attempt log:**
+  - Prior Kimi `[T-030]` (`338ef71`, `9bc1010`): Used `gtk4::Fixed` + single mutated `sub_card` + hardcoded `-168`/`+228` offsets, causing 4 visual/interaction bugs on Arch.
+  - Claude direct (`71f25df`): Clean `gtk4::Overlay` rebuild in 1m37s (`mod.rs` 160 lines, `items.rs` 179 lines), passed `./tools/check-gates.sh` (0 warnings, 20/20 tests).
+  - Architect audit: Read full contents of `mod.rs`, `items.rs`, and `window_menu.css`; verified `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Use `gtk4::Overlay` (transparent `backdrop` + `Align::Start` non-expanding overlay cards + `EventSequenceState::Claimed`) — NEVER `gtk4::Fixed` — for future Orion floating popovers and menus.
+
+## [T-030] 2026-12-06 — Dynamic State-Aware Window Menu, Click-Outside Dismiss, Side Submenus & Real Adwaita Icons (`feat/window-menu-and-3zone-bars`) {#t-030}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-030]`) | **Plans:** `docs/plans/037-dynamic-window-state-and-i18n.md`, `docs/plans/038-dynamic-window-menu-submenus-ui.md`, `docs/plans/039-fix-submenu-labels-and-hover.md`
+- **Commits (immutable):**
+  - `05dad8f` — `feat(window-menu): add live window state, snap/unhide actions, and dynamic i18n`
+  - `338ef71` — `feat(window-menu): click-outside dismiss, side submenus, and dynamic icons`
+  - `9bc1010` — `fix(window-menu): use submenu labels and keep submenu open on item hover`
+- **Execution:** `Kimi (kimi-k3.1-pro)` across all 3 plans — **0 Claude tokens used** (Plan 037: 2/5; Plan 038: 5/5; Plan 039: 2/5).
+- **Technical reasoning & mental model:**
+  - Verified all symbolic icon names directly against `/usr/share/icons/Adwaita/symbolic/` (`view-grid-symbolic`, `focus-windows-symbolic`, `view-dual-symbolic`, `format-justify-center-symbolic`, `view-fullscreen-symbolic`, `view-restore-symbolic`, `view-pin-symbolic`, `view-conceal-symbolic`, `view-reveal-symbolic`, `user-desktop-symbolic`, `go-{up,down,previous,next}-symbolic`, `pan-end-symbolic`, `window-close-symbolic`) to eliminate missing-icon fallback squares.
+  - Anchoring `WindowMenuPopup` to all 4 edges (`Top/Bottom/Left/Right`) with a transparent `Fixed` container enables bounds-checked `GestureClick` outside-dismiss AND floating side submenus (`sub_card`) inside the same `orion-popover-window-menu` surface (Hyprland `ignore_alpha = 0.04` blurs only the two cards).
+- **Attempt log:**
+  - Plan 037: Attempt 1 hit `max_turns (12)`; Attempt 2 passed (`05dad8f`).
+  - Plan 038: Attempts 1–4 hit `max_turns (12)` while splitting `items.rs` and keeping `mod.rs <= 210` lines; Attempt 5 succeeded at 198 lines (`338ef71`).
+  - Architect audit of `338ef71` caught wrong submenu trigger labels (`SnapRight`/`MoveNextWorkspace`) and `connect_enter` hiding `sub_card` when hovering submenu child buttons; Plan 039 fixed both on Kimi Attempt 2/5 (`9bc1010`).
+- **Handoff notes for next AI:**
+  - Always verify `-symbolic` icon names exist in `/usr/share/icons/Adwaita/symbolic/` before putting them in `src/ui/`.
+  - For any future popover needing click-outside dismissal on Wayland/Hyprland, reuse the 4-edge transparent `Fixed` + bounds-checked `GestureClick` pattern from `src/ui/window_menu/mod.rs`.
+
+## [T-029] 2026-12-06 — Larger `···` Button & Top-Right Window Menu Anchor (`feat/window-menu-and-3zone-bars`) {#t-029}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-029]`) | **Plan:** `docs/plans/036-dots-size-and-window-menu-anchor.md`
+- **Commits (immutable):** `32b804f` — `feat(window-menu): anchor menu at active window top-right and enlarge dots`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `compute_window_menu_position()` in `src/core/hyprland.rs` computes logical monitor dimensions (accounting for `scale` and `transform` 90/270 deg), positions the menu right below the active window's top-right edge (`win_x + win_w - menu_w - 8`, `win_y + 4`), and clamps within `[8, mon_size - menu_size - 8]`.
+  - `WindowMenuPopup::toggle(Option<WindowMenuPosition>)` anchors `Edge::Top` + `Edge::Left` and sets margins right before `present()` (falling back to `(16, 48)` if no active window).
+- **Attempt log:**
+  - Attempt 1/5: Implemented core math, IPC query, UI dynamic anchoring, larger `···` (`24`), and 4 new unit tests; passed `./tools/check-gates.sh` (18/18 tests) and committed `32b804f` in 4m40s.
+  - Architect audit: Verified full diff, `luac -p hypr/hyprland.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - `services/ipc.rs` uses `240x400` as estimated menu size for clamping.
+
+## [T-028] 2026-12-06 — Guard `plugin.hyprbars` Config & Safe Autoload (`feat/window-menu-and-3zone-bars`) {#t-028}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-028]`) | **Plan:** `docs/plans/035-guard-orion-bars-config.md`
+- **Commits (immutable):** `4535483` — `fix(hyprland): guard hyprbars config until orion-bars plugin is loaded`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `hl.config({ plugin = { hyprbars = ... } })` raises `unknown config key` if evaluated before `orion-bars.so` registers its `plugin:hyprbars:*` config options.
+  - Guarding the entire `hyprbars` config, buttons, and `orion-no-bar-tiled` behind `if hl.plugin and hl.plugin.hyprbars then` plus loading via `hyprctl plugin load ... && hyprctl reload` inside `hyprland.start` makes boot and plugin reload 100% error-free.
+- **Attempt log:**
+  - Attempt 1/5: Guarded config block and added startup load fallback, passed `./tools/check-gates.sh`, committed `4535483` in 1m28s.
+  - Architect audit: Verified full diff, `luac -p hypr/hyprland.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Never put `plugin.hyprbars.*` keys inside the unguarded top-level `hl.config({ ... })` block.
+
+## [T-027] 2026-12-06 — Transparent Hover `···` Dots & Sleek macOS Glass Window Menu (`feat/window-menu-and-3zone-bars`) {#t-027}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-027]`) | **Plan:** `docs/plans/034-polish-dots-and-window-menu.md`
+- **Commits (immutable):** `62b2d03` — `style(window-menu): transparent hover dots and sleek macOS glass menu`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Added `hasHoverFg` / `hoverFgCol` / `hoverIconTex` in `plugins/orion-bars/` and skipped `renderRect` when `color.a <= 0.001F` so `···` renders with zero background pill and swaps cleanly to pure white on hover.
+  - Stripped GTK4 Adwaita default button chrome (`border: none; background-image: none; box-shadow: none; min-height: 0;`) and grouped `WINDOW_ACTIONS` into 4 logical sections separated by subtle `.orion-menu-sep` dividers.
+- **Attempt log:**
+  - Attempt 1/5: Updated C++, Lua, CSS, and Rust cleanly, passed `./tools/check-gates.sh`, committed `62b2d03` in 3m12s.
+  - Architect audit: Verified `make -C plugins/orion-bars` (0 warnings, 12s), `luac -p`, `./tools/check-gates.sh` (14/14 tests), and full diff.
+- **Handoff notes for next AI:**
+  - Reuse `@orion_menu_bg`, `@orion_menu_hover`, and the `button.orion-menu-item` GTK4 reset pattern across future tray popovers.
+
+## [T-026] 2026-12-06 — Three-Zone `orion-bars` Titlebar (`···` Right Button) & Glassmorphism Window Menu (`feat/window-menu-and-3zone-bars`) {#t-026}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-026]`) | **Plans:** `docs/plans/030-window-actions-core-and-service.md`, `docs/plans/031-gtk4-window-menu-ui.md`, `docs/plans/032-three-zone-orion-bars.md`, `docs/plans/033-fix-orion-bars-hyprland-057-rounding.md`
+- **Commits (immutable):**
+  - `d5e9554` — `feat(window-menu): add window actions core, i18n, and Hyprland executor`
+  - `6ab5404` — `feat(ui): add GTK4 glassmorphism window menu popover and wiring`
+  - `363b3ba` — `feat(bars): add 3-zone orion-bars plugin with right-side window menu button`
+  - `a89d376` — `fix(bars): match Hyprland 0.57.2 float rounding API in orion-bars`
+- **Execution:** `Kimi (kimi-k3.1-pro)` across all 4 plans — **0 Claude tokens used** (Plan 030: 3/5 after 2 transient `EAI_AGAIN` DNS failures; Plan 031: 3/5; Plan 032: 2/5; Plan 033: 1/5).
+- **Technical reasoning & mental model:**
+  - `WindowMenuPopup` (`orion-popover-window-menu`) hides itself immediately on click and waits `45ms` before dispatching `ShellAction::Window(action)` so Wayland returns focus to the underlying window before `hyprctl dispatch` executes.
+  - Upstream `hyprbars` only supported global `bar_buttons_alignment`; vendoring into `plugins/orion-bars/` and adding per-button `alignment = "left" | "right"` with independent `leftOffset`/`rightOffset` in `doButtonPress`, `renderBarButtons`, `renderBarButtonsText`, and `damageOnButtonHover` delivers exact 3-zone titlebars compiled directly against `/usr/include/hyprland` (no `hyprpm` needed).
+  - Adapted 4 rounding lines from upstream 0.58 `Math::SCornerRadii` back to Hyprland 0.57.2 `float` `presentation().rounding()`.
+- **Attempt log:**
+  - Plan 030: Attempts 1 & 2 failed on transient `EAI_AGAIN` API network errors; Attempt 3 passed (`d5e9554`).
+  - Plan 031: Attempts 1 & 2 hit `max_turns (12)` creating 6 files and fixing GTK4 deprecations; Attempt 3 passed (`6ab5404`).
+  - Plan 032: Attempt 1 hit `max_turns (12)`; Attempt 2 passed (`363b3ba`).
+  - Architect audit caught Hyprland 0.58 `SCornerRadii` mismatch via `make -C plugins/orion-bars`; Plan 033 fixed it on Kimi Attempt 1/5 (`a89d376`), and `make -C plugins/orion-bars` compiled `orion-bars.so` (401K) cleanly in 11s with 0 warnings.
+- **Handoff notes for next AI:**
+  - If Hyprland upgrades to 0.58+ and changes `presentation().rounding()` to `SCornerRadii`, update `plugins/orion-bars/barDeco.cpp` lines 587–656.
+  - Add `EAI_AGAIN` / `Can't reach the API server` to `is_environment_error()` in `tools/run-coder.sh` when integrating DeepSeek next.
+
 ## [T-025] 2026-12-06 — Green Button & Double-Click Floating Maximize Toggle (`feat/lockscreen-and-window-bars`) {#t-025}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-025]`) | **Plan:** `docs/plans/029-green-button-toggle-maximize.md`
 - **Commits (immutable):** `2775673` — `feat(hyprland): toggle floating maximize on green button and double-click`

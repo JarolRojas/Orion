@@ -354,25 +354,18 @@ configure_gtk_buttons() {
     fi
 }
 
-setup_hyprbars() {
-    local plugin_list
-    if ! command -v hyprpm >/dev/null 2>&1; then
-        msg_warn "hyprpm is unavailable; skipping hyprbars setup." \
-            "hyprpm no está disponible; se omitirá la configuración de hyprbars."
+build_and_install_orion_bars() {
+    msg_info "Building the orion-bars plugin..." \
+        "Compilando el complemento orion-bars..."
+    if ! make -C "$REPO_DIR/plugins/orion-bars"; then
+        msg_warn "Could not build orion-bars; continuing without it." \
+            "No se pudo compilar orion-bars; la instalación continuará sin él."
         return 0
     fi
-    if ! {
-        hyprpm update &&
-            plugin_list="$(hyprpm list)" &&
-            { [[ "$plugin_list" == *"hyprbars"* ]] || hyprpm add https://github.com/hyprwm/hyprland-plugins; } &&
-            hyprpm enable hyprbars
-    }; then
-        msg_warn "Could not set up hyprbars; continuing without it." \
-            "No se pudo configurar hyprbars; la instalación continuará sin él."
-        return 0
-    fi
-    hyprpm reload -n || true
-    msg_ok "hyprbars is enabled." "hyprbars está habilitado."
+    install -Dm755 "$REPO_DIR/plugins/orion-bars/orion-bars.so" \
+        "$DATA_DIR/plugins/orion-bars.so"
+    hyprpm disable hyprbars 2>/dev/null || true
+    msg_ok "orion-bars is installed." "orion-bars está instalado."
 }
 
 is_orion_link() {
@@ -495,7 +488,7 @@ write_preferences
 install_dependencies
 link_configuration
 configure_gtk_buttons
-setup_hyprbars
+build_and_install_orion_bars
 build_and_install_orion
 if [[ "$ACTION" == "update" ]]; then
     msg_info "Orion update completed." "Actualización de Orion completada."

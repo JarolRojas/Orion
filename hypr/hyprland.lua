@@ -5,10 +5,45 @@ _G.orion_toggle_maximize = function()
     snap.toggle_maximize(vars)
 end
 
+_G.orion_snap_left = function()
+    snap.snap_direction("left", vars)
+end
+
+_G.orion_snap_right = function()
+    snap.snap_direction("right", vars)
+end
+
+_G.orion_snap_up = function()
+    snap.snap_direction("up", vars)
+end
+
+_G.orion_snap_down = function()
+    snap.snap_direction("down", vars)
+end
+
+_G.orion_unhide_window = function()
+    local win = hl.get_active_window()
+    if not win or not win.workspace or win.workspace.name ~= "special:hidden" then
+        return
+    end
+    local mon = hl.get_active_monitor()
+    local ws = mon and mon.active_workspace
+    if ws and ws.id then
+        hl.dispatch(hl.dsp.window.move({ workspace = ws.id, follow = false }))
+    end
+end
+
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vars.monitor_scale })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("GTK_IM_MODULE", "simple")
+
+local orion_bars_path = os.getenv("HOME") .. "/.local/share/orion/plugins/orion-bars.so"
+local orion_bars_file = io.open(orion_bars_path, "r")
+if orion_bars_file then
+    orion_bars_file:close()
+    pcall(hl.plugin.load, orion_bars_path)
+end
 
 hl.config({
     general = {
@@ -66,25 +101,27 @@ hl.config({
         disable_hyprland_logo = true,
         force_default_wallpaper = 0,
     },
-    plugin = {
-        hyprbars = {
-            bar_height = vars.bar_height,
-            bar_color = "rgba(181c26dd)",
-            col = { text = "rgba(f5f7faff)" },
-            bar_text_size = 11,
-            bar_text_font = "Inter",
-            bar_text_align = "center",
-            bar_buttons_alignment = "left",
-            bar_button_padding = 8,
-            bar_padding = 12,
-            bar_precedence_over_border = true,
-            bar_part_of_window = true,
-            on_double_click = "hyprctl dispatch 'orion_toggle_maximize'",
-        },
-    },
 })
 
-if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
+if hl.plugin and hl.plugin.hyprbars then
+    hl.config({
+        plugin = {
+            hyprbars = {
+                bar_height = vars.bar_height,
+                bar_color = "rgba(181c26dd)",
+                col = { text = "rgba(f5f7faff)" },
+                bar_text_size = 11,
+                bar_text_font = "Inter",
+                bar_text_align = "center",
+                bar_buttons_alignment = "left",
+                bar_button_padding = 8,
+                bar_padding = 12,
+                bar_precedence_over_border = true,
+                bar_part_of_window = true,
+                on_double_click = "hyprctl dispatch 'orion_toggle_maximize'",
+            },
+        },
+    })
     hl.plugin.hyprbars.add_button({
         bg_color = "rgb(ff5f57)",
         fg_color = "rgb(ff5f57)",
@@ -106,6 +143,20 @@ if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
         icon = "",
         action = "hyprctl dispatch 'orion_toggle_maximize'",
     })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgba(00000000)",
+        fg_color = "rgba(f5f7fa80)",
+        hover_fg_color = "rgb(ffffff)",
+        size = 24,
+        icon = "···",
+        action = "$HOME/.local/bin/orion window-menu || orion window-menu",
+        alignment = "right",
+    })
+    hl.window_rule({
+        name = "orion-no-bar-tiled",
+        match = { float = false },
+        ["hyprbars:no_bar"] = true,
+    })
 end
 
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
@@ -117,7 +168,11 @@ hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" }
 hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 87%" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "almostLinear", style = "popin 87%" })
 hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
+hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersIn", enabled = true, speed = 3.0, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersOut", enabled = true, speed = 2.4, bezier = "almostLinear", style = "fade" })
+hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 2.8, bezier = "easeOutQuint" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 2.4, bezier = "almostLinear" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
 
 hl.window_rule({
@@ -129,11 +184,6 @@ hl.window_rule({
     name = "orion-terminal-glass",
     match = { class = "^(com\\.mitchellh\\.ghostty|kitty|Alacritty|foot|org\\.wezfurlong\\.wezterm)$" },
     opacity = "0.93 override 0.89 override 1.0 override",
-})
-hl.window_rule({
-    name = "orion-no-bar-tiled",
-    match = { float = false },
-    ["hyprbars:no_bar"] = true,
 })
 hl.window_rule({
     name = "fix-xwayland-drags",
@@ -169,7 +219,8 @@ hl.layer_rule({
     name = "orion-overlay-blur",
     match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
     blur = true,
-    ignore_alpha = 0.04,
+    ignore_alpha = 0.28,
+    animation = "fade",
 })
 
 local function shell_quote(value)
@@ -224,7 +275,14 @@ hl.bind(mainMod .. " + SHIFT + H", function()
         hl.exec_cmd("$HOME/.local/bin/orion toast '" .. label .. "' || orion toast '" .. label .. "'")
     end
 end)
-hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
+hl.bind("ALT + Tab", function()
+    hl.dispatch(hl.dsp.window.cycle_next())
+    hl.dispatch(hl.dsp.window.bring_to_top())
+end)
+hl.bind("ALT + SHIFT + Tab", function()
+    hl.dispatch(hl.dsp.window.cycle_next("prev"))
+    hl.dispatch(hl.dsp.window.bring_to_top())
+end)
 hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.window.resize({ x = -40, y = 0, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
@@ -255,10 +313,13 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("orion launcher"))
+hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("$HOME/.local/bin/orion window-menu || orion window-menu"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("orion toggle"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()
-    hl.exec_cmd("command -v hyprpm >/dev/null 2>&1 && hyprpm reload -n")
+    if not (hl.plugin and hl.plugin.hyprbars) and orion_bars_file then
+        hl.exec_cmd("hyprctl plugin load \"$HOME/.local/share/orion/plugins/orion-bars.so\" >/dev/null 2>&1 && hyprctl reload")
+    end
     hl.exec_cmd("command -v hyprpaper >/dev/null 2>&1 && ! pgrep -x hyprpaper >/dev/null 2>&1 && hyprpaper")
     hl.exec_cmd("if [ -x \"$HOME/.local/bin/orion\" ]; then \"$HOME/.local/bin/orion\"; elif command -v orion >/dev/null 2>&1; then orion; fi")
 end)

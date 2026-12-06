@@ -7,9 +7,59 @@ pub struct ToastMessage {
     pub duration_ms: u64,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum WindowAction {
+    ToggleFloat,
+    SnapUp,
+    SnapDown,
+    SnapLeft,
+    SnapRight,
+    Fullscreen,
+    TogglePin,
+    Center,
+    Hide,
+    Unhide,
+    MovePrevWorkspace,
+    MoveNextWorkspace,
+    Close,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActiveWindowState {
+    pub floating: bool,
+    pub fullscreen: bool,
+    pub pinned: bool,
+    pub hidden: bool,
+}
+
+impl Default for ActiveWindowState {
+    fn default() -> Self {
+        Self {
+            floating: true,
+            fullscreen: false,
+            pinned: false,
+            hidden: false,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WindowMenuPosition {
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WindowMenuContext {
+    pub position: Option<WindowMenuPosition>,
+    pub state: ActiveWindowState,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ShellEvent {
     Toast(ToastMessage),
+    ToggleWindowMenu(WindowMenuContext),
+    CloseWindowMenu,
     ReloadCss,
     Quit,
 }
@@ -17,4 +67,6 @@ pub enum ShellEvent {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ShellAction {
     Noop,
+    Window(WindowAction),
+    WatchWindowMenu(bool),
 }
