@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-041] 2026-12-06 — Fix Invalid `workspace.focused` Event Name in `hypr/orion_expose.lua` (`feat/window-expose`)
+- **Requested task:** Fix the Hyprland Lua config load error reported at `.config/hypr/orion_expose.lua:308`.
+- **Solution summary:** Diagnosed against `/usr/share/hypr/stubs/hl.meta.lua:36` that Hyprland 0.57.2's real Lua event name is `"workspace.active"` rather than `"workspace.focused"`. Delegated 1-line fix to DeepSeek (`deepseek-flash` via `--coder deepseek-auto`, attempt 1/4 in 11s, `0d27a55`).
+- **Files touched:** `hypr/orion_expose.lua`, `docs/plans/055-fix-expose-workspace-active-event.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Always cross-check `hl.on(...)` event names against `/usr/share/hypr/stubs/hl.meta.lua` (`HL.EventName` alias) when adding Hyprland Lua hooks.
+- **Traceability:** `docs/ai-trace.md#t-041` | Linked: `[T-040]` (`1a8cf49`) | Plan: `docs/plans/055-fix-expose-workspace-active-event.md` | Commits: `0d27a55` (`fix(expose): use valid workspace.active event in Lua config`)
+- **Verification:** `luac -p hypr/orion_expose.lua hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload` to verify zero config errors and tests `Super + Tab` physical Exposé on Arch + Hyprland.
+
 ## [T-040] 2026-12-06 — Native Hyprland Lua Physical Window Exposé (`Super+Tab`) & Cleanup of Superseded GTK4 Overlay (`feat/window-expose`)
 - **Requested task:** Replace the overlay-based Exposé (`[T-038]`/`[T-039]`, which created visual copies over the original windows) with a native Hyprland Lua Exposé that physically shrinks and arranges the real active-workspace windows across the screen with zero duplication, restoring every window cleanly on `Escape`, `Super+Tab`, empty click, or window selection, and remove the unused GTK4 Exposé overlay.
 - **Solution summary:**

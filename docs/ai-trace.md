@@ -2,6 +2,16 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-041] 2026-12-06 — Fix Invalid `workspace.focused` Event Name in `hypr/orion_expose.lua` (`feat/window-expose`) {#t-041}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-041]`) | **Linked Task:** `[T-040]` (`1a8cf49`) | **Plan:** `docs/plans/055-fix-expose-workspace-active-event.md`
+- **Commits (immutable):** `0d27a55` — `fix(expose): use valid workspace.active event in Lua config`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 11s, 0 Kimi / 0 Claude tokens)`
+- **Technical reasoning & mental model:**
+  - Hyprland 0.57.2 threw a config load error at `hypr/orion_expose.lua:308` because `HL.EventName` defines `"workspace.active"`, not `"workspace.focused"`.
+  - Updated line 308 to `hl.on("workspace.active", ...)`; `luac -p` ran directly inside the coder thanks to `01d5fce` (`ALLOWED_TOOLS`).
+- **Handoff notes for next AI:**
+  - Valid workspace events in Hyprland 0.57.2 Lua (`hl.meta.lua` lines 36–41) are `"workspace.active"`, `"workspace.created"`, `"workspace.created_early"`, `"workspace.move_to_monitor"`, `"workspace.removed"`, and `"workspace.special_active"`.
+
 ## [T-040] 2026-12-06 — Native Hyprland Lua Physical Window Exposé (`Super+Tab`) & Cleanup of Superseded GTK4 Overlay (`feat/window-expose`) {#t-040}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-040]`) | **Linked Tasks:** `[T-038]`, `[T-039]` | **Plans:** `docs/plans/053-lua-physical-window-expose.md`, `docs/plans/054-cleanup-unused-gtk-expose.md`
 - **Commits (immutable):**
