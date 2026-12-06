@@ -2,6 +2,17 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-045] 2026-12-07 — Stabilize Exposé Spatial Window Order & Fix `Super` Modifier Desync (`feat/window-expose`) {#t-045}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-045]`) | **Linked Tasks:** `[T-042]`, `[T-043]`, `[T-044]` | **Plan:** `docs/plans/061-fix-expose-stable-order-and-modifier-release.md`
+- **Commits (immutable):** `4a14ea2` — `fix(expose): stabilize ordering and modifier release`
+- **Execution:** `--coder deepseek-auto` cascade → `Kimi (kimi-k3.1-pro, attempt 2/3 after 4 DeepSeek failures, 248s, 0 Claude tokens)`
+- **Technical reasoning & mental model:**
+  - `Desktop::windowState()->windows()` reflects focus Z-order, which mutates as `follow_mouse = 1` focuses hovered windows; sorting `m_items` by `(floor(centerY/200), centerX, uintptr_t)` yields a deterministic spatial order independent of cursor position.
+  - Cancelling `WL_KEYBOARD_KEY_STATE_RELEASED` on `KEY_LEFTMETA` (`Super`) prevented Hyprland's XKB state machine from clearing `Super` after the very first `Super+Tab`, explaining why `Super+Tab` worked once right after boot and then required two presses afterward.
+  - Clearing `g_pSeatManager` keyboard & pointer focus on open prevents any input from reaching clients while allowing modifier/release events to pass through to Hyprland's XKB state cleanly.
+- **Handoff notes for next AI:**
+  - Any future Hyprland plugin cancelling `input.keyboard.key` MUST let `WL_KEYBOARD_KEY_STATE_RELEASED` and modifier keys pass through to avoid XKB modifier desync, and clear `g_pSeatManager` focus instead.
+
 ## [T-044] 2026-12-07 — Map Full-Monitor `makeSnapshotFB` Textures 1:1 to Window Tiles (`feat/window-expose`) {#t-044}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-044]`) | **Linked Tasks:** `[T-042]`, `[T-043]` | **Plan:** `docs/plans/060-fix-expose-monitor-fbo-mapping.md`
 - **Commits (immutable):**

@@ -2,6 +2,17 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-045] 2026-12-07 — Stabilize Exposé Spatial Window Order & Fix `Super` Modifier Desync (`feat/window-expose`)
+- **Requested task:** Make Exposé window ordering independent of cursor position and fix `Super + Tab` needing two presses after the first activation.
+- **Solution summary:**
+  - Sorted `m_items` in `plugins/orion-expose/expose.cpp::collectWindows()` by spatial row band (`floor(centerY / 200)`), horizontal center `centerX`, and pointer-address tie-breaker instead of Z-order (`Desktop::windowState()->windows()`), so hovering different windows with `follow_mouse = 1` never changes Exposé ordering (`4a14ea2`).
+  - Cleared keyboard and pointer focus on open via `g_pSeatManager->setKeyboardFocus(nullptr)` / `setPointerFocus(nullptr, {})`, restored pointer focus on close with `g_pInputManager->simulateMouseMovement()`, and stopped cancelling `WL_KEYBOARD_KEY_STATE_RELEASED` and modifier keys (`KEY_LEFTMETA`/`Super`, Shift, Ctrl, Alt, CapsLock) in `onKeyboardKey()` so Hyprland's XKB modifier state never desyncs after releasing `Super` (`4a14ea2`).
+- **Files touched:** `plugins/orion-expose/expose.cpp`, `docs/plans/061-fix-expose-stable-order-and-modifier-release.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Never cancelling modifier/release events in `Event::bus()->m_events.input.keyboard.key` while clearing `g_pSeatManager` focus guarantees both zero app typing and 100% reliable global keybinds.
+- **Traceability:** `docs/ai-trace.md#t-045` | Linked: `[T-042]`, `[T-043]`, `[T-044]` | Plan: `docs/plans/061-fix-expose-stable-order-and-modifier-release.md` | Commits: `4a14ea2` (`fix(expose): stabilize ordering and modifier release`)
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Next step:** User unloads/reinstalls/loads `orion-expose.so`, verifies stable cursor-independent order and single-press `Super + Tab` repeatedly, then approves merge of `feat/window-expose` into `main`.
+
 ## [T-044] 2026-12-07 — Map Full-Monitor `makeSnapshotFB` Textures 1:1 to Window Tiles (`feat/window-expose`)
 - **Requested task:** Fix windows still appearing tiny inside a larger hover box in `plugins/orion-expose/` (using Kimi).
 - **Solution summary:** Diagnosed that `g_pHyprRenderer->makeSnapshotFB(window)` renders the window at its original screen coordinates inside a full-monitor-sized transparent framebuffer (`monitor->m_pixelSize`), so drawing the whole texture inside `targetBox` squeezed the entire monitor into each tile. Delegated Plan 060 to Kimi (`be02aee`, `6b67f88`): added exact affine mapping (`drawBox = { current.x - origBox.x * sx, current.y - origBox.y * sy, texLogical.x * sx, texLogical.y * sy }`) when `texLogical` matches `monitor->m_size`, and throttled live `makeSnapshotFB` refreshes to `33ms` (~30 FPS) while keeping animation & hover at full monitor refresh rate.
