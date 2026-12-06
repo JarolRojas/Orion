@@ -258,7 +258,7 @@ has_active_display_manager() {
 
 install_dependencies() {
     local packages=(
-        hyprland hyprpaper gtk4 gtk4-layer-shell inter-font adwaita-icon-theme
+        hyprland hyprpaper hyprlock gtk4 gtk4-layer-shell inter-font adwaita-icon-theme
         pipewire wireplumber networkmanager bluez bluez-utils playerctl
         brightnessctl polkit-gnome xdg-desktop-portal-hyprland wl-clipboard
         pkgconf

@@ -140,6 +140,7 @@ local function terminal_launcher()
 end
 
 local mainMod = "SUPER"
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("command -v hyprlock >/dev/null 2>&1 && ! pgrep -x hyprlock >/dev/null 2>&1 && hyprlock"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal_launcher()))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
