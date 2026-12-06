@@ -153,8 +153,33 @@ hl.bind(mainMod .. " + H", function()
         hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
     end
 end)
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.workspace.toggle_special("hidden"))
+local hidden_notice = nil
+hl.bind(mainMod .. " + SHIFT + H", function()
+    local mon = hl.get_active_monitor()
+    local was_open = mon and mon.active_special_workspace and mon.active_special_workspace.name == "special:hidden"
+    hl.dispatch(hl.dsp.workspace.toggle_special("hidden"))
+    if hidden_notice and hidden_notice:is_alive() then
+        hidden_notice:dismiss()
+        hidden_notice = nil
+    end
+    if not was_open then
+        local notice_text = vars.language == "es"
+            and "Ventanas ocultas  |  Super+H: restaurar  |  Super+Shift+H: cerrar"
+            or "Hidden windows  |  Super+H: restore  |  Super+Shift+H: close"
+        hidden_notice = hl.notification.create({
+            text = notice_text,
+            timeout = 60000,
+            color = "rgba(242832dd)",
+            icon = -1,
+            font_size = 13,
+        })
+    end
+end)
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
+hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.window.resize({ x = -40, y = 0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
 require("orion_snap").setup(mainMod, vars)
 hl.bind(mainMod .. " + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
 hl.bind(mainMod .. " + CTRL + Right", hl.dsp.focus({ workspace = "r+1" }))
