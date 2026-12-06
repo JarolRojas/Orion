@@ -20,7 +20,7 @@ Flexible capability tracker. Milestones do not enforce a rigid order; features c
 - [x] Single binary daemon + Unix socket IPC (`orion ping`, `toast`, `toggle`, `launcher`, `settings`, `reload-css`, `quit`)
 - [x] JSON settings (`~/.config/orion/settings.json`) *(rotating error log pending)*
 - [x] Neutral glassmorphism CSS tokens (`assets/styles/tokens.css`, Dark) + hot-reload *(Light mode pending)*
-- [x] Native Lua Hyprland config (`hypr/hyprland.lua`, `orion_vars.lua`, floating-first + snapping + Alt+Tab, verified for Hyprland 0.57.2 Lua) *(default wallpaper pending)*
+- [x] Native Lua Hyprland config (`hypr/hyprland.lua`, `orion_vars.lua`, `orion_snap.lua`, `hyprpaper.conf`, floating-first + snapping + Alt+Tab, verified for Hyprland 0.57.2 Lua) + minimalist default wallpaper (`assets/wallpapers/orion-default.jpg`)
 
 ## Minimalist Top Bar (`ui/bar/`)
 - [ ] Transparent slim `gtk4-layer-shell` top bar (`32px`, `Layer::Top`, `--windowed` fallback)
