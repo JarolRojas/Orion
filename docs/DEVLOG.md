@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-029] 2026-12-06 — Larger `···` Button & Top-Right Window Menu Anchor (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Enlarge the right-side `···` titlebar dots slightly and open `WindowMenuPopup` anchored to the top-right corner of the active window (right below `···`) instead of centered on screen.
+- **Solution summary:** Raised the `···` button `size` from `18` to `24` in `hypr/hyprland.lua`, added `WindowMenuPosition` in `src/core/events.rs`, implemented pure `compute_window_menu_position()` in `src/core/hyprland.rs` (handling monitor scale, rotation, and viewport clamping) with unit tests in `tests/window_menu_tests.rs`, queried `hyprctl -j activewindow`/`monitors` (1s timeout) on `IpcCommand::WindowMenu` in `src/services/ipc.rs`, and dynamically updated `Edge::Left` + `Edge::Top` margins on `WindowMenuPopup::toggle()` in `src/ui/window_menu/mod.rs`.
+- **Files touched:** `hypr/hyprland.lua`, `src/core/{events,hyprland}.rs`, `src/services/{ipc,window_actions}.rs`, `src/ui/{mod,window_menu/mod}.rs`, `tests/{services_tests,window_menu_tests}.rs`, `docs/plans/036-dots-size-and-window-menu-anchor.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Makes the window context menu appear directly under the active window's `···` button on any monitor/scale and provides reusable `compute_window_menu_position` math for future anchored popovers.
+- **Traceability:** `docs/ai-trace.md#t-029` | Plan: `docs/plans/036-dots-size-and-window-menu-anchor.md` | Commits: `32b804f` (`feat(window-menu): anchor menu at active window top-right and enlarge dots`)
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 18/18 tests), `luac -p hypr/hyprland.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update`, `hyprctl reload`, and `~/.local/bin/orion &` to test the larger `···` dots and top-right-of-window menu position, then merges `feat/window-menu-and-3zone-bars` into `main` and integrates DeepSeek.
+
 ## [T-028] 2026-12-06 — Guard `plugin.hyprbars` Config & Safe Autoload (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Fix `unknown config key plugin.hyprbars.*` errors when `orion-bars.so` is unloaded or not yet loaded during initial Hyprland startup.
 - **Solution summary:** Moved `plugin.hyprbars` config, the 4 `add_button` calls, and `orion-no-bar-tiled` inside `if hl.plugin and hl.plugin.hyprbars then ... end` in `hypr/hyprland.lua`, and added a startup fallback inside `hl.on("hyprland.start", ...)` that loads `orion-bars.so` via `hyprctl plugin load` and triggers a single `hyprctl reload`.

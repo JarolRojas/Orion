@@ -2,6 +2,19 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-029] 2026-12-06 — Larger `···` Button & Top-Right Window Menu Anchor (`feat/window-menu-and-3zone-bars`) {#t-029}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-029]`) | **Plan:** `docs/plans/036-dots-size-and-window-menu-anchor.md`
+- **Commits (immutable):** `32b804f` — `feat(window-menu): anchor menu at active window top-right and enlarge dots`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `compute_window_menu_position()` in `src/core/hyprland.rs` computes logical monitor dimensions (accounting for `scale` and `transform` 90/270 deg), positions the menu right below the active window's top-right edge (`win_x + win_w - menu_w - 8`, `win_y + 4`), and clamps within `[8, mon_size - menu_size - 8]`.
+  - `WindowMenuPopup::toggle(Option<WindowMenuPosition>)` anchors `Edge::Top` + `Edge::Left` and sets margins right before `present()` (falling back to `(16, 48)` if no active window).
+- **Attempt log:**
+  - Attempt 1/5: Implemented core math, IPC query, UI dynamic anchoring, larger `···` (`24`), and 4 new unit tests; passed `./tools/check-gates.sh` (18/18 tests) and committed `32b804f` in 4m40s.
+  - Architect audit: Verified full diff, `luac -p hypr/hyprland.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - `services/ipc.rs` uses `240x400` as estimated menu size for clamping.
+
 ## [T-028] 2026-12-06 — Guard `plugin.hyprbars` Config & Safe Autoload (`feat/window-menu-and-3zone-bars`) {#t-028}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-028]`) | **Plan:** `docs/plans/035-guard-orion-bars-config.md`
 - **Commits (immutable):** `4535483` — `fix(hyprland): guard hyprbars config until orion-bars plugin is loaded`
