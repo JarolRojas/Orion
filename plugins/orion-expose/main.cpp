@@ -2,6 +2,11 @@
 
 #include <hyprland/src/plugins/PluginAPI.hpp>
 
+extern "C" {
+#include <lauxlib.h>
+#include <lua.h>
+}
+
 #include <string>
 #include <vector>
 
@@ -63,7 +68,17 @@ CFunctionHook* hookRenderer(const std::string& name, bool scene, const void* cal
 }
 
 int luaToggle(lua_State*) {
-    COrionExpose::instance().toggle();
+    COrionExpose::instance().toggle(EExposeMode::CURRENT_WORKSPACE);
+    return 0;
+}
+
+int luaToggleAll(lua_State*) {
+    COrionExpose::instance().toggle(EExposeMode::ALL_WORKSPACES);
+    return 0;
+}
+
+int luaSetLanguage(lua_State* state) {
+    COrionExpose::instance().setLanguage(luaL_optstring(state, 1, "en"));
     return 0;
 }
 
@@ -115,8 +130,10 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     registerEvents();
 
     HyprlandAPI::addLuaFunction(handle, "orion_expose", "toggle", luaToggle);
-    HyprlandAPI::addDispatcherV2(handle, "orion:expose", [](std::string) -> SDispatchResult {
-        COrionExpose::instance().toggle();
+    HyprlandAPI::addLuaFunction(handle, "orion_expose", "toggle_all", luaToggleAll);
+    HyprlandAPI::addLuaFunction(handle, "orion_expose", "set_language", luaSetLanguage);
+    HyprlandAPI::addDispatcherV2(handle, "orion:expose", [](std::string arg) -> SDispatchResult {
+        COrionExpose::instance().toggle(arg == "all" ? EExposeMode::ALL_WORKSPACES : EExposeMode::CURRENT_WORKSPACE);
         return {};
     });
     return {"Orion Expose", "Native GPU-scaled live workspace overview", "Orion", "1.0.0"};

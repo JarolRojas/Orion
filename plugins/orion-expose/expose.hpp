@@ -1,5 +1,7 @@
 #pragma once
 
+#include "icons.hpp"
+
 #include <hyprland/src/Compositor.hpp>
 #include <hyprland/src/desktop/DesktopTypes.hpp>
 #include <hyprland/src/devices/IPointer.hpp>
@@ -13,6 +15,9 @@
 #include <hyprland/src/render/Texture.hpp>
 
 #include <chrono>
+#include <cstdint>
+#include <functional>
+#include <string>
 #include <vector>
 
 enum class EExposeState {
@@ -20,6 +25,16 @@ enum class EExposeState {
     OPENING,
     OPEN,
     CLOSING,
+};
+
+enum class EExposeMode {
+    CURRENT_WORKSPACE,
+    ALL_WORKSPACES,
+};
+
+enum class EExposeTab {
+    MAIN,
+    HIDDEN,
 };
 
 struct SExposeItem {
@@ -33,6 +48,15 @@ struct SExposeItem {
     double padRight = 0;
     double padBottom = 0;
     double origRounding = 12.0;
+    std::string title;
+    std::string appID;
+    std::string initialAppID;
+    std::string workspaceName;
+    int workspaceSortKey = 0;
+    uint64_t stableID = 0;
+    Vector2D sourceMonSize;
+    SP<Render::ITexture> wsBadgeTex;
+    SP<Render::ITexture> fallbackTex;
 };
 
 class COrionExpose {
@@ -41,7 +65,8 @@ class COrionExpose {
 
     bool inSnapshot() const;
     bool shouldOverride(PHLMONITOR monitor) const;
-    void toggle();
+    void toggle(EExposeMode mode);
+    void setLanguage(const std::string& lang);
     void onRenderPre(PHLMONITOR monitor);
     void renderOverride(Render::CRenderContext& ctx, PHLMONITOR monitor);
     void onMouseMove(Event::SCallbackInfo& info);
@@ -55,9 +80,11 @@ class COrionExpose {
   private:
     COrionExpose() = default;
 
-    void beginOpen();
+    void beginOpen(EExposeMode mode);
     void beginClose(PHLWINDOWREF window);
     void finishClose();
+    void finishCloseWithAction(std::function<void()> action);
+    void activateWindow(PHLWINDOWREF window);
     void collectWindows();
     void relayout();
     void removeWindow(const PHLWINDOW& window);
@@ -82,4 +109,14 @@ class COrionExpose {
     bool m_inSnapshot = false;
     SP<Render::ITexture> m_closeTexture;
     SP<Render::ITexture> m_closeDangerTexture;
+    CExposeIconCache m_icons;
+    SP<Render::ITexture> m_tabBarTex;
+    std::string m_tabBarCacheKey;
+    SP<Render::ITexture> m_emptyTex;
+    EExposeMode m_mode = EExposeMode::CURRENT_WORKSPACE;
+    EExposeTab m_tab = EExposeTab::MAIN;
+    int m_mainCount = 0;
+    int m_hiddenCount = 0;
+    int m_hoveredTab = -1;
+    std::string m_language = "en";
 };
