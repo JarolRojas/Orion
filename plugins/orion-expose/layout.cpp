@@ -7,7 +7,8 @@
 
 namespace {
 constexpr double MARGIN_X = 56.0;
-constexpr double MARGIN_Y = 48.0;
+constexpr double MARGIN_TOP = 76.0;
+constexpr double MARGIN_BOTTOM = 54.0;
 constexpr double GAP = 24.0;
 constexpr double MAX_SCALE = 0.85;
 
@@ -72,7 +73,7 @@ std::vector<CBox> computeLayout(const std::vector<Vector2D>& sizes, double monW,
         return result;
 
     const double usableW = std::max(1.0, monW - 2.0 * MARGIN_X);
-    const double usableH = std::max(1.0, monH - 2.0 * MARGIN_Y);
+    const double usableH = std::max(1.0, monH - MARGIN_TOP - MARGIN_BOTTOM);
     double bestScale = 0.0;
     std::vector<SRow> bestRows;
 
@@ -103,7 +104,7 @@ std::vector<CBox> computeLayout(const std::vector<Vector2D>& sizes, double monW,
     double totalHeight = GAP * (static_cast<double>(bestRows.size()) - 1.0);
     for (const auto& row : bestRows)
         totalHeight += row.height * bestScale;
-    double y = MARGIN_Y + (usableH - totalHeight) * 0.5;
+    double y = MARGIN_TOP + (usableH - totalHeight) * 0.5;
     for (const auto& row : bestRows) {
         const double rowWidth = row.width * bestScale + GAP * (row.end - row.begin - 1);
         double x = MARGIN_X + (usableW - rowWidth) * 0.5;
@@ -143,5 +144,9 @@ int nextSlotIndex(const std::vector<CBox>& slots, int current, int dx, int dy) {
 }
 
 CBox closeButtonBox(const CBox& tileBox) {
-    return {tileBox.x + tileBox.width - 38.0, tileBox.y + 10.0, 28.0, 28.0};
+    return {tileBox.x + tileBox.width - 14.0, tileBox.y - 14.0, 28.0, 28.0};
+}
+
+CBox appIconBox(const CBox& tileBox) {
+    return {tileBox.x + tileBox.width * 0.5 - 22.0, tileBox.y + tileBox.height - 22.0, 44.0, 44.0};
 }

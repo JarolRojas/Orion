@@ -7,10 +7,10 @@ endif
 
 CXXFLAGS ?= -O2
 CXXFLAGS += -shared -fPIC -std=c++2b -Wall -Wextra -Wpedantic
-INCLUDES = `pkg-config --cflags pixman-1 libdrm hyprland libinput libudev wayland-server xkbcommon cairo | sed 's/-I/-isystem /g'`
-LIBS = `pkg-config --libs cairo`
+INCLUDES = `pkg-config --cflags pixman-1 libdrm hyprland libinput libudev wayland-server xkbcommon cairo librsvg-2.0 gdk-pixbuf-2.0 gio-unix-2.0 | sed 's/-I/-isystem /g'`
+LIBS = `pkg-config --libs cairo librsvg-2.0 gdk-pixbuf-2.0 gio-unix-2.0`
 
-SRC = main.cpp layout.cpp expose.cpp
+SRC = main.cpp layout.cpp expose.cpp ui.cpp icons.cpp
 TARGET = orion-expose.so
 
 all: $(TARGET)
