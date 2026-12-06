@@ -2,6 +2,29 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-014] 2026-12-06 — Orion Rust Core, Unified GTK4 Toasts, Workspace Toast & Router Improvements (`feat/orion-core-and-toasts`) {#t-014}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-014]`) | **Plans:** `docs/plans/013-rust-core-and-i18n.md`, `docs/plans/014-services-ipc-hyprland.md`, `docs/plans/015-gtk4-toast-surface-and-main.md`, `docs/plans/016-installer-rust-build.md`
+- **Commits (immutable):**
+  - `83bfb9c` — `feat(core): scaffold Rust crate, bilingual i18n, settings, IPC, and Hyprland parser`
+  - `4dbb6b9` — `feat(services): add async Unix IPC and Hyprland workspace toast listener`
+  - `d619da6` — `feat(ui): add GTK4 glassmorphism toast overlay and orion binary wiring`
+  - `5b86ac3` — `feat(installer): build and install orion binary and CSS styles`
+- **Execution:** `Kimi (kimi-k3.1-pro)` across all 4 plans — **0 Claude tokens used** (Plan 013: 1/3 after `rustup default stable`; Plan 014: 2/3; Plan 015: 2/3; Plan 016: 1/5).
+- **Technical reasoning & mental model:**
+  - `gtk4-layer-shell 0.9` requires `gtk4 0.11` (`gtk4-sys 0.11`), compiling cleanly against Arch's GTK `4.24.2` + `gtk4-layer-shell` `1.3.0`.
+  - Strict layer isolation enforced: `src/core/` (pure domain, zero GTK/tokio), `src/services/` (`tokio` Unix IPC + Hyprland `.socket2.sock` deduplicated workspace watcher), `src/ui/` (GTK4 + `gtk4-layer-shell` on GLib main thread with `ApplicationHoldGuard` and coalescing `SourceId`), composition solely in `src/main.rs`.
+  - `orion-osd` namespace matches Hyprland's `orion-overlay-blur` `hl.layer_rule` for automatic GPU Kawase blur.
+  - Upgraded `tools/run-coder.sh` to `KIMI_MAX_ATTEMPTS=5` + `check_environment()` / `is_environment_error()` (exit code 2 without burning Kimi attempts or escalating to Claude).
+- **Attempt log:**
+  - Plan 013: Initial run blocked by host missing `rustup default stable` (not a code error); once `rustup default stable` was set, Kimi passed on attempt 1/3 (`83bfb9c`).
+  - Plan 014: Attempt 1 hit `max_turns (12)` while debugging a deterministic socket-close assertion in `tests/services_tests.rs`; Attempt 2 fixed the test cleanly and passed (`4dbb6b9`).
+  - Plan 015: Attempt 1 hit `max_turns (12)` creating 7 files; Attempt 2 completed `src/main.rs`, passed all gates, and committed (`d619da6`).
+  - Plan 016: Passed on attempt 1/5 (`5b86ac3`).
+  - Architect audit: Inspected full contents of `tokens.css`, `osd.css`, `theme_loader.rs`, `osd/mod.rs`, `ui/mod.rs`, `main.rs`, and `install.sh` diff; all gates and 11 tests passed.
+- **Handoff notes for next AI:**
+  - Note for `--windowed` mode in `src/ui/mod.rs`: `application.run()` forwards CLI args to GTK4; if `--windowed` triggers a GTK unknown-flag warning in future dev previews, switch to `application.run_with_args::<&str>(&[])`.
+  - `thiserror` is in `Cargo.toml` ready for `src/core/errors.rs` (`OperationalError`) in upcoming service tasks.
+
 ## [T-013] 2026-12-06 — Fix Invalid Notification Icon in Hidden Drawer Notice (`fix/hyprland-popup-blur`) {#t-013}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-013]`) | **Plan:** `docs/plans/012-claude-fix-notification-icon.md`
 - **Commits (immutable):** `51744e6` — `fix(hyprland): remove invalid icon=-1 from hidden drawer notification` (fixes `[T-012]` Kimi commit `c34ad7b`)

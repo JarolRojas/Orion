@@ -14,7 +14,17 @@ Orion is a modular Wayland desktop shell built in **Rust + GTK4 + `gtk4-layer-sh
 - **`assets/`** — Modular CSS (`styles/tokens.css` + one file per surface/component), symbolic assets, wallpapers, and optional sounds.
 
 ## 3. Module Catalog
-*(Phase 0 foundation active. Source modules will be cataloged here starting in Phase 1.)*
+- `src/core/i18n.rs` — Bilingual `Language` (`En` default / `Es`), `I18nKey`, `tr()`, `workspace_toast_label()`.
+- `src/core/settings.rs` — `ThemeMode`, `Settings` JSON load/save with corrupt-file recovery.
+- `src/core/events.rs` — `ToastMessage`, `ShellEvent`, `ShellAction`.
+- `src/core/ipc.rs` — `IpcCommand` (`Ping`, `Toast`, `Toggle`, `Launcher`, `Settings`, `ReloadCss`, `Quit`), `IpcResponse`, socket path.
+- `src/core/hyprland.rs` — Pure `parse_workspace_event()` parser (`workspace>>` / `workspacev2>>`).
+- `src/services/ipc.rs` — Async `tokio` Unix socket server (`run_server`) and client (`send_command`).
+- `src/services/hyprland.rs` — Async Hyprland `.socket2.sock` workspace watcher with consecutive deduplication.
+- `src/ui/theme_loader.rs` — Hot-reloadable `CssProvider` loading `tokens.css` + `osd.css`.
+- `src/ui/osd/mod.rs` — `OsdWindow` (`orion-osd`, `Layer::Overlay`, `KeyboardMode::None`, coalescing auto-dismiss).
+- `src/ui/mod.rs` — GLib main loop UI runner with `ApplicationHoldGuard`.
+- `src/main.rs` — Single binary entrypoint (daemon + CLI IPC client + `tokio`/GLib wiring).
 
 ## 4. Planned IPC Contract (`$XDG_RUNTIME_DIR/orion/orion.sock`)
 - `orion ping` — Daemon health check.

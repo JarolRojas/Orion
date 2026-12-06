@@ -2,6 +2,20 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-014] 2026-12-06 — Orion Rust Core, Unified GTK4 Toasts, Workspace Toast & Router Improvements (`feat/orion-core-and-toasts`)
+- **Requested task:** Build Orion's unified macOS-glassmorphism Toast system (`orion-osd` in Rust + GTK4 + `gtk4-layer-shell`), automatically show localized workspace name toasts on workspace switch (`"Escritorio 4"` / `"Desktop 4"`), integrate release compilation into `install.sh`, and upgrade `tools/run-coder.sh` to 5 Kimi attempts with environment-error protection + transparent failure reporting.
+- **Solution summary:**
+  - Scaffolded Rust crate (`Cargo.toml` with `gtk4 0.11`, `gtk4-layer-shell 0.9`, `tokio`, `serde`, `async-channel`, `tracing`) and `src/core/` (`i18n` `en`/`es`, `settings.json` with corrupt-file recovery, `events`, `ipc`, pure Hyprland workspace parser) + 9 unit tests (`83bfb9c`).
+  - Added `src/services/ipc.rs` (Unix socket server/client) and `src/services/hyprland.rs` (`.socket2.sock` listener deduplicating `workspace>>`/`workspacev2>>` and emitting localized `ShellEvent::Toast`) + 2 real-socket integration tests (`4dbb6b9`).
+  - Added Dark `@orion_*` CSS (`assets/styles/tokens.css`, `assets/styles/osd.css`), `ThemeLoader` (`src/ui/theme_loader.rs`), GTK4 `Layer::Overlay` toast window with coalescing (`src/ui/osd/mod.rs`), `src/ui/mod.rs`, and single binary `src/main.rs` (`orion`, `orion ping`, `orion toast <msg>`, `orion reload-css`, `orion quit`, `--windowed`) (`d619da6`).
+  - Extended `install.sh` with `pkgconf`/`rustup` detection, `rustup default stable`, `cargo build --release`, installing `~/.local/bin/orion` + `~/.local/share/orion/assets/styles/*.css`, and clean removal on `--uninstall` (`5b86ac3`).
+  - Upgraded `tools/run-coder.sh` + rules to 5 Kimi attempts, automatic host/env error detection (exit 2 without consuming Kimi attempts or escalating to Claude), and transparent Spanish per-attempt failure reporting.
+- **Files touched:** `Cargo.toml`, `Cargo.lock`, `src/lib.rs`, `src/main.rs`, `src/core/*`, `src/services/*`, `src/ui/*`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `tests/core_tests.rs`, `tests/services_tests.rs`, `install.sh`, `tools/run-coder.sh`, `GEMINI.md`, `.agents/rules/agent-roles-and-tokens.md`, `docs/plans/013..016`, `docs/*`.
+- **Why / Future hooks:** Establishes the complete layered Rust + GTK4 + `gtk4-layer-shell` runtime, typed `ShellEvent`/`IpcCommand` channels, and `orion-osd` surface ready to reuse for volume/brightness OSD and future top bar/island/launcher surfaces.
+- **Traceability:** `docs/ai-trace.md#t-014` | Plans: `013`–`016` | Commits: `83bfb9c`, `4dbb6b9`, `d619da6`, `5b86ac3`
+- **Verification:** `./tools/check-gates.sh` (pass: 11/11 tests, fmt, clippy, zero panics, <=210 lines, clean layers, tokenized CSS), `bash -n install.sh` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update`, starts `orion &` (or reloads Hyprland), tests switching workspaces (`Escritorio 4`) and `orion toast "Hola Orion"`, then merges `feat/orion-core-and-toasts` into `main`.
+
 ## [T-013] 2026-12-06 — Fix Invalid Notification Icon in Hidden Drawer Notice (`fix/hyprland-popup-blur`)
 - **Requested task:** Fix the runtime error at `hypr/hyprland.lua:169` reporting an invalid icon when opening `special:hidden` with `Super+Shift+H`.
 - **Solution summary:** Escalated directly to Claude Master (`--coder claude`). Removed `icon = -1` from `hl.notification.create(...)` (optional field in Hyprland 0.57.2) and wrapped creation in `pcall` so toggling `special:hidden` never fails even if notification rendering errors.
