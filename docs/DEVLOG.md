@@ -8,7 +8,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_snap.lua`, `hypr/hyprland.lua`, `docs/plans/029-green-button-toggle-maximize.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Keeps floating maximize behavior identical between keyboard (`Super+Up`) and mouse (green button / titlebar double-click), sharing the same `saved` geometry table so keyboard and mouse restore interoperate seamlessly.
 - **Traceability:** `docs/ai-trace.md#t-025` | Plan: `docs/plans/029-green-button-toggle-maximize.md` | Commits: `2775673` (`feat(hyprland): toggle floating maximize on green button and double-click`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (all 3 macOS buttons, double-click toggle maximize, and snap bar_height offset working cleanly)`
 - **Next step:** User runs `hyprctl reload`, verifies green button + double-click toggle maximize keeping titlebar visible, then merges `feat/lockscreen-and-window-bars` into `main` and configures DeepSeek comparison tier.
 
 ## [T-024] 2026-12-06 — Fix `hyprbars` Button Actions to Use Hyprland Lua Dispatchers (`feat/lockscreen-and-window-bars`)
@@ -17,7 +17,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/hyprland.lua`, `docs/plans/028-fix-hyprbars-lua-dispatchers.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Makes all 3 macOS floating window controls and titlebar double-click work natively on Hyprland 0.57.2 Lua.
 - **Traceability:** `docs/ai-trace.md#t-024` | Plan: `docs/plans/028-fix-hyprbars-lua-dispatchers.md` | Linked: `[T-022]` (`eeeef82`) | Commits: `4ad580c` (`fix(hyprland): use Lua dispatchers in hyprbars button actions`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (all 3 macOS buttons, double-click toggle maximize, and snap bar_height offset working cleanly)`
 - **Next step:** User runs `hyprctl reload` and tests clicking the red, yellow, and green macOS buttons + double-click, then merges `feat/lockscreen-and-window-bars` into `main` and integrates DeepSeek.
 
 ## [T-023] 2026-12-06 — Terminal Opacity Tuning & `hyprbars` Floating Snap Offset (`feat/lockscreen-and-window-bars`)
@@ -26,7 +26,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `hypr/orion_snap.lua`, `docs/plans/027-terminal-opacity-and-snap-bar-offset.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Ensures floating snapped/maximized windows preserve symmetrical `gaps_out` margins around the full `hyprbars` titlebar and degrades automatically to `0` offset if `hyprbars` is not loaded.
 - **Traceability:** `docs/ai-trace.md#t-023` | Plan: `docs/plans/027-terminal-opacity-and-snap-bar-offset.md` | Commits: `1cc9e93` (`fix(hyprland): raise terminal opacity and offset floating snap for hyprbars`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (all 3 macOS buttons, double-click toggle maximize, and snap bar_height offset working cleanly)`
 - **Next step:** User runs `hyprctl reload` to confirm terminal readability and full-titlebar floating snap alignment, then merges `feat/lockscreen-and-window-bars` into `main` and configures DeepSeek tier.
 
 ## [T-022] 2026-12-06 — Fix `hyprbars.add_button` Named Table Signature (`feat/lockscreen-and-window-bars`)
@@ -35,7 +35,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/hyprland.lua`, `docs/plans/026-fix-hyprbars-add-button-table.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Matches Hyprland 0.57.2's `hyprbars` Lua C binding contract cleanly.
 - **Traceability:** `docs/ai-trace.md#t-022` | Plan: `docs/plans/026-fix-hyprbars-add-button-table.md` | Linked: `[T-021]` (`cc0248d`) | Commits: `eeeef82` (`fix(hyprland): pass named table to hyprbars add_button`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (all 3 macOS buttons, double-click toggle maximize, and snap bar_height offset working cleanly)`
 - **Next step:** User runs `hyprctl reload` to verify the 3 macOS buttons on floating windows, `Super+L` lock screen, and translucent Ghostty, then merges `feat/lockscreen-and-window-bars` into `main` and configures DeepSeek comparison tier.
 
 ## [T-021] 2026-12-06 — Minimalist Lock Screen (`Super+L`), Floating-Only macOS `hyprbars` & Terminal Glass (`feat/lockscreen-and-window-bars`)
@@ -47,7 +47,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/hyprlock.conf`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/023..025`, `docs/TODO.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
 - **Why / Future hooks:** Keeps floating windows cohesive with macOS left-side controls across both `hyprbars` and GTK/Firefox/Chromium apps, preserves crisp tiled panes without titlebars, and scopes translucency strictly to terminals so XWayland popups stay sharp.
 - **Traceability:** `docs/ai-trace.md#t-021` | Plans: `023`, `024`, `025` | Commits: `a00802d`, `75728cc`, `cc0248d`
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (Super+L hyprlock, floating-only macOS hyprbars, terminal glass, and left-side GTK buttons)`
 - **Next step:** User runs `./install.sh --update` and `hyprctl reload` to test `Super+L` lock screen, floating-only macOS `hyprbars`, and translucent Ghostty, then merges `feat/lockscreen-and-window-bars` into `main`.
 
 ## [T-020] 2026-12-06 — Reduce Tiled Window Inner Gap by 1px (`feat/default-wallpaper`)
