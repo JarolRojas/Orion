@@ -584,11 +584,9 @@ void CHyprBar::renderPass(Render::CRenderContext& ctx, PHLMONITOR pMonitor, cons
     const auto PWORKSPACE      = PWINDOW->m_workspace;
     const auto WORKSPACEOFFSET = PWORKSPACE && !(PWINDOW->m_state & Desktop::View::WINDOW_STATE_PINNED) ? PWORKSPACE->m_renderOffset->value() : Vector2D();
 
-    const auto RAWROUND = PWINDOW->presentation().rounding();
-    const auto ROUNDING = !RAWROUND.isRounded() ? Math::SCornerRadii{0.F} : RAWROUND.expanded(PRECEDENCE ? 0 : PWINDOW->presentation().borderSize());
-
-    const auto scaledRounding =
-        ROUNDING.isRounded() ? (ROUNDING * pMonitor->m_scale).expanded(-2.F) : Math::SCornerRadii{0.F}; /* idk why but otherwise it looks bad due to the gaps */
+    const auto RAWROUND       = PWINDOW->presentation().rounding();
+    const auto ROUNDING       = RAWROUND == 0 ? 0.F : RAWROUND + (PRECEDENCE ? 0 : PWINDOW->presentation().borderSize());
+    const int  scaledRounding = ROUNDING > 0 ? sc<int>(std::round(ROUNDING * pMonitor->m_scale)) - 2 : 0;
 
     m_seExtents = {{0, sc<int>(HEIGHT)}, {}};
 
@@ -597,7 +595,7 @@ void CHyprBar::renderPass(Render::CRenderContext& ctx, PHLMONITOR pMonitor, cons
     const auto BARBUF = DECOBOX.size() * pMonitor->m_scale;
 
     CBox       titleBarBox = {DECOBOX.x - pMonitor->m_position.x, DECOBOX.y - pMonitor->m_position.y, DECOBOX.w,
-                              DECOBOX.h + ROUNDING.max() * 3 /* to fill the bottom cuz we can't disable rounding there */};
+                              DECOBOX.h + ROUNDING * 3 /* to fill the bottom cuz we can't disable rounding there */};
 
     titleBarBox.translate(PWINDOW->presentation().floatingOffset()).scale(pMonitor->m_scale).round();
 
@@ -606,7 +604,7 @@ void CHyprBar::renderPass(Render::CRenderContext& ctx, PHLMONITOR pMonitor, cons
 
     g_pHyprOpenGL->scissor(ctx, titleBarBox);
 
-    if (ROUNDING.isRounded()) {
+    if (ROUNDING > 0) {
         // the +1 is a shit garbage temp fix until renderRect supports an alpha matte
         CBox windowBox = {PWINDOW->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT).x + PWINDOW->presentation().floatingOffset().x - pMonitor->m_position.x + 1,
                           PWINDOW->position(Desktop::View::IGeometric::GEOMETRIC_CURRENT).y + PWINDOW->presentation().floatingOffset().y - pMonitor->m_position.y + 1,
@@ -653,7 +651,7 @@ void CHyprBar::renderPass(Render::CRenderContext& ctx, PHLMONITOR pMonitor, cons
         m_iLastScaledTextSize = SCALEDTEXTSIZE;
     }
 
-    if (ROUNDING.isRounded()) {
+    if (ROUNDING > 0) {
         // cleanup stencil
         glClearStencil(0);
         glClear(GL_STENCIL_BUFFER_BIT);
