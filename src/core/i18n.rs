@@ -34,6 +34,30 @@ pub fn tr(language: Language, key: I18nKey) -> &'static str {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExposeKey {
+    TabWindows,
+    TabHidden,
+    EmptyWindows,
+    EmptyHidden,
+    CloseWindow,
+}
+
+pub fn expose_label(language: Language, key: ExposeKey) -> &'static str {
+    match (language, key) {
+        (Language::En, ExposeKey::TabWindows) => "Windows",
+        (Language::Es, ExposeKey::TabWindows) => "Ventanas",
+        (Language::En, ExposeKey::TabHidden) => "Hidden",
+        (Language::Es, ExposeKey::TabHidden) => "Ocultas",
+        (Language::En, ExposeKey::EmptyWindows) => "No open windows on this desktop",
+        (Language::Es, ExposeKey::EmptyWindows) => "No hay ventanas abiertas en este escritorio",
+        (Language::En, ExposeKey::EmptyHidden) => "No hidden windows",
+        (Language::Es, ExposeKey::EmptyHidden) => "No hay ventanas ocultas",
+        (Language::En, ExposeKey::CloseWindow) => "Close window",
+        (Language::Es, ExposeKey::CloseWindow) => "Cerrar ventana",
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WindowSubmenu {
     Snap,
     MoveWorkspace,
