@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-012] 2026-12-06 — Hidden Drawer Subtle Text Banner & Keyboard Resize (`fix/hyprland-popup-blur`) {#t-012}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-012]`) | **Plan:** `docs/plans/011-hidden-banner-and-kb-resize.md`
+- **Commits (immutable):** `c34ad7b` — `feat(hyprland): add hidden drawer banner and Super+Shift+Arrows resize`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Verified `hl.notification.create({ text, timeout, color, icon, font_size })` and `HL.Notification:is_alive()`/`:dismiss()` in `/usr/share/hypr/stubs/hl.meta.lua`.
+  - Persisting `language` in `~/.config/orion/hypr_vars.lua` allows Hyprland Lua notices to honor the user's `en`/`es` preference installed by `install.sh`.
+  - Added `{ repeating = true }` `hl.dsp.window.resize({ x, y, relative = true })` binds in 40px increments on `Super+Shift+Left/Right/Up/Down`.
+- **Attempt log:**
+  - Attempt 1/3: Updated `hypr/orion_vars.lua`, `hypr/hyprland.lua`, and `install.sh`, passed `./tools/check-gates.sh`, committed `c34ad7b` in 50s.
+  - Architect audit: Verified full diff, `bash -n install.sh`, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Once Orion's GTK4 top bar / OSD is built, the `special:hidden` banner can optionally be superseded by a subtle Orion bar indicator.
+
 ## [T-011] 2026-12-06 — Special Workspace Backdrop Cue & Stay-in-Drawer Unhide (`fix/hyprland-popup-blur`) {#t-011}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-011]`) | **Plan:** `docs/plans/010-special-hidden-polish.md`
 - **Commits (immutable):** `0a84baa` — `feat(hyprland): dim special workspace backdrop and keep focus on unhide`

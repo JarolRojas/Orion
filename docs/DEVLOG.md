@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-012] 2026-12-06 — Hidden Drawer Subtle Text Banner & Keyboard Resize (`fix/hyprland-popup-blur`)
+- **Requested task:** Show a subtle text indicator when inside the `special:hidden` drawer (in addition to backdrop dim/blur) and add `Super+Shift+Arrows` keyboard window resizing.
+- **Solution summary:** Added `language = "en"` to `hypr/orion_vars.lua`, updated `install.sh` to persist `language` into `~/.config/orion/hypr_vars.lua`, wired a bilingual native Hyprland `hl.notification.create` / `:dismiss()` banner on `Super+Shift+H` toggle in `hypr/hyprland.lua`, and added repeating `Super+Shift+Left/Right/Up/Down` (`40px`) window resize binds.
+- **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/011-hidden-banner-and-kb-resize.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Gives immediate, localized visual clarity when viewing `special:hidden` without needing the GTK4 daemon yet, and adds keyboard-only window resizing complementary to mouse drag/resize.
+- **Traceability:** `docs/ai-trace.md#t-012` | Plan: `docs/plans/011-hidden-banner-and-kb-resize.md` | Commits: `c34ad7b` (`feat(hyprland): add hidden drawer banner and Super+Shift+Arrows resize`)
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update` (to write `language` into `~/.config/orion/hypr_vars.lua`) + `hyprctl reload`, verifies the banner and `Super+Shift+Arrows`, then merges `fix/hyprland-popup-blur` into `main`.
+
 ## [T-011] 2026-12-06 — Special Workspace Backdrop Cue & Stay-in-Drawer Unhide (`fix/hyprland-popup-blur`)
 - **Requested task:** Add a subtle visual indicator when inside the `special:hidden` drawer and keep focus inside the drawer when unhiding a window with `Super+H` until the user closes it with `Super+Shift+H`.
 - **Solution summary:** Added `decoration.dim_special = 0.35` and `decoration.blur.special = true` in `hypr/hyprland.lua` for an immediate macOS-style backdrop cue, and added `follow = false` to the `SUPER + H` unhide dispatch.
