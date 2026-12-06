@@ -2,6 +2,22 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-040] 2026-12-06 — Native Hyprland Lua Physical Window Exposé (`Super+Tab`) & Cleanup of Superseded GTK4 Overlay (`feat/window-expose`) {#t-040}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-040]`) | **Linked Tasks:** `[T-038]`, `[T-039]` | **Plans:** `docs/plans/053-lua-physical-window-expose.md`, `docs/plans/054-cleanup-unused-gtk-expose.md`
+- **Commits (immutable):**
+  - `1a8cf49` — `feat(expose): add native physical window overview`
+  - `0106c99` — `refactor(expose): remove unused gtk overlay and polish lua geometry`
+  - `01d5fce` — `chore(tools): allow git rm and luac in coder ALLOWED_TOOLS`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 053: `Kimi (kimi-k3.1-pro)` attempt 1/5 (223s).
+  - Plan 054: First run hit `ALLOWED_TOOLS` missing `git rm` (DeepSeek 4/4 -> Kimi 1/3 reported permission rejection cleanly, proving the new cascade works). Architect stopped the run before wasting Claude tokens, added `Bash(git rm:*)` and `Bash(luac:*)` to `tools/run-coder.sh` (`01d5fce`), and re-ran `--coder deepseek-auto`: `DeepSeek (deepseek-flash)` completed all 26 file deletions/edits on attempt 2/4 in **42s** (`0106c99`, 0 Kimi / 0 Claude tokens).
+- **Technical reasoning & mental model:**
+  - User preferred real physical Hyprland windows moving & shrinking on the desktop (zero overlay, zero duplicate copies behind translucent glass) over a GTK4 screencopy overlay.
+  - `hypr/orion_expose.lua` saves each window's `{ addr, x, y, w, h, was_tiled, was_fullscreen }`, arranges mapped active-workspace windows in 1–4 balanced rows accounting for `orion-bars` titlebar height (`bar_h`), and enters `"orion-expose"` submap (`Escape`/`Super+Tab`/empty `mouse:272` cancel; `mouse:272` on slot or `Return` selects & raises; arrows focus; `Q` closes & re-lays out; `workspace.focused` safely exits).
+  - Removing the unused GTK4 Exposé overlay and `wayland-client`/`wayland-protocols-hyprland` keeps the `orion` crate lean and free of dead code while preserving full immutable commit history (`f46d440`..`aed6fa9`).
+- **Handoff notes for next AI:**
+  - `tools/run-coder.sh` now allows `Bash(git rm:*)` and `Bash(luac:*)` in `ALLOWED_TOOLS`, enabling coders to delete tracked files and validate Hyprland Lua syntax directly.
+
 ## [T-039] 2026-12-06 — Redesign Exposé Overlay to GNOME-Style Proportional Overview (`/claude`, `feat/window-expose`) {#t-039}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-039]`) | **Linked Task:** `[T-038]` (`f46d440`, `fee6948`, `0510b90`, `823380b`, `506fed2`) | **Plan:** `docs/plans/052-claude-gnome-overview-expose.md`
 - **Commits (immutable):** `aed6fa9` — `feat(expose): redesign overlay to GNOME proportional overview layout`

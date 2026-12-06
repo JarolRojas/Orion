@@ -2,6 +2,18 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-040] 2026-12-06 — Native Hyprland Lua Physical Window Exposé (`Super+Tab`) & Cleanup of Superseded GTK4 Overlay (`feat/window-expose`)
+- **Requested task:** Replace the overlay-based Exposé (`[T-038]`/`[T-039]`, which created visual copies over the original windows) with a native Hyprland Lua Exposé that physically shrinks and arranges the real active-workspace windows across the screen with zero duplication, restoring every window cleanly on `Escape`, `Super+Tab`, empty click, or window selection, and remove the unused GTK4 Exposé overlay.
+- **Solution summary:**
+  - Created `hypr/orion_expose.lua` and wired `expose.setup(mainMod, vars)` in `hypr/hyprland.lua` (`1a8cf49`): balanced 1–4 row proportional layout respecting `orion-bars` titlebar height and named/positional `mon.reserved` margins, exact geometry/tiling/fullscreen save & restore, `"orion-expose"` submap (`Escape`, `Super+Tab`, `Return`, arrows, `mouse:272` slot/empty hit-test, `Q` close & re-layout), and `workspace.focused` safety exit hook.
+  - Added `Bash(git rm:*)` and `Bash(luac:*)` to `ALLOWED_TOOLS` in `tools/run-coder.sh` (`01d5fce`) so delegated coders can remove obsolete files and lint Lua cleanly.
+  - Removed the superseded GTK4 Exposé overlay (`src/ui/expose/`, `assets/styles/expose.css`, `src/services/expose*`, `src/core/expose*`, `tests/expose*`, and `wayland-client`/`wayland-protocols-hyprland` from `Cargo.toml`), restored `Copy` on `ShellAction`, and vertically centered shorter windows within each Lua Exposé row (`0106c99`).
+- **Files touched:** `hypr/orion_expose.lua`, `hypr/hyprland.lua`, `tools/run-coder.sh`, `Cargo.toml`, `Cargo.lock`, `src/core/{mod,events,ipc,i18n}.rs`, `src/services/{mod,ipc}.rs`, `src/ui/{mod,theme_loader}.rs`, `src/main.rs`, removed `src/{core,services,ui}/expose*`, `assets/styles/expose.css`, `tests/expose*.rs`, `docs/plans/053..054`, `docs/*`.
+- **Why / Future hooks:** Manipulating real Hyprland windows natively in Lua gives zero duplication, native spring animations, instant execution, and keeps the `orion` Rust binary lean without extra Wayland capture dependencies.
+- **Traceability:** `docs/ai-trace.md#t-040` | Linked: `[T-038]`, `[T-039]` | Plans: `053`, `054` | Commits: `1a8cf49`, `0106c99`, `01d5fce`
+- **Verification:** `luac -p hypr/orion_expose.lua hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload` (plus `./install.sh --update` to rebuild lean `orion` binary), tests `Super + Tab` physical Exposé on Arch + Hyprland, and approves merge of `feat/window-expose` into `main`.
+
 ## [T-039] 2026-12-06 — Redesign Exposé Overlay to GNOME-Style Proportional Overview (`/claude`, `feat/window-expose`)
 - **Requested task:** Replace the boxed `280x168` thumbnail card grid from `[T-038]` with a true GNOME Activities / Overview layout: full-screen floating windows preserving their real aspect ratios, scaled proportionally across balanced centered rows with no outer card frames, minimal top `Windows`/`Hidden` pill, circular app-icon badge, and hover title/close controls (user explicitly invoked `/claude`).
 - **Solution summary:**
