@@ -3,6 +3,7 @@ use crate::core::expose::{
     expose_close_dispatcher, expose_focus_dispatcher, expose_unhide_dispatcher,
     parse_expose_context, ExposeContext, ExposeThumbnail,
 };
+use crate::core::expose_layout::parse_monitor_logical_size;
 use async_channel::Sender;
 use std::{path::Path, time::Duration};
 use tokio::{process::Command, task, time::timeout};
@@ -17,7 +18,17 @@ pub async fn query_expose_context_from_socket(socket_path: &Path) -> ExposeConte
     else {
         return ExposeContext::default();
     };
-    parse_expose_context(&clients, &workspace)
+    let monitors = hyprland::query_socket_json(socket_path, "j/monitors").await;
+    with_monitor(parse_expose_context(&clients, &workspace), monitors)
+}
+
+fn with_monitor(mut context: ExposeContext, monitors: Option<String>) -> ExposeContext {
+    if let Some(monitors) = monitors {
+        let (width, height) = parse_monitor_logical_size(&monitors);
+        context.monitor_width = width;
+        context.monitor_height = height;
+    }
+    context
 }
 
 pub async fn query_expose_context() -> ExposeContext {
@@ -31,7 +42,10 @@ pub async fn query_expose_context() -> ExposeContext {
     let Some(workspace) = hyprctl_json("activeworkspace").await else {
         return ExposeContext::default();
     };
-    parse_expose_context(&clients, &workspace)
+    with_monitor(
+        parse_expose_context(&clients, &workspace),
+        hyprctl_json("monitors").await,
+    )
 }
 
 pub async fn capture_thumbnails(addresses: Vec<String>, tx: Sender<ExposeThumbnail>) {

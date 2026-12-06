@@ -4,14 +4,14 @@ mod render;
 
 use crate::core::events::ShellAction;
 use crate::core::expose::{ExposeContext, ExposeThumbnail};
+use crate::core::expose_layout::ExposeSlot;
 use crate::core::i18n::Language;
 use async_channel::Sender;
 use card::CardWidget;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{
-    Application, ApplicationWindow, Box, Button, GestureClick, Grid, Orientation, Overlay,
-    ScrolledWindow,
+    Application, ApplicationWindow, Box, Button, Fixed, GestureClick, Orientation, Overlay,
 };
 use gtk4_layer_shell::{KeyboardMode, Layer, LayerShell};
 use render::{current_windows, render_inner};
@@ -27,10 +27,12 @@ struct Inner {
     window: ApplicationWindow,
     actions: Sender<ShellAction>,
     language: Language,
+    windowed: bool,
     context: RefCell<ExposeContext>,
     thumbnails: RefCell<HashMap<String, ExposeThumbnail>>,
     cards: RefCell<HashMap<String, CardWidget>>,
-    grid: Grid,
+    slots: RefCell<Vec<ExposeSlot>>,
+    canvas: Fixed,
     windows_tab: Button,
     hidden_tab: Button,
     hidden: Cell<bool>,
@@ -54,70 +56,58 @@ impl ExposeOverlay {
             window.set_namespace(Some("orion-expose"));
             window.set_layer(Layer::Overlay);
             window.set_keyboard_mode(KeyboardMode::Exclusive);
-            for (edge, anchor) in [
-                (gtk4_layer_shell::Edge::Left, true),
-                (gtk4_layer_shell::Edge::Right, true),
-                (gtk4_layer_shell::Edge::Top, true),
-                (gtk4_layer_shell::Edge::Bottom, true),
+            for edge in [
+                gtk4_layer_shell::Edge::Left,
+                gtk4_layer_shell::Edge::Right,
+                gtk4_layer_shell::Edge::Top,
+                gtk4_layer_shell::Edge::Bottom,
             ] {
-                window.set_anchor(edge, anchor);
+                window.set_anchor(edge, true);
             }
         } else {
-            window.set_default_size(1080, 680);
+            window.set_default_size(render::WINDOWED_SIZE.0, render::WINDOWED_SIZE.1);
         }
 
         let root = Overlay::new();
         let backdrop = Box::new(Orientation::Vertical, 0);
         backdrop.add_css_class("orion-expose-backdrop");
         root.set_child(Some(&backdrop));
-        let panel = Box::new(Orientation::Vertical, 16);
-        panel.add_css_class("orion-expose-panel");
-        panel.set_halign(gtk4::Align::Center);
-        panel.set_valign(gtk4::Align::Center);
-        root.add_overlay(&panel);
-        window.set_child(Some(&root));
-
+        let canvas = Fixed::new();
+        canvas.add_css_class("orion-expose-canvas");
+        canvas.set_hexpand(true);
+        canvas.set_vexpand(true);
+        root.add_overlay(&canvas);
         let tabs = Box::new(Orientation::Horizontal, 4);
         tabs.add_css_class("orion-expose-tabs");
         tabs.set_halign(gtk4::Align::Center);
+        tabs.set_valign(gtk4::Align::Start);
+        tabs.set_margin_top(16);
         let windows_tab = Button::new();
         let hidden_tab = Button::new();
         windows_tab.add_css_class("orion-numeric");
         hidden_tab.add_css_class("orion-numeric");
         tabs.append(&windows_tab);
         tabs.append(&hidden_tab);
-        panel.append(&tabs);
-
-        let scroll = ScrolledWindow::new();
-        scroll.add_css_class("orion-expose-scroll");
-        scroll.set_vexpand(true);
-        scroll.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
-        scroll.set_propagate_natural_width(true);
-        scroll.set_propagate_natural_height(true);
-        scroll.set_max_content_height(720);
-        let grid = Grid::new();
-        grid.add_css_class("orion-expose-grid");
-        grid.set_halign(gtk4::Align::Center);
-        grid.set_column_spacing(18);
-        grid.set_row_spacing(18);
-        scroll.set_child(Some(&grid));
-        panel.append(&scroll);
+        root.add_overlay(&tabs);
+        window.set_child(Some(&root));
 
         let inner = Rc::new(Inner {
             window,
             actions,
             language,
+            windowed,
             context: RefCell::new(ExposeContext::default()),
             thumbnails: RefCell::new(HashMap::new()),
             cards: RefCell::new(HashMap::new()),
-            grid,
+            slots: RefCell::new(Vec::new()),
+            canvas,
             windows_tab,
             hidden_tab,
             hidden: Cell::new(false),
             selected: Cell::new(0),
         });
         let overlay = Self { inner };
-        overlay.wire(backdrop);
+        overlay.wire(&backdrop);
         render_inner(&overlay.inner);
         overlay
     }
@@ -161,11 +151,18 @@ impl ExposeOverlay {
         hide_inner(Rc::clone(&self.inner));
     }
 
-    fn wire(&self, backdrop: Box) {
-        let weak = Rc::downgrade(&self.inner);
-        let click = GestureClick::new();
-        click.connect_released(move |_, _, _, _| upgrade(&weak, hide_inner));
-        backdrop.add_controller(click);
+    fn wire(&self, backdrop: &Box) {
+        // The canvas covers the backdrop, so empty-space clicks land on both.
+        // Tiles and buttons claim their own presses before these gestures run.
+        for target in [
+            backdrop.upcast_ref::<gtk4::Widget>(),
+            self.inner.canvas.upcast_ref(),
+        ] {
+            let weak = Rc::downgrade(&self.inner);
+            let click = GestureClick::new();
+            click.connect_released(move |_, _, _, _| upgrade(&weak, hide_inner));
+            target.add_controller(click);
+        }
         for (button, hidden) in [
             (&self.inner.windows_tab, false),
             (&self.inner.hidden_tab, true),

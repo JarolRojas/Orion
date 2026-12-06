@@ -1,6 +1,7 @@
+use super::render::select;
 use super::{current_windows, hide_inner, render_inner, send, upgrade, Inner};
 use crate::core::events::ShellAction;
-use crate::core::expose::{grid_columns, grid_next_index};
+use crate::core::expose_layout::slot_next_index;
 use gtk4::{gdk, glib, EventControllerKey};
 use std::rc::{Rc, Weak};
 
@@ -74,7 +75,6 @@ fn handle_key(weak: &Weak<Inner>, key: gdk::Key, state: gdk::ModifierType) {
 }
 
 fn move_selection(inner: &Rc<Inner>, key: gdk::Key) {
-    let windows = current_windows(inner);
     let (dx, dy) = match key {
         gdk::Key::Left => (-1, 0),
         gdk::Key::Right => (1, 0),
@@ -82,13 +82,6 @@ fn move_selection(inner: &Rc<Inner>, key: gdk::Key) {
         gdk::Key::Down => (0, 1),
         _ => (0, 0),
     };
-    let next = grid_next_index(
-        inner.selected.get(),
-        windows.len(),
-        grid_columns(windows.len()),
-        dx,
-        dy,
-    );
-    inner.selected.set(next);
-    render_inner(inner);
+    let next = slot_next_index(&inner.slots.borrow(), inner.selected.get(), dx, dy);
+    select(inner, next);
 }

@@ -14,6 +14,7 @@ use wayland_client::{Connection, EventQueue};
 mod protocol;
 
 const WINDOW_TIMEOUT: Duration = Duration::from_millis(400);
+const MAX_CAPTURE_WIDTH: u32 = 1440;
 const MAX_BUFFER_BYTES: u64 = 256 * 1024 * 1024;
 static FILE_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
@@ -42,6 +43,7 @@ pub fn capture_window_thumbnails(addresses: &[String], on_ready: &mut dyn FnMut(
             s.buffer_done || s.finished
         });
         if !ready || state.finished {
+            tracing::debug!(%address, ready, "Expose capture produced no buffer");
             frame.destroy();
             continue;
         }
@@ -81,11 +83,13 @@ pub fn capture_window_thumbnails(addresses: &[String], on_ready: &mut dyn FnMut(
                     info.is_abgr,
                     info.opaque,
                     state.y_invert,
-                    640,
+                    MAX_CAPTURE_WIDTH,
                 ) {
                     on_ready(thumbnail);
                 }
             }
+        } else {
+            tracing::debug!(%address, completed, "Expose capture did not complete");
         }
         buffer.destroy();
         pool.destroy();

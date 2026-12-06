@@ -1,7 +1,5 @@
 window.orion-expose,
-window.orion-expose.background,
-scrolledwindow.orion-expose-scroll,
-scrolledwindow.orion-expose-scroll > viewport {
+window.orion-expose.background {
     background-color: transparent;
     background-image: none;
     border: none;
@@ -9,26 +7,24 @@ scrolledwindow.orion-expose-scroll > viewport {
 }
 
 .orion-expose-backdrop {
-    background-color: alpha(@orion_bg, 0.56);
+    background-color: alpha(@orion_bg, 0.72);
 }
 
-.orion-expose-panel {
-    min-width: 960px;
-    min-height: 600px;
-    padding: 24px;
+.orion-expose-canvas {
+    background-color: transparent;
 }
 
 .orion-expose-tabs {
     padding: 4px;
-    border: 1px solid @orion_border;
+    border: 1px solid alpha(@orion_border, 0.6);
     border-radius: 999px;
-    background-color: @orion_menu_bg;
-    box-shadow: inset 0 1px 0 @orion_glass_rim;
+    background-color: alpha(@orion_menu_bg, 0.72);
+    box-shadow: inset 0 1px 0 alpha(@orion_glass_rim, 0.6);
 }
 
 .orion-expose-tabs button {
-    min-width: 132px;
-    min-height: 36px;
+    min-width: 96px;
+    min-height: 24px;
     padding: 4px 16px;
     border: none;
     border-radius: 999px;
@@ -38,7 +34,7 @@ scrolledwindow.orion-expose-scroll > viewport {
     box-shadow: none;
     outline: none;
     font-family: "Inter", sans-serif;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -56,67 +52,80 @@ scrolledwindow.orion-expose-scroll > viewport {
     font-variant-numeric: tabular-nums;
 }
 
-.orion-expose-scroll {
-    border-radius: 18px;
+.orion-expose-tile-wrap {
+    background-color: transparent;
 }
 
-.orion-expose-grid {
-    padding: 16px;
-}
-
-.orion-expose-card-wrap {
+.orion-expose-tile {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: none;
     border-radius: 12px;
-}
-
-.orion-expose-card {
-    padding: 8px;
-    border: 1px solid alpha(@orion_border, 0.65);
-    border-radius: 12px;
-    color: @orion_text_primary;
-    background-color: @orion_menu_bg;
-    background-image: linear-gradient(180deg, alpha(@orion_glass_top, 0.35), alpha(@orion_glass_bottom, 0.18));
-    box-shadow: inset 0 1px 0 @orion_glass_rim;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: 0 12px 32px alpha(@orion_bg, 0.55);
     outline: none;
-    font-family: "Inter", sans-serif;
-    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    transition: box-shadow 160ms ease;
 }
 
-.orion-expose-card:hover {
-    border-color: alpha(@orion_accent, 0.72);
-    background-color: alpha(@orion_menu_hover, 0.86);
-}
-
-.orion-expose-card-selected .orion-expose-card {
-    border-color: @orion_accent;
-    box-shadow: 0 0 0 2px alpha(@orion_accent, 0.28), 0 12px 32px alpha(@orion_bg, 0.32);
+.orion-expose-tile:hover,
+.orion-expose-tile-selected {
+    box-shadow: 0 0 0 2px @orion_accent, 0 12px 32px alpha(@orion_bg, 0.55);
 }
 
 .orion-expose-preview {
-    border-radius: 8px;
-    background-color: alpha(@orion_bg, 0.48);
+    border-radius: 12px;
+    background-color: transparent;
 }
 
-.orion-expose-preview image,
 .orion-expose-preview picture {
-    min-width: 280px;
-    min-height: 168px;
+    background-color: transparent;
 }
 
 .orion-expose-fallback {
-    color: alpha(@orion_text_primary, 0.64);
+    padding: 24px;
+    border-radius: 12px;
+    background-color: alpha(@orion_menu_bg, 0.72);
+    background-image: linear-gradient(180deg, alpha(@orion_glass_top, 0.35), alpha(@orion_glass_bottom, 0.18));
+    color: alpha(@orion_text_primary, 0.8);
 }
 
-.orion-expose-title {
-    padding: 0 4px 4px;
+.orion-expose-fallback-title {
     color: @orion_text_primary;
+    font-family: "Inter", sans-serif;
     font-size: 13px;
     font-weight: 500;
 }
 
+.orion-expose-badge {
+    padding: 4px;
+    border: 1px solid alpha(@orion_border, 0.6);
+    border-radius: 999px;
+    background-color: alpha(@orion_menu_bg, 0.86);
+    box-shadow: 0 4px 12px alpha(@orion_bg, 0.45);
+}
+
+.orion-expose-title-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    color: @orion_text_primary;
+    background-color: alpha(@orion_menu_bg, 0.86);
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 140ms ease;
+}
+
+.orion-expose-tile-wrap:hover .orion-expose-title-pill {
+    opacity: 1;
+}
+
 .orion-expose-close {
-    min-width: 28px;
-    min-height: 28px;
-    margin: 12px;
+    min-width: 24px;
+    min-height: 24px;
+    margin: 8px;
     padding: 4px;
     border: 1px solid alpha(@orion_border, 0.64);
     border-radius: 999px;
@@ -128,7 +137,7 @@ scrolledwindow.orion-expose-scroll > viewport {
     transition: opacity 140ms ease, background-color 140ms ease;
 }
 
-.orion-expose-card-wrap:hover .orion-expose-close,
+.orion-expose-tile-wrap:hover .orion-expose-close,
 .orion-expose-close:focus-visible {
     opacity: 1;
 }
@@ -140,8 +149,6 @@ scrolledwindow.orion-expose-scroll > viewport {
 }
 
 .orion-expose-empty {
-    min-width: 480px;
-    min-height: 320px;
     padding: 32px;
     color: @orion_text_muted;
     font-family: "Inter", sans-serif;
