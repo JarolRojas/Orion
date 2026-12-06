@@ -7,7 +7,7 @@ local function pair(value)
     return value[1] or value.x or 0, value[2] or value.y or 0
 end
 
-local function usable_area(mon, gaps_out)
+local function usable_area(mon, gaps_out, bar_h)
     local scale = mon.scale or 1
     local width = (mon.width or 0) / scale
     local height = (mon.height or 0) / scale
@@ -24,9 +24,9 @@ local function usable_area(mon, gaps_out)
 
     return {
         x = (mon.x or 0) + left + gaps_out,
-        y = (mon.y or 0) + top + gaps_out,
+        y = (mon.y or 0) + top + gaps_out + bar_h,
         w = width - left - right - (2 * gaps_out),
-        h = height - top - bottom - (2 * gaps_out),
+        h = height - top - bottom - (2 * gaps_out) - bar_h,
     }
 end
 
@@ -71,7 +71,8 @@ local function on_press(dir, vars)
     if not mon then
         return
     end
-    local area = usable_area(mon, vars.gaps_out or 0)
+    local bar_h = (hl.plugin and hl.plugin.hyprbars) and (vars.bar_height or 28) or 0
+    local area = usable_area(mon, vars.gaps_out or 0, bar_h)
     local x, y, w, h = target_geometry(area, dir, vars.gaps_in or 0)
     if not x then
         local previous = saved[win.address]

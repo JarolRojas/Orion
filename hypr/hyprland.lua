@@ -63,7 +63,7 @@ hl.config({
     },
     plugin = {
         hyprbars = {
-            bar_height = 28,
+            bar_height = vars.bar_height,
             bar_color = "rgba(181c26dd)",
             col = { text = "rgba(f5f7faff)" },
             bar_text_size = 11,
@@ -123,7 +123,7 @@ hl.window_rule({
 hl.window_rule({
     name = "orion-terminal-glass",
     match = { class = "^(com\\.mitchellh\\.ghostty|kitty|Alacritty|foot|org\\.wezfurlong\\.wezterm)$" },
-    opacity = "0.86 override 0.80 override 1.0 override",
+    opacity = "0.93 override 0.89 override 1.0 override",
 })
 hl.window_rule({
     name = "orion-no-bar-tiled",
