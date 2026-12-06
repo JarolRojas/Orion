@@ -1,5 +1,6 @@
 local vars = require("orion_vars")
 local snap = require("orion_snap")
+local expose = require("orion_expose")
 
 _G.orion_toggle_maximize = function()
     snap.toggle_maximize(vars)
@@ -217,7 +218,7 @@ hl.window_rule({
 })
 hl.layer_rule({
     name = "orion-overlay-blur",
-    match = { namespace = "^orion-(island|launcher|osd|notifications|popover|expose).*$" },
+    match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
     blur = true,
     ignore_alpha = 0.28,
     animation = "fade",
@@ -288,6 +289,7 @@ hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 40, y = 0, rel
 hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
 snap.setup(mainMod, vars)
+expose.setup(mainMod, vars)
 hl.bind(mainMod .. " + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
 hl.bind(mainMod .. " + CTRL + Right", hl.dsp.focus({ workspace = "r+1" }))
 hl.bind(mainMod .. " + CTRL + SHIFT + Left", hl.dsp.window.move({ workspace = "r-1" }))
@@ -314,7 +316,6 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("orion launcher"))
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("$HOME/.local/bin/orion window-menu || orion window-menu"))
-hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.local/bin/orion expose || orion expose"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("orion toggle"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()
