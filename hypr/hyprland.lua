@@ -74,7 +74,7 @@ hl.config({
             bar_padding = 12,
             bar_precedence_over_border = true,
             bar_part_of_window = true,
-            on_double_click = "hyprctl dispatch fullscreen 1",
+            on_double_click = "hyprctl dispatch 'hl.dsp.window.fullscreen(1)'",
         },
     },
 })
@@ -85,21 +85,21 @@ if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
         fg_color = "rgb(ff5f57)",
         size = 12,
         icon = "",
-        action = "hyprctl dispatch killactive",
+        action = "hyprctl dispatch 'hl.dsp.window.close()'",
     })
     hl.plugin.hyprbars.add_button({
         bg_color = "rgb(febc2e)",
         fg_color = "rgb(febc2e)",
         size = 12,
         icon = "",
-        action = "hyprctl dispatch movetoworkspacesilent special:hidden",
+        action = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"special:hidden\", follow = false })'",
     })
     hl.plugin.hyprbars.add_button({
         bg_color = "rgb(28c840)",
         fg_color = "rgb(28c840)",
         size = 12,
         icon = "",
-        action = "hyprctl dispatch fullscreen 1",
+        action = "hyprctl dispatch 'hl.dsp.window.fullscreen(1)'",
     })
 end
 
