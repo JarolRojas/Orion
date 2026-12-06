@@ -2,6 +2,19 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-024] 2026-12-06 — Fix `hyprbars` Button Actions to Use Hyprland Lua Dispatchers (`feat/lockscreen-and-window-bars`) {#t-024}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-024]`) | **Plan:** `docs/plans/028-fix-hyprbars-lua-dispatchers.md`
+- **Commits (immutable):** `4ad580c` — `fix(hyprland): use Lua dispatchers in hyprbars button actions` (fixes `[T-022]` `eeeef82`)
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `hyprctl configerrors` reported `hl.dispatch: expected a dispatcher (e.g. hl.dsp.window.close()) or a lua function` when `hyprbars` ran `hyprctl dispatch killactive`.
+  - Updated all 3 `add_button` `action` strings and `on_double_click` to pass quoted Lua dispatchers (`hyprctl dispatch 'hl.dsp.window.close()'`, `hl.dsp.window.move(...)`, `hl.dsp.window.fullscreen(1)`).
+- **Attempt log:**
+  - Attempt 1/5: Updated all 4 action strings in `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `4ad580c`.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Whenever shell commands call `hyprctl dispatch` under Hyprland 0.57.2 Lua config, ALWAYS pass quoted Lua dispatcher expressions (`'hl.dsp.*'`), never legacy `.conf` dispatcher names.
+
 ## [T-023] 2026-12-06 — Terminal Opacity Tuning & `hyprbars` Floating Snap Offset (`feat/lockscreen-and-window-bars`) {#t-023}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-023]`) | **Plan:** `docs/plans/027-terminal-opacity-and-snap-bar-offset.md`
 - **Commits (immutable):** `1cc9e93` — `fix(hyprland): raise terminal opacity and offset floating snap for hyprbars`

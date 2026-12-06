@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-024] 2026-12-06 — Fix `hyprbars` Button Actions to Use Hyprland Lua Dispatchers (`feat/lockscreen-and-window-bars`)
+- **Requested task:** Fix the 3 macOS `hyprbars` buttons (close, minimize, maximize) not executing when clicked.
+- **Solution summary:** Diagnosed via `hyprctl configerrors` that Hyprland 0.57.2's `hyprctl dispatch` evaluates Lua dispatcher expressions (`'hl.dsp.window.close()'`), not legacy `.conf` names (`killactive`, `fullscreen 1`). Updated `on_double_click` and all 3 `add_button` `action` strings in `hypr/hyprland.lua`.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/028-fix-hyprbars-lua-dispatchers.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Makes all 3 macOS floating window controls and titlebar double-click work natively on Hyprland 0.57.2 Lua.
+- **Traceability:** `docs/ai-trace.md#t-024` | Plan: `docs/plans/028-fix-hyprbars-lua-dispatchers.md` | Linked: `[T-022]` (`eeeef82`) | Commits: `4ad580c` (`fix(hyprland): use Lua dispatchers in hyprbars button actions`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload` and tests clicking the red, yellow, and green macOS buttons + double-click, then merges `feat/lockscreen-and-window-bars` into `main` and integrates DeepSeek.
+
 ## [T-023] 2026-12-06 — Terminal Opacity Tuning & `hyprbars` Floating Snap Offset (`feat/lockscreen-and-window-bars`)
 - **Requested task:** Make terminals slightly more opaque for better visual separation and prevent `Super+Left/Right/Up` floating snaps from cutting off the `hyprbars` titlebar at the top of the screen.
 - **Solution summary:** Centralized `bar_height = 28` in `hypr/orion_vars.lua`, raised `orion-terminal-glass` opacity to `0.93` active / `0.89` inactive in `hypr/hyprland.lua`, and updated `hypr/orion_snap.lua` to offset `y` by `+bar_h` and shrink `h` by `-bar_h` whenever `hl.plugin.hyprbars` is loaded.
