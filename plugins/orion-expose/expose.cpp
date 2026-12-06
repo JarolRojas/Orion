@@ -39,7 +39,7 @@ CBox lerpBox(const CBox& from, const CBox& to, double progress) {
 }
 
 CBox scaledBox(const CBox& box, double scale) {
-    return {box.x * scale, box.y * scale, box.width * scale, box.height * scale};
+    return CBox{box.x * scale, box.y * scale, box.width * scale, box.height * scale}.round();
 }
 
 bool contains(const CBox& box, const Vector2D& point) {
@@ -98,6 +98,8 @@ void COrionExpose::beginClose(PHLWINDOWREF window) {
     m_state = EExposeState::CLOSING;
     m_animationStart = Time::steadyNow();
     m_hoveredClose = false;
+    if (m_monitor)
+        g_pHyprRenderer->damageMonitor(m_monitor);
 }
 
 void COrionExpose::finishClose() {
@@ -313,7 +315,8 @@ void COrionExpose::onKeyboardKey(const IKeyboard::SKeyEvent& event, Event::SCall
         for (const auto& item : m_items)
             slots.push_back(item.targetBox);
         m_selectedIdx = nextSlotIndex(slots, m_selectedIdx, dx, dy);
-        g_pHyprRenderer->damageMonitor(m_monitor);
+        if (m_monitor)
+            g_pHyprRenderer->damageMonitor(m_monitor);
     } else if (event.keycode == KEY_ENTER || event.keycode == KEY_KPENTER) {
         beginClose(selectedWindow());
     } else if (event.keycode == KEY_Q) {

@@ -310,7 +310,13 @@ function M.setup(mainMod, vars)
             exit_expose(nil)
         end
     end)
-    hl.bind(mainMod .. " + Tab", function() M.toggle(vars) end)
+    hl.bind(mainMod .. " + Tab", function()
+        if hl.plugin and hl.plugin.orion_expose and hl.plugin.orion_expose.toggle then
+            hl.plugin.orion_expose.toggle()
+        else
+            M.toggle(vars)
+        end
+    end)
 end
 
 return M

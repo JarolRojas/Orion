@@ -368,6 +368,19 @@ build_and_install_orion_bars() {
     msg_ok "orion-bars is installed." "orion-bars está instalado."
 }
 
+build_and_install_orion_expose() {
+    msg_info "Building the orion-expose plugin..." \
+        "Compilando el complemento orion-expose..."
+    if ! make -C "$REPO_DIR/plugins/orion-expose"; then
+        msg_warn "Could not build orion-expose; continuing without it." \
+            "No se pudo compilar orion-expose; la instalación continuará sin él."
+        return 0
+    fi
+    install -Dm755 "$REPO_DIR/plugins/orion-expose/orion-expose.so" \
+        "$DATA_DIR/plugins/orion-expose.so"
+    msg_ok "orion-expose is installed." "orion-expose está instalado."
+}
+
 is_orion_link() {
     [[ -L "$HYPR_DIR" ]] \
         && [[ "$(readlink -f -- "$HYPR_DIR" 2>/dev/null)" == "$HYPR_SOURCE" ]]
@@ -489,6 +502,7 @@ install_dependencies
 link_configuration
 configure_gtk_buttons
 build_and_install_orion_bars
+build_and_install_orion_expose
 build_and_install_orion
 if [[ "$ACTION" == "update" ]]; then
     msg_info "Orion update completed." "Actualización de Orion completada."

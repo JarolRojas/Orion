@@ -51,6 +51,8 @@ void hkRenderWorkspaceWindowsFullscreenScene(void* thisptr, Render::CRenderConte
 CFunctionHook* hookRenderer(const std::string& name, bool scene, const void* callback) {
     const auto matches = HyprlandAPI::findFunctionsByName(g_handle, name);
     for (const auto& match : matches) {
+        if (!match.demangled.contains(name + "("))
+            continue;
         if (match.demangled.contains("eSceneMode") != scene)
             continue;
         auto* hook = HyprlandAPI::createFunctionHook(g_handle, match.address, callback);

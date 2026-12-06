@@ -46,6 +46,13 @@ if orion_bars_file then
     pcall(hl.plugin.load, orion_bars_path)
 end
 
+local orion_expose_path = os.getenv("HOME") .. "/.local/share/orion/plugins/orion-expose.so"
+local orion_expose_file = io.open(orion_expose_path, "r")
+if orion_expose_file then
+    orion_expose_file:close()
+    pcall(hl.plugin.load, orion_expose_path)
+end
+
 hl.config({
     general = {
         gaps_in = vars.gaps_in,
@@ -321,6 +328,9 @@ hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()
     if not (hl.plugin and hl.plugin.hyprbars) and orion_bars_file then
         hl.exec_cmd("hyprctl plugin load \"$HOME/.local/share/orion/plugins/orion-bars.so\" >/dev/null 2>&1 && hyprctl reload")
+    end
+    if not (hl.plugin and hl.plugin.orion_expose) and orion_expose_file then
+        hl.exec_cmd("hyprctl plugin load \"$HOME/.local/share/orion/plugins/orion-expose.so\" >/dev/null 2>&1 && hyprctl reload")
     end
     hl.exec_cmd("command -v hyprpaper >/dev/null 2>&1 && ! pgrep -x hyprpaper >/dev/null 2>&1 && hyprpaper")
     hl.exec_cmd("if [ -x \"$HOME/.local/bin/orion\" ]; then \"$HOME/.local/bin/orion\"; elif command -v orion >/dev/null 2>&1; then orion; fi")
