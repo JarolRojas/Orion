@@ -2,6 +2,19 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-017] 2026-12-06 — Authentic macOS Frosted Glassmorphism for Toast & Blur Optics (`feat/orion-core-and-toasts`) {#t-017}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-017]`) | **Plan:** `docs/plans/019-claude-authentic-glassmorphism.md`
+- **Commits (immutable):** `c660753` — `style(osd): authentic macOS frosted glassmorphism with specular highlight and vibrant blur` (refines `[T-016]` `9f2f8d6`)
+- **Execution:** `Claude (/claude direct — visual polish escalation)`
+- **Technical reasoning & mental model:**
+  - Lowering `@orion_surface_elevated` alpha from `0.62` to `0.34` and `orion-overlay-blur` `ignore_alpha` to `0.15` lets Hyprland's Kawase blur (`size = 12, passes = 4, vibrancy = 0.35, contrast = 1.12, brightness = 1.08, noise = 0.018`) show cleanly through the pill while keeping transparent rounded corners sharp.
+  - Added vertical glass gradient (`@orion_glass_top` -> `@orion_glass_bottom`), `inset 0 1px 0 @orion_glass_rim`, and `@orion_text_shadow` for unmistakable macOS crystal legibility.
+- **Attempt log:**
+  - Claude direct (`c660753`): Applied all 4 file updates, passed `./tools/check-gates.sh` (0 warnings, 12/12 tests) in 29s.
+  - Architect audit: Verified full diff, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Reuse `@orion_glass_top`, `@orion_glass_bottom`, `@orion_glass_rim`, and `@orion_text_shadow` across future floating glass surfaces (island, popovers, launcher) for visual consistency.
+
 ## [T-016] 2026-12-06 — Stronger Frosted Glass Blur & Toast Text Legibility (`feat/orion-core-and-toasts`) {#t-016}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-016]`) | **Plan:** `docs/plans/018-stronger-glass-blur.md`
 - **Commits (immutable):** `9f2f8d6` — `style(osd): increase frosted glass blur and text contrast`

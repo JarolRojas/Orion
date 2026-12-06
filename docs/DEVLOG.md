@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-017] 2026-12-06 — Authentic macOS Frosted Glassmorphism for Toast & Blur Optics (`feat/orion-core-and-toasts`)
+- **Requested task:** Make Orion's toast feel unmistakably like real macOS frosted glassmorphism rather than an opaque dark pill.
+- **Solution summary:** Escalated directly to Claude Master (`c660753`). Tuned Hyprland blur optics (`blur_size = 12`, `passes = 4`, `vibrancy = 0.35`, `vibrancy_darkness = 0.2`, `contrast = 1.12`, `brightness = 1.08`, `noise = 0.018`, `ignore_alpha = 0.15` on `orion-overlay-blur`), added semantic glass specular/rim/text-shadow tokens in `assets/styles/tokens.css` (`0.34` elevated glass alpha), and styled `.orion-osd-pill` in `assets/styles/osd.css` with vertical glass sheen gradient, luminous `inset 0 1px 0` specular rim, monochrome icon, and crisp `text-shadow`.
+- **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `docs/plans/019-claude-authentic-glassmorphism.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Establishes Orion's shared reusable macOS frosted glass tokens (`@orion_glass_top`, `@orion_glass_bottom`, `@orion_glass_rim`, `@orion_text_shadow`) ready for all upcoming surfaces (popovers, Dynamic Island, launcher, dock).
+- **Traceability:** `docs/ai-trace.md#t-017` | Plan: `docs/plans/019-claude-authentic-glassmorphism.md` | Linked: `[T-016]` (`9f2f8d6`) | Commits: `c660753` (`style(osd): authentic macOS frosted glassmorphism with specular highlight and vibrant blur`)
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User hot-reloads CSS & Hyprland (`cp assets/styles/*.css ~/.local/share/orion/assets/styles/ && ~/.local/bin/orion reload-css && hyprctl reload`) and confirms merge of `feat/orion-core-and-toasts` into `main`.
+
 ## [T-016] 2026-12-06 — Stronger Frosted Glass Blur & Toast Text Legibility (`feat/orion-core-and-toasts`)
 - **Requested task:** Increase background blur behind the toast so text stands out cleanly over any window.
 - **Solution summary:** Raised Hyprland Kawase blur defaults to `blur_size = 10` and `blur_passes = 4` in `hypr/orion_vars.lua`, tuned `@orion_surface_elevated` (`0.62` alpha) and `@orion_border` (`0.20` alpha) in `assets/styles/tokens.css`, and bumped `.orion-osd-label` to `font-weight: 600` in `assets/styles/osd.css`.
