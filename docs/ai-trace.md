@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-034] 2026-12-06 — Fix Mouse Clicks Blocked Inside `WindowMenuPopup` (`feat/window-menu-and-3zone-bars`) {#t-034}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-034]`) | **Plan:** `docs/plans/043-fix-window-menu-clicks.md`
+- **Commits (immutable):** `c033ee0` — `fix(window-menu): remove card click claim that cancelled button clicks`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `gtk4::Button` triggers `connect_clicked` on pointer release inside its internal `GtkGestureClick`, leaving the sequence unclaimed on pointer-down.
+  - Calling `gesture.set_state(EventSequenceState::Claimed)` in a parent card's `connect_pressed` immediately denies/cancels child `Button` gestures, making buttons clickable only via keyboard activation.
+  - Because `main_card`, `snap_card`, and `workspace_card` are overlay siblings of `backdrop` inside `gtk4::Overlay` (not children of `backdrop`), clicks anywhere on the cards never bubble to `backdrop`'s outside-dismiss gesture anyway.
+- **Attempt log:**
+  - Attempt 1/5: Removed `consume` `GestureClick` from `card()` and unused `EventSequenceState` import in `src/ui/window_menu/mod.rs`, passed `cargo fmt` and `./tools/check-gates.sh`, committed `c033ee0` in 41s.
+  - Architect audit: Inspected full `git show c033ee0` and re-verified `./tools/check-gates.sh` (0 warnings, 20/20 tests).
+- **Handoff notes for next AI:**
+  - Never put a `GestureClick` calling `EventSequenceState::Claimed` on `pressed` onto a GTK4 container that wraps `Button` children; inside `gtk4::Overlay`, overlay cards naturally intercept clicks over their border boxes without leaking to `backdrop`.
+
 ## [T-033] 2026-12-06 — Toast Frosted Glass Blur, Smooth Fade Animations & Diffused Outer Shadow (`feat/window-menu-and-3zone-bars`) {#t-033}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-033]`) | **Plan:** `docs/plans/042-toast-frosted-blur-fade-shadow.md`
 - **Commits (immutable):** `964b0cf` — `style(osd): add frosted glass tint, smooth fade animations, and diffused shadow`

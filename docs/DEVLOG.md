@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-034] 2026-12-06 — Fix Mouse Clicks Blocked Inside `WindowMenuPopup` (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Fix `WindowMenuPopup` items responding only to keyboard arrows + Enter while ignoring mouse clicks.
+- **Solution summary:** Diagnosed that the `GestureClick` attached to each overlay card in `src/ui/window_menu/mod.rs::card()` called `EventSequenceState::Claimed` on pointer-down (`pressed`), which cancels GTK4's internal `GtkGestureClick` on child `Button` widgets before `released` fires `connect_clicked`. Because overlay cards are siblings of `backdrop` inside `gtk4::Overlay`, clicks on cards never propagate to `backdrop`. Delegated to Kimi (attempt 1/5, `c033ee0`) to remove the card `GestureClick` and unused `EventSequenceState` import.
+- **Files touched:** `src/ui/window_menu/mod.rs`, `docs/plans/043-fix-window-menu-clicks.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Codifies the GTK4 `Overlay` gesture invariant: never attach a `Claimed`-on-`pressed` `GestureClick` to a container holding `gtk4::Button` children; overlay sibling separation already shields `backdrop` from clicks inside cards.
+- **Traceability:** `docs/ai-trace.md#t-034` | Plan: `docs/plans/043-fix-window-menu-clicks.md` | Linked: `[T-031]` (`71f25df`), `[T-032]` (`a40451f`) | Commits: `c033ee0` (`fix(window-menu): remove card click claim that cancelled button clicks`)
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests); Arch check: `Pending Arch check`
+- **Next step:** User rebuilds and restarts `orion` (`./install.sh --update` + `~/.local/bin/orion &`), verifies mouse clicks and click-outside dismiss on `WindowMenuPopup` plus the new toast diffusion, then approves merge into `main`.
+
 ## [T-033] 2026-12-06 — Toast Frosted Glass Blur, Smooth Fade Animations & Diffused Outer Shadow (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Add stronger frosted-glass background diffusion, smooth fade-in/fade-out animations, and a soft diffused outer drop shadow to Orion's `orion-osd` toasts.
 - **Solution summary:** Delegated to Kimi (attempt 1/5, `964b0cf`): raised `blur_size` from `12` to `14` (4 passes) in `hypr/orion_vars.lua`, added dedicated smooth `fade` animations for layers (`layers`, `layersIn`, `layersOut`, `fadeLayersIn`, `fadeLayersOut`) and set `ignore_alpha = 0.28` + `animation = "fade"` on `orion-overlay-blur` in `hypr/hyprland.lua`, added `@orion_osd_bg` (`rgba(18, 22, 32, 0.40)`) in `assets/styles/tokens.css`, styled `.orion-osd-pill` in `assets/styles/osd.css` with frosted base tint + glass sheen + outer diffused drop shadow (`0 8px 22px 0 alpha(@orion_text_shadow, 0.42)`) + `margin: 16px 24px 24px 24px`, and adjusted `Edge::Bottom` margin in `src/ui/osd/mod.rs` from `64` to `40` so visual elevation remains `64px` with zero shadow clipping.
