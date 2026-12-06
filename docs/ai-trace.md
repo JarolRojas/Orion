@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-020] 2026-12-06 — Reduce Tiled Window Inner Gap by 1px (`feat/default-wallpaper`) {#t-020}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-020]`) | **Plan:** `docs/plans/022-reduce-gaps-in.md`
+- **Commits (immutable):** `dbe0d39` — `style(hyprland): reduce gaps_in from 6 to 5`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Updated `gaps_in` from `6` to `5` in `hypr/orion_vars.lua`.
+- **Attempt log:**
+  - Attempt 1/5: Applied exact 1-line edit, passed `./tools/check-gates.sh`, committed `dbe0d39`.
+  - Architect audit: Verified diff and `luac -p hypr/orion_vars.lua`.
+- **Handoff notes for next AI:**
+  - Default `gaps_in` is now `5` (`gaps_out = 14`).
+
 ## [T-019] 2026-12-06 — Minimalist Default Orion Wallpaper (`hyprpaper` 0.8) (`feat/default-wallpaper`) {#t-019}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-019]`) | **Plan:** `docs/plans/021-default-wallpaper-hyprpaper.md`
 - **Commits (immutable):** `d02bf33` — `feat(wallpaper): add minimalist default Orion wallpaper with hyprpaper`

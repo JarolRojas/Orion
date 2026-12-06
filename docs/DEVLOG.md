@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-020] 2026-12-06 — Reduce Tiled Window Inner Gap by 1px (`feat/default-wallpaper`)
+- **Requested task:** Reduce the inner gap between tiled windows by 1px.
+- **Solution summary:** Changed `gaps_in = 6` to `gaps_in = 5` in `hypr/orion_vars.lua`.
+- **Files touched:** `hypr/orion_vars.lua`, `docs/plans/022-reduce-gaps-in.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Slightly tighter, cleaner spacing between tiled panes while keeping user overrides in `~/.config/orion/hypr_vars.lua` intact.
+- **Traceability:** `docs/ai-trace.md#t-020` | Plan: `docs/plans/022-reduce-gaps-in.md` | Commits: `dbe0d39` (`style(hyprland): reduce gaps_in from 6 to 5`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/orion_vars.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User confirms `hyprctl reload`, approves merge of `feat/default-wallpaper` into `main`, and confirms `hyprbars` button style/position preferences.
+
 ## [T-019] 2026-12-06 — Minimalist Default Orion Wallpaper (`hyprpaper` 0.8) (`feat/default-wallpaper`)
 - **Requested task:** Add a default Orion wallpaper so the desktop has visual depth and frosted glassmorphism surfaces stand out clearly.
 - **Solution summary:** Generated a minimalist 16:9 macOS Sequoia/Sonoma-inspired abstract wallpaper (`assets/wallpapers/orion-default.jpg`), added `hypr/hyprpaper.conf` using `hyprpaper` 0.8 block syntax (`wallpaper { ... }`), wired guarded `hyprpaper` + `orion` autostart in `hypr/hyprland.lua`, and updated `install.sh` to install `hyprpaper` and copy wallpapers to `~/.local/share/orion/assets/wallpapers/` (auto-cleaned on `--uninstall`). Removed the completed item from `docs/TODO.md`.
