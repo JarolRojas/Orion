@@ -217,7 +217,7 @@ hl.window_rule({
 })
 hl.layer_rule({
     name = "orion-overlay-blur",
-    match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
+    match = { namespace = "^orion-(island|launcher|osd|notifications|popover|expose).*$" },
     blur = true,
     ignore_alpha = 0.28,
     animation = "fade",
@@ -314,6 +314,7 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("orion launcher"))
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("$HOME/.local/bin/orion window-menu || orion window-menu"))
+hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("$HOME/.local/bin/orion expose || orion expose"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("orion toggle"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()

@@ -1,0 +1,135 @@
+window.orion-expose {
+    background-color: transparent;
+}
+
+.orion-expose-backdrop {
+    background-color: alpha(@orion_bg, 0.72);
+}
+
+.orion-expose-panel {
+    min-width: 960px;
+    min-height: 600px;
+    padding: 24px;
+}
+
+.orion-expose-tabs {
+    padding: 4px;
+    border: 1px solid alpha(@orion_border, 0.72);
+    border-radius: 999px;
+    background-color: alpha(@orion_surface, 0.72);
+}
+
+.orion-expose-tabs button {
+    min-width: 132px;
+    min-height: 36px;
+    padding: 4px 16px;
+    border: none;
+    border-radius: 999px;
+    color: @orion_muted;
+    background-color: transparent;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.orion-expose-tabs button:hover {
+    color: @orion_fg;
+    background-color: alpha(@orion_fg, 0.08);
+}
+
+.orion-expose-tabs button.selected {
+    color: @orion_fg;
+    background-color: alpha(@orion_accent, 0.32);
+    box-shadow: 0 2px 8px alpha(@orion_bg, 0.24);
+}
+
+.orion-numeric {
+    font-variant-numeric: tabular-nums;
+}
+
+.orion-expose-scroll {
+    border-radius: 18px;
+}
+
+.orion-expose-grid {
+    padding: 16px;
+    column-spacing: 16px;
+    row-spacing: 16px;
+}
+
+.orion-expose-card-wrap {
+    border-radius: 12px;
+}
+
+.orion-expose-card {
+    padding: 8px;
+    border: 1px solid alpha(@orion_border, 0.56);
+    border-radius: 12px;
+    color: @orion_fg;
+    background-color: alpha(@orion_surface, 0.68);
+    font-family: "Inter", sans-serif;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.orion-expose-card:hover {
+    border-color: alpha(@orion_accent, 0.72);
+    background-color: alpha(@orion_surface, 0.86);
+}
+
+.orion-expose-card-selected .orion-expose-card {
+    border-color: @orion_accent;
+    box-shadow: 0 0 0 2px alpha(@orion_accent, 0.28), 0 12px 32px alpha(@orion_bg, 0.32);
+}
+
+.orion-expose-preview {
+    border-radius: 8px;
+    background-color: alpha(@orion_bg, 0.48);
+}
+
+.orion-expose-preview image,
+.orion-expose-preview picture {
+    min-width: 280px;
+    min-height: 168px;
+}
+
+.orion-expose-fallback {
+    color: alpha(@orion_fg, 0.64);
+}
+
+.orion-expose-title {
+    padding: 0 4px 4px;
+    color: @orion_fg;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.orion-expose-close {
+    min-width: 28px;
+    min-height: 28px;
+    margin: 12px;
+    padding: 4px;
+    border: 1px solid alpha(@orion_border, 0.64);
+    border-radius: 999px;
+    color: @orion_fg;
+    background-color: alpha(@orion_bg, 0.88);
+    opacity: 0;
+    transition: opacity 140ms ease, background-color 140ms ease;
+}
+
+.orion-expose-card-wrap:hover .orion-expose-close,
+.orion-expose-close:focus-visible {
+    opacity: 1;
+}
+
+.orion-expose-close:hover {
+    background-color: alpha(@orion_accent, 0.72);
+}
+
+.orion-expose-empty {
+    min-width: 480px;
+    min-height: 320px;
+    padding: 32px;
+    color: @orion_muted;
+    font-family: "Inter", sans-serif;
+    font-size: 16px;
+}
