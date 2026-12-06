@@ -12,8 +12,8 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `tools/run-coder.sh`, `.gitignore`, `.agents/rules/git.md`, `.agents/rules/agent-roles-and-tokens.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Generalizing Tier-1 retry/gate/escalation mechanics behind provider variables makes future Anthropic-compatible coding backends trivial to benchmark while guaranteeing zero cross-provider credential leakage.
 - **Traceability:** `docs/ai-trace.md#t-037` | Commits: `809da07` (`chore(tools): integrate DeepSeek coder modes and network env-error checks`)
-- **Verification:** `bash -n tools/run-coder.sh` (pass), 9/9 isolated router tests (mock `claude` + real `./tools/check-gates.sh`, pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending live DeepSeek smoke test on Arch`
-- **Next step:** User configures `~/.config/orion/deepseek.env` (`DEEPSEEK_API_KEY=...`) and optionally tests `./tools/run-coder.sh <plan> --coder deepseek`, then approves merge of `chore/run-coder-deepseek` into `main`.
+- **Verification:** `bash -n tools/run-coder.sh` (pass), 9/9 isolated router tests (mock `claude` + real `./tools/check-gates.sh`, pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch (live DeepSeek deepseek-flash smoke test passed in 3s; approved for merge)`
+- **Next step:** Merged `chore/run-coder-deepseek` into `main`; ready to benchmark `--coder deepseek` / `--coder deepseek-auto` against Kimi and Claude on upcoming tasks.
 
 ## [T-036] 2026-12-06 — Auto-Dismiss Window Menu on Move/Resize & Rename "Close window" (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Automatically close `WindowMenuPopup` whenever the underlying active window is resized, moved, refocused, closed, or switches workspace, and rename the last button from "Close" / "Cerrar" to "Close window" / "Cerrar ventana".
