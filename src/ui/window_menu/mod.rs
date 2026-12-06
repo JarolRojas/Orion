@@ -28,7 +28,7 @@ impl WindowMenuPopup {
         let window = Window::builder()
             .application(application)
             .decorated(windowed)
-            .resizable(false)
+            .resizable(true)
             .build();
         window.add_css_class("orion-window-menu-window");
         window.add_css_class("background");
@@ -38,6 +38,7 @@ impl WindowMenuPopup {
         backdrop.add_css_class("orion-menu-backdrop");
         backdrop.set_hexpand(true);
         backdrop.set_vexpand(true);
+        backdrop.set_size_request(1, 1);
         let overlay = Overlay::new();
         overlay.add_css_class("orion-menu-overlay");
         overlay.set_child(Some(&backdrop));
