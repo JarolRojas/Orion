@@ -93,7 +93,10 @@ async fn ipc_handles_commands_malformed_json_and_quit() {
             .unwrap(),
         IpcResponse::Ok { message: None }
     );
-    assert_eq!(events.recv().await.unwrap(), ShellEvent::ToggleWindowMenu);
+    assert!(matches!(
+        events.recv().await.unwrap(),
+        ShellEvent::ToggleWindowMenu(_)
+    ));
 
     assert_eq!(
         send_raw(&socket, b"not-json\n").await,

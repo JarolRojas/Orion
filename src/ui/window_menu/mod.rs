@@ -1,4 +1,4 @@
-use crate::core::events::{ShellAction, WindowAction};
+use crate::core::events::{ShellAction, WindowAction, WindowMenuPosition};
 use crate::core::i18n::{window_action_label, Language};
 use async_channel::Sender;
 use gtk4::gdk;
@@ -7,7 +7,7 @@ use gtk4::prelude::*;
 use gtk4::{
     Application, Box, Button, EventControllerKey, Image, Label, Orientation, Separator, Window,
 };
-use gtk4_layer_shell::{KeyboardMode, Layer, LayerShell};
+use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use std::time::Duration;
 
 const WINDOW_ACTIONS: [WindowAction; 10] = [
@@ -25,6 +25,7 @@ const WINDOW_ACTIONS: [WindowAction; 10] = [
 
 pub struct WindowMenuPopup {
     window: Window,
+    windowed: bool,
 }
 
 impl WindowMenuPopup {
@@ -74,13 +75,18 @@ impl WindowMenuPopup {
                 window.set_visible(false);
             }
         });
-        Self { window }
+        Self { window, windowed }
     }
 
-    pub fn toggle(&self) {
+    pub fn toggle(&self, position: Option<WindowMenuPosition>) {
         if self.window.is_visible() {
             self.window.set_visible(false);
         } else {
+            if !self.windowed {
+                let position = position.unwrap_or(WindowMenuPosition { x: 16, y: 48 });
+                self.window.set_margin(Edge::Left, position.x);
+                self.window.set_margin(Edge::Top, position.y);
+            }
             self.window.present();
         }
     }
@@ -94,6 +100,8 @@ fn configure_surface(window: &Window, windowed: bool) {
     window.set_namespace(Some("orion-popover-window-menu"));
     window.set_layer(Layer::Overlay);
     window.set_keyboard_mode(KeyboardMode::Exclusive);
+    window.set_anchor(Edge::Top, true);
+    window.set_anchor(Edge::Left, true);
 }
 
 fn action_button(

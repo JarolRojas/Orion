@@ -1,5 +1,5 @@
-use orion::core::events::WindowAction;
-use orion::core::hyprland::window_action_dispatcher;
+use orion::core::events::{WindowAction, WindowMenuPosition};
+use orion::core::hyprland::{compute_window_menu_position, window_action_dispatcher};
 use orion::core::i18n::{window_action_label, Language};
 
 #[test]
@@ -73,4 +73,45 @@ fn maps_every_window_action_to_its_hyprland_dispatcher() {
     for (action, expression) in cases {
         assert_eq!(window_action_dispatcher(action), expression);
     }
+}
+
+#[test]
+fn computes_window_menu_position_at_active_window_top_right() {
+    let window = r#"{"at":[500,100],"size":[600,400],"monitor":0}"#;
+    let monitors = r#"[{"id":0,"x":0,"y":0,"width":1920,"height":1080,"scale":1.0,"transform":0}]"#;
+
+    assert_eq!(
+        compute_window_menu_position(window, monitors, 240, 360),
+        Some(WindowMenuPosition { x: 852, y: 104 })
+    );
+}
+
+#[test]
+fn clamps_window_menu_position_inside_monitor() {
+    let window = r#"{"at":[1700,900],"size":[400,300],"monitor":0}"#;
+    let monitors = r#"[{"id":0,"x":0,"y":0,"width":1920,"height":1080,"scale":1.0,"transform":0}]"#;
+
+    assert_eq!(
+        compute_window_menu_position(window, monitors, 240, 360),
+        Some(WindowMenuPosition { x: 1672, y: 712 })
+    );
+}
+
+#[test]
+fn computes_window_menu_position_with_scaled_rotated_monitor() {
+    let window = r#"{"at":[400,700],"size":[300,200],"monitor":0}"#;
+    let monitors = r#"[{"id":0,"x":0,"y":0,"width":1920,"height":1080,"scale":2.0,"transform":1}]"#;
+
+    assert_eq!(
+        compute_window_menu_position(window, monitors, 200, 300),
+        Some(WindowMenuPosition { x: 332, y: 652 })
+    );
+}
+
+#[test]
+fn rejects_malformed_window_menu_position_json() {
+    assert_eq!(
+        compute_window_menu_position("not-json", "[]", 240, 360),
+        None
+    );
 }

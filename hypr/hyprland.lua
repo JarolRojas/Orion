@@ -127,7 +127,7 @@ if hl.plugin and hl.plugin.hyprbars then
         bg_color = "rgba(00000000)",
         fg_color = "rgba(f5f7fa80)",
         hover_fg_color = "rgb(ffffff)",
-        size = 18,
+        size = 24,
         icon = "···",
         action = "$HOME/.local/bin/orion window-menu || orion window-menu",
         alignment = "right",

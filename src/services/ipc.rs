@@ -1,4 +1,5 @@
-use crate::core::events::{ShellEvent, ToastMessage};
+use crate::core::events::{ShellEvent, ToastMessage, WindowMenuPosition};
+use crate::core::hyprland::compute_window_menu_position;
 use crate::core::ipc::{
     decode_command, decode_response, encode_command, encode_response, IpcCommand, IpcResponse,
 };
@@ -8,7 +9,11 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{UnixListener, UnixStream};
+use tokio::process::Command;
 use tokio::time::timeout;
+
+const WINDOW_MENU_WIDTH: i32 = 240;
+const WINDOW_MENU_HEIGHT: i32 = 400;
 
 struct SocketCleanup(PathBuf);
 
@@ -43,6 +48,31 @@ pub async fn send_command(path: &Path, command: &IpcCommand) -> Result<IpcRespon
     })
     .await
     .map_err(|_| "IPC request timed out".to_owned())?
+}
+
+async fn query_window_menu_position() -> Option<WindowMenuPosition> {
+    let active_window = query_hyprland_json("activewindow").await?;
+    let monitors = query_hyprland_json("monitors").await?;
+    compute_window_menu_position(
+        &active_window,
+        &monitors,
+        WINDOW_MENU_WIDTH,
+        WINDOW_MENU_HEIGHT,
+    )
+}
+
+async fn query_hyprland_json(query: &str) -> Option<String> {
+    let output = timeout(
+        Duration::from_secs(1),
+        Command::new("hyprctl").args(["-j", query]).output(),
+    )
+    .await
+    .ok()?
+    .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    String::from_utf8(output.stdout).ok()
 }
 
 pub async fn run_server(socket_path: PathBuf, events: Sender<ShellEvent>) -> Result<(), String> {
@@ -93,8 +123,9 @@ pub async fn run_server(socket_path: PathBuf, events: Sender<ShellEvent>) -> Res
                 IpcResponse::Ok { message: None }
             }
             Ok(IpcCommand::WindowMenu) => {
+                let position = query_window_menu_position().await;
                 events
-                    .send(ShellEvent::ToggleWindowMenu)
+                    .send(ShellEvent::ToggleWindowMenu(position))
                     .await
                     .map_err(|error| error.to_string())?;
                 IpcResponse::Ok { message: None }

@@ -21,10 +21,16 @@ pub enum WindowAction {
     Close,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WindowMenuPosition {
+    pub x: i32,
+    pub y: i32,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ShellEvent {
     Toast(ToastMessage),
-    ToggleWindowMenu,
+    ToggleWindowMenu(Option<WindowMenuPosition>),
     ReloadCss,
     Quit,
 }
