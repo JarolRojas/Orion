@@ -9,6 +9,10 @@ SETTINGS_FILE="$CONFIG_DIR/orion/settings.json"
 HYPR_VARS_FILE="$CONFIG_DIR/orion/hypr_vars.lua"
 STATE_DIR="$HOME/.local/state/orion"
 BACKUP_RECORD="$STATE_DIR/hypr-backup-path"
+BIN_DIR="$HOME/.local/bin"
+ORION_BIN="$BIN_DIR/orion"
+DATA_DIR="$HOME/.local/share/orion"
+STYLES_DEST="$DATA_DIR/assets/styles"
 ACTION="install"
 NON_INTERACTIVE=0
 LANGUAGE="en"
@@ -256,10 +260,14 @@ install_dependencies() {
         hyprland gtk4 gtk4-layer-shell inter-font adwaita-icon-theme
         pipewire wireplumber networkmanager bluez bluez-utils playerctl
         brightnessctl polkit-gnome xdg-desktop-portal-hyprland wl-clipboard
+        pkgconf
     )
     local pacman_options=(-S --needed)
     local sudo_command=(sudo)
     local install_sddm=0
+    if ! command -v cargo >/dev/null 2>&1; then
+        packages+=(rustup)
+    fi
     if [[ "$TERMINAL" != "none" ]]; then
         packages+=("$TERMINAL")
     fi
@@ -318,7 +326,30 @@ link_configuration() {
     msg_ok "Linked $HYPR_SOURCE to $HYPR_DIR" "Enlazado $HYPR_SOURCE con $HYPR_DIR"
 }
 
+build_and_install_orion() {
+    if [[ ! -f "$REPO_DIR/Cargo.toml" ]]; then
+        return
+    fi
+    if command -v rustup >/dev/null 2>&1 && ! cargo --version >/dev/null 2>&1; then
+        rustup default stable
+    fi
+    msg_info "Building the Orion release binary..." \
+        "Compilando el binario de Orion en modo release..."
+    (cd "$REPO_DIR" && cargo build --release)
+    msg_ok "Orion release binary built successfully." \
+        "Binario de Orion compilado correctamente en modo release."
+    install -Dm755 "$REPO_DIR/target/release/orion" "$ORION_BIN"
+    mkdir -p -- "$STYLES_DEST"
+    cp -f -- "$REPO_DIR"/assets/styles/*.css "$STYLES_DEST/"
+    if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
+        msg_warn "Add ~/.local/bin to your PATH to run orion." \
+            "Añade ~/.local/bin a tu PATH para ejecutar orion."
+    fi
+}
+
 uninstall() {
+    rm -f -- "$ORION_BIN"
+    rm -rf -- "$DATA_DIR"
     local backup=""
     local backup_name
     if [[ -L "$HYPR_DIR" ]] && ! is_orion_link; then
@@ -380,6 +411,7 @@ check_install_environment
 write_preferences
 install_dependencies
 link_configuration
+build_and_install_orion
 if [[ "$ACTION" == "update" ]]; then
     msg_info "Orion update completed." "Actualización de Orion completada."
 else
