@@ -2,6 +2,21 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-044] 2026-12-07 — Map Full-Monitor `makeSnapshotFB` Textures 1:1 to Window Tiles (`feat/window-expose`) {#t-044}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-044]`) | **Linked Tasks:** `[T-042]`, `[T-043]` | **Plan:** `docs/plans/060-fix-expose-monitor-fbo-mapping.md`
+- **Commits (immutable):**
+  - `be02aee` — `fix(expose): map monitor-sized snapshots to window tiles`
+  - `6b67f88` — `chore(expose): verify monitor FBO snapshot mapping`
+- **Execution:** `Kimi (kimi-k3.1-pro, --coder auto, attempt 2/5, 186s, 0 Claude tokens)` — explicitly requested by user.
+- **Technical reasoning & mental model:**
+  - `IHyprRenderer::makeSnapshotFB(PHLWINDOW)` internally uses `beginFullFakeRender(monitor, ...)` and produces a framebuffer sized to `monitor->m_pixelSize` (transparent everywhere except the window's original monitor-local rect).
+  - Drawing the texture at `{ current.x - origBox.x * sx, current.y - origBox.y * sy, texLogical.x * sx, texLogical.y * sy }` maps the window sub-rect 1:1 onto `current` with zero jump at `m_progress == 0` (`sx = sy = 1.0`) and preserves native Hyprland rounded corners and drop shadow.
+  - Throttling `makeSnapshotFB` to `SNAPSHOT_INTERVAL_MS = 33.0` (with immediate capture on open / new windows) prevents unnecessary per-frame FBO reallocation at 144Hz while keeping windows live.
+- **Attempt log:**
+  - Attempt 1/5 implemented the mapping & throttling and committed `be02aee`, hitting `max_turns (12)`; Attempt 2/5 verified clean compilation + `./tools/check-gates.sh` (`6b67f88`).
+- **Handoff notes for next AI:**
+  - Because `makeSnapshotFB` includes transparent pixels across the whole monitor, if a window ever extends outside monitor bounds, consider setting `textureData.clipBox` around `current` + shadow margin if clipping is ever needed.
+
 ## [T-043] 2026-12-06 — Fix Exposé Fake Box Artifacts, Visible Bounds Alignment & Single-Press `Super+Tab` (`feat/window-expose`) {#t-043}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-043]`) | **Linked Task:** `[T-042]` (`6abc1cc`, `4482b7c`) | **Plans:** `docs/plans/058-fix-expose-box-chrome-and-double-toggle.md`, `docs/plans/059-fix-expose-initial-arrow-select.md`
 - **Commits (immutable):**

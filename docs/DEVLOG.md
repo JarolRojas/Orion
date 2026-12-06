@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-044] 2026-12-07 — Map Full-Monitor `makeSnapshotFB` Textures 1:1 to Window Tiles (`feat/window-expose`)
+- **Requested task:** Fix windows still appearing tiny inside a larger hover box in `plugins/orion-expose/` (using Kimi).
+- **Solution summary:** Diagnosed that `g_pHyprRenderer->makeSnapshotFB(window)` renders the window at its original screen coordinates inside a full-monitor-sized transparent framebuffer (`monitor->m_pixelSize`), so drawing the whole texture inside `targetBox` squeezed the entire monitor into each tile. Delegated Plan 060 to Kimi (`be02aee`, `6b67f88`): added exact affine mapping (`drawBox = { current.x - origBox.x * sx, current.y - origBox.y * sy, texLogical.x * sx, texLogical.y * sy }`) when `texLogical` matches `monitor->m_size`, and throttled live `makeSnapshotFB` refreshes to `33ms` (~30 FPS) while keeping animation & hover at full monitor refresh rate.
+- **Files touched:** `plugins/orion-expose/{expose.hpp,expose.cpp}`, `docs/plans/060-fix-expose-monitor-fbo-mapping.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Affine projection of the full-monitor snapshot aligns the live window pixels 1:1 with `current` so hover borders and the `×` close button hug the real window edge with zero empty padding and zero jump at animation start/end.
+- **Traceability:** `docs/ai-trace.md#t-044` | Linked: `[T-042]`, `[T-043]` | Plan: `docs/plans/060-fix-expose-monitor-fbo-mapping.md` | Commits: `be02aee`, `6b67f88`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Next step:** User unloads/reinstalls/loads `orion-expose.so` on Arch + Hyprland and verifies pixel-tight live windows on `Super + Tab`.
+
 ## [T-043] 2026-12-06 — Fix Exposé Fake Box Artifacts, Visible Bounds Alignment & Single-Press `Super+Tab` (`feat/window-expose`)
 - **Requested task:** Remove the ugly box appearing around each window in `plugins/orion-expose/` and fix needing two `Super + Tab` presses to open Exposé.
 - **Solution summary:**
