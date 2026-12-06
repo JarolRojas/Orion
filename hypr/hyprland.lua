@@ -74,23 +74,15 @@ hl.config({
             bar_padding = 12,
             bar_precedence_over_border = true,
             bar_part_of_window = true,
-            on_double_click = function()
-                hl.dispatch(hl.dsp.window.fullscreen(1))
-            end,
+            on_double_click = "hyprctl dispatch fullscreen 1",
         },
     },
 })
 
 if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
-    pcall(hl.plugin.hyprbars.add_button, "rgb(ff5f57)", 12, "", function()
-        hl.dispatch(hl.dsp.window.close())
-    end)
-    pcall(hl.plugin.hyprbars.add_button, "rgb(febc2e)", 12, "", function()
-        hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
-    end)
-    pcall(hl.plugin.hyprbars.add_button, "rgb(28c840)", 12, "", function()
-        hl.dispatch(hl.dsp.window.fullscreen(1))
-    end)
+    pcall(hl.plugin.hyprbars.add_button, "rgb(ff5f57)", 12, "", "hyprctl dispatch killactive")
+    pcall(hl.plugin.hyprbars.add_button, "rgb(febc2e)", 12, "", "hyprctl dispatch movetoworkspacesilent special:hidden")
+    pcall(hl.plugin.hyprbars.add_button, "rgb(28c840)", 12, "", "hyprctl dispatch fullscreen 1")
 end
 
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
