@@ -22,6 +22,7 @@ Flexible capability tracker. Milestones do not enforce a rigid order; features c
 - [x] Neutral glassmorphism CSS tokens (`assets/styles/tokens.css`, Dark) + hot-reload *(Light mode pending)*
 - [x] Native Lua Hyprland config (`hypr/hyprland.lua`, `orion_vars.lua`, `orion_snap.lua`, `hyprpaper.conf`, `hyprlock.conf`, floating-first + snapping + `Alt+Tab`/`Alt+Shift+Tab` z-order raise, verified for Hyprland 0.57.2 Lua) + minimalist default wallpaper (`assets/wallpapers/orion-default.jpg`)
 - [x] Three-zone floating titlebar (`plugins/orion-bars/`) & dynamic bilingual `WindowMenuPopup` (`Super+.` / `···`, side submenus, click-outside & move/resize auto-dismiss)
+- [x] Bilingual Window Exposé overlay (`orion expose`, `Super+Tab`, real `hyprland-toplevel-export-v1` thumbnails, `Windows`/`Hidden` tabs, hover close & keyboard navigation)
 
 ## Minimalist Top Bar (`ui/bar/`)
 - [ ] Transparent slim `gtk4-layer-shell` top bar (`32px`, `Layer::Top`, `--windowed` fallback)

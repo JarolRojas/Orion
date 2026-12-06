@@ -2,6 +2,38 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-038] 2026-12-06 — Window Exposé Overlay (`Super+Tab`) with Real Thumbnails, `Windows`/`Hidden` Tabs & 4-Tier Cascade Router (`feat/window-expose`) {#t-038}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-038]`) | **Plans:** `docs/plans/047-expose-core-and-tests.md`, `048-expose-wayland-service.md`, `049-expose-ipc-and-wiring.md`, `050-expose-gtk4-ui-css-and-bind.md`, `051-fix-expose-css-tokens-and-window-class.md`
+- **Commits (immutable):**
+  - `f46d440` — `feat(expose): add core domain and pixel normalization`
+  - `4106ec9` — `chore(tools): add DeepSeek(4) -> Kimi(3) -> Claude cascade and update rules`
+  - `fee6948` — `feat(expose): add Wayland thumbnail capture service`
+  - `0510b90` — `feat(expose): wire expose IPC, events, and thumbnail streaming`
+  - `56db871` — `docs(plans): add plan 049 for expose IPC and wiring`
+  - `823380b` — `feat(expose): add GTK4 overlay UI and styling`
+  - `506fed2` — `fix(expose): correct css tokens, window class, and grid spacing`
+- **Execution:** **0 Claude tokens used** across all 5 plans:
+  - Plan 047: `Kimi (kimi-k3.1-pro)` attempt 2/5 (525s).
+  - Cascade router + rules (`4106ec9`): Architect (`agy`) direct tooling update, verified with 3 isolated cascade tests.
+  - Plan 048: `Kimi (kimi-k3.1-pro)` attempt 5/5 (970s).
+  - Plan 049: `DeepSeek (deepseek-flash)` via `--coder deepseek-auto` attempt 2/4 (**86s**, 0 Kimi / 0 Claude tokens).
+  - Plan 050: `Kimi (kimi-k3.1-pro)` attempt 4/5 (669s).
+  - Plan 051: `DeepSeek (deepseek-flash)` via `--coder deepseek-auto` attempt 3/4 (**86s**, 0 Kimi / 0 Claude tokens).
+- **Technical reasoning & mental model:**
+  - Using `wayland-client 0.31` + `wayland-protocols-hyprland 1.2` (`hyprland_toplevel_export_manager_v1`) with an unlinked temp file in `$XDG_RUNTIME_DIR` passed to `wl_shm.create_pool` gives live per-window captures (even for obscured windows) with zero `unsafe`, zero C++ ABI coupling, and zero app window resizing.
+  - `normalize_shm_pixels()` downscales large captures to <=640px wide in pure Rust (preserving aspect ratio, handling `ARGB`/`XRGB`/`ABGR`/`XBGR` and `y_invert`), keeping per-thumbnail RAM under ~500 KB.
+  - Architect audit of `fee6948` caught a blocking `guard.read()` + missing `s.finished` early exit on `Event::Failed` (critical for unmapped `special:hidden` windows); fixed in Plan 049 via bounded `queue.roundtrip(state)` loop.
+  - Architect audit of `823380b` caught 5 visual/CSS defects before Arch testing: non-existent `@orion_fg`/`@orion_muted` tokens, missing `orion-expose` window class & `--windowed` guard, invalid GTK4 CSS `column-spacing`/`row-spacing`, `@orion_accent` instead of `@orion_danger` on close hover, and hardcoded fallback icon ignoring `IconTheme` lookup; fixed in Plan 051 via DeepSeek in 86s.
+- **Attempt log:**
+  - Plan 047: Attempt 1/5 hit `max_turns (12)`; Attempt 2/5 trimmed `expose.rs` to 210 lines, passed gates (`f46d440`).
+  - Plan 048: Attempts 1–4 hit `max_turns (12)` while splitting `expose_capture/protocol.rs`; Attempt 5/5 passed gates and committed `fee6948`.
+  - Plan 049: DeepSeek Attempt 1/4 committed full implementation (`0510b90`) and hit `max_turns (12)` leaving plan file untracked; Attempt 2/4 committed plan (`56db871`) and passed all gates.
+  - Plan 050: Attempts 1–3 hit `max_turns (12)` splitting `src/ui/expose/{mod,card,input,render}.rs`; Attempt 4/5 fixed `dead_code` on `button`, passed gates (`823380b`).
+  - Plan 051: DeepSeek Attempts 1–2 hit `max_turns (12)` after accidentally dropping `current_windows` re-export; Attempt 3/4 restored import, verified all tokens, passed gates (`506fed2`).
+- **Handoff notes for next AI:**
+  - `hyprland-toplevel-export-v1` may emit `Event::Failed` for windows currently unmapped in `special:hidden`; `CardWidget` gracefully shows the app's `IconTheme` icon + title fallback and caches received thumbnails by window address across tab switches.
+  - Remember Hyprland 0.57.2 Lua dispatchers for targeted windows require table syntax: `hl.dsp.focus({ window = "address:0x..." })`, `hl.dsp.window.close({ window = "address:0x..." })`, and `hl.dsp.window.move({ workspace = N, window = "address:0x...", follow = false })`.
+
 ## [T-037] 2026-12-06 — Integrate DeepSeek Provider & Network Error Detection in `tools/run-coder.sh` (`chore/run-coder-deepseek`) {#t-037}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-037]`) | **Plan:** Direct Architect tooling update (no `src/`/`tests/`/`assets/styles/`/`hypr/` changes)
 - **Commits (immutable):** `809da07` — `chore(tools): integrate DeepSeek coder modes and network env-error checks`
