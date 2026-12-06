@@ -159,7 +159,7 @@ CLAUDE_EFFORT_LVL="${EFFORT_OVERRIDE:-${CLAUDE_EFFORT:-high}}"
 CLAUDE_BUDGET="${BUDGET_OVERRIDE:-${CLAUDE_MAX_BUDGET_USD:-1.50}}"
 
 BUILTIN_TOOLS="Read,Edit,Write,Bash"
-ALLOWED_TOOLS="Read,Edit,Write,Bash(./tools/check-gates.sh),Bash(./tools/check-lines.sh),Bash(cargo:*),Bash(luac:*),Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git rm:*),Bash(git commit:*),Bash(mkdir:*),Bash(chmod:*)"
+ALLOWED_TOOLS="Read,Edit,Write,Bash(./tools/check-gates.sh),Bash(./tools/check-lines.sh),Bash(cargo:*),Bash(make:*),Bash(luac:*),Bash(git status:*),Bash(git diff:*),Bash(git add:*),Bash(git rm:*),Bash(git commit:*),Bash(mkdir:*),Bash(chmod:*)"
 DISALLOWED_TOOLS="Bash(git push:*),Bash(git reset:*),Bash(git commit --amend:*),Bash(sudo:*)"
 
 run_gates() {
