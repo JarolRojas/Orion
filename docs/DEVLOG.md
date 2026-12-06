@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-022] 2026-12-06 — Fix `hyprbars.add_button` Named Table Signature (`feat/lockscreen-and-window-bars`)
+- **Requested task:** Fix the 3 `[C]:-1: add_button: expected a table (bg_color, fg_color, size, icon, action)` errors when reloading Hyprland with `hyprbars`.
+- **Solution summary:** Updated the 3 `hl.plugin.hyprbars.add_button(...)` calls in `hypr/hyprland.lua` to pass the named Lua table `{ bg_color, fg_color, size, icon, action }`.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/026-fix-hyprbars-add-button-table.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Matches Hyprland 0.57.2's `hyprbars` Lua C binding contract cleanly.
+- **Traceability:** `docs/ai-trace.md#t-022` | Plan: `docs/plans/026-fix-hyprbars-add-button-table.md` | Linked: `[T-021]` (`cc0248d`) | Commits: `eeeef82` (`fix(hyprland): pass named table to hyprbars add_button`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload` to verify the 3 macOS buttons on floating windows, `Super+L` lock screen, and translucent Ghostty, then merges `feat/lockscreen-and-window-bars` into `main` and configures DeepSeek comparison tier.
+
 ## [T-021] 2026-12-06 — Minimalist Lock Screen (`Super+L`), Floating-Only macOS `hyprbars` & Terminal Glass (`feat/lockscreen-and-window-bars`)
 - **Requested task:** Add a lock screen bound to `Super+L` (`hyprlock`), macOS-style left-aligned window titlebars (`hyprbars`) ONLY on floating windows (hidden in tiled mode) with minimize sending to `special:hidden` until the Dock exists, left-side GTK3/GTK4 button layout, and restore translucent frosted glass opacity for terminals (`Ghostty`, etc.) without affecting Spotify/popups.
 - **Solution summary:**

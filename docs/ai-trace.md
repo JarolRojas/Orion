@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-022] 2026-12-06 — Fix `hyprbars.add_button` Named Table Signature (`feat/lockscreen-and-window-bars`) {#t-022}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-022]`) | **Plan:** `docs/plans/026-fix-hyprbars-add-button-table.md`
+- **Commits (immutable):** `eeeef82` — `fix(hyprland): pass named table to hyprbars add_button` (fixes `[T-021]` `cc0248d`)
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Live Hyprland 0.57.2 `hyprbars` plugin C binding requires `hl.plugin.hyprbars.add_button({ bg_color, fg_color, size, icon, action })` rather than positional arguments.
+- **Attempt log:**
+  - Attempt 1/5: Replaced positional calls with named tables, passed `./tools/check-gates.sh`, committed `eeeef82`.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Always pass `{ bg_color, fg_color, size, icon, action }` table to `hl.plugin.hyprbars.add_button` in Hyprland 0.57.2 Lua.
+
 ## [T-021] 2026-12-06 — Minimalist Lock Screen (`Super+L`), Floating-Only macOS `hyprbars` & Terminal Glass (`feat/lockscreen-and-window-bars`) {#t-021}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-021]`) | **Plans:** `docs/plans/023-hyprlock-super-l.md`, `docs/plans/024-hyprbars-floating-and-terminal-glass.md`, `docs/plans/025-fix-hyprbars-string-cmds.md`
 - **Commits (immutable):**
