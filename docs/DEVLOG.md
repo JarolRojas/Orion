@@ -2,6 +2,17 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-036] 2026-12-06 — Auto-Dismiss Window Menu on Move/Resize & Rename "Close window" (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Automatically close `WindowMenuPopup` whenever the underlying active window is resized, moved, refocused, closed, or switches workspace, and rename the last button from "Close" / "Cerrar" to "Close window" / "Cerrar ventana".
+- **Solution summary:**
+  - Updated `WindowAction::Close` labels in `src/core/i18n.rs` to `"Close window"` (`en`) / `"Cerrar ventana"` (`es`), added pure `ActiveWindowSnapshot` + `parse_active_window_snapshot()` in `src/core/hyprland.rs`, and implemented a zero-subprocess Hyprland `.socket.sock` (`j/activewindow`) watcher `wait_for_window_change()` in `src/services/hyprland.rs` with unit & real-socket tests (`1d647a2`).
+  - Added `ShellEvent::CloseWindowMenu` and `ShellAction::WatchWindowMenu(bool)` in `src/core/events.rs`, wired on-demand watcher spawn/abort in `src/main.rs` (0% polling when closed, <=50ms reaction while open), and connected `WindowMenuPopup::hide()` / `toggle()` / `Menu::hide_all()` in `src/ui/mod.rs` and `src/ui/window_menu/{mod,items}.rs` (`4c40cfa`).
+- **Files touched:** `src/core/{events,hyprland,i18n}.rs`, `src/services/hyprland.rs`, `src/main.rs`, `src/ui/mod.rs`, `src/ui/window_menu/{mod,items}.rs`, `tests/{window_menu_tests,services_tests}.rs`, `docs/plans/045..046`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Direct `.socket.sock` querying (`query_socket_json`) avoids spawning subprocesses and establishes a reusable fast Hyprland IPC helper for future top-bar active-window titles, Dynamic Island, and anchored popovers.
+- **Traceability:** `docs/ai-trace.md#t-036` | Plans: `045`, `046` | Commits: `1d647a2`, `4c40cfa`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Next step:** User rebuilds and restarts `orion` (`cargo build --release && cp target/release/orion ~/.local/bin/orion` + `~/.local/bin/orion &`), verifies auto-dismiss on keyboard/mouse move & resize + `"Cerrar ventana"` label, then approves merge of `feat/window-menu-and-3zone-bars` into `main`.
+
 ## [T-035] 2026-12-06 — Raise Floating Windows to Front on `Alt+Tab` / `Alt+Shift+Tab` (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Bring the newly focused floating window to the top of overlapping floating windows when switching with `Alt + Tab`.
 - **Solution summary:** Delegated to Kimi (attempt 1/5, `577f2e0`): updated `ALT + Tab` in `hypr/hyprland.lua` to dispatch `hl.dsp.window.cycle_next()` followed by `hl.dsp.window.bring_to_top()`, and added `ALT + SHIFT + Tab` dispatching `hl.dsp.window.cycle_next("prev")` followed by `hl.dsp.window.bring_to_top()`.

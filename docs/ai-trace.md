@@ -2,6 +2,24 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-036] 2026-12-06 — Auto-Dismiss Window Menu on Move/Resize & Rename "Close window" (`feat/window-menu-and-3zone-bars`) {#t-036}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-036]`) | **Plans:** `docs/plans/045-close-window-label-and-watcher.md`, `docs/plans/046-wire-window-menu-auto-dismiss.md`
+- **Commits (immutable):**
+  - `1d647a2` — `feat(window-menu): rename close window label and add active window change watcher`
+  - `4c40cfa` — `feat(window-menu): auto-close popup when active window moves or resizes`
+- **Execution:** `Kimi (kimi-k3.1-pro)` across both plans — **0 Claude tokens used** (Plan 045: attempt 2/5; Plan 046: attempt 1/5).
+- **Technical reasoning & mental model:**
+  - Verified against `/usr/bin/Hyprland` and `/usr/share/hypr/stubs/hl.meta.lua` that neither `.socket2.sock` nor `hl.on("window.update_state", ...)` emits events for floating window move/resize geometry changes (`Super+Shift+Arrows`, `Super+Arrows`, `Super+Mouse drag/resize`).
+  - Verified direct Unix socket `j/activewindow` query against `$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock` works in `< 0.1ms` with zero subprocess spawning.
+  - Spawning `wait_for_window_change` strictly between `WindowMenuPopup::toggle` (open) and `Menu::hide_all` (close) keeps idle CPU at 0% while auto-dismissing within `<= 50ms` on any `at`/`size`/`address`/`workspace_id`/`floating`/`fullscreen`/`pinned` change.
+  - Kept `watch_workspaces` untouched so `tests/services_tests.rs::hyprland_deduplicates_workspace_events_in_both_languages` remains 100% immutable.
+- **Attempt log:**
+  - Plan 045: Attempt 1/5 hit `max_turns (12)` while editing 5 files + tests; Attempt 2/5 finished mock socket read validation, passed `./tools/check-gates.sh` (23/23 tests), and committed `1d647a2`.
+  - Plan 046: Attempt 1/5 wired `ShellEvent::CloseWindowMenu` + `ShellAction::WatchWindowMenu(bool)` cleanly across all 5 files, passed `./tools/check-gates.sh` (23/23 tests), and committed `4c40cfa` in 1m41s.
+  - Architect audit: Inspected full diffs of `1d647a2` and `4c40cfa`, read `src/services/hyprland.rs`, and re-verified `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - `src/services/hyprland.rs::query_socket_json` is available for future direct Hyprland JSON queries (note: if used on long responses later, consider wrapping `write_all` + `read_to_string` inside the existing `timeout` block).
+
 ## [T-035] 2026-12-06 — Raise Floating Windows to Front on `Alt+Tab` / `Alt+Shift+Tab` (`feat/window-menu-and-3zone-bars`) {#t-035}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-035]`) | **Plan:** `docs/plans/044-alt-tab-bring-floating-to-top.md`
 - **Commits (immutable):** `577f2e0` — `fix(hyprland): raise floating window to top on Alt+Tab`
