@@ -1,4 +1,3 @@
-use crate::core::expose::{ExposeContext, ExposeThumbnail};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,19 +60,13 @@ pub enum ShellEvent {
     Toast(ToastMessage),
     ToggleWindowMenu(WindowMenuContext),
     CloseWindowMenu,
-    ToggleExpose(ExposeContext),
-    ExposeThumbnailReady(ExposeThumbnail),
-    CloseExpose,
     ReloadCss,
     Quit,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ShellAction {
     Noop,
     Window(WindowAction),
     WatchWindowMenu(bool),
-    ExposeCapture(Vec<String>),
-    ExposeActivate { address: String, hidden: bool },
-    ExposeClose { address: String },
 }

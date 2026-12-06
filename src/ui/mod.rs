@@ -1,11 +1,9 @@
-pub mod expose;
 pub mod osd;
 pub mod theme_loader;
 pub mod window_menu;
 
 use crate::core::events::{ShellAction, ShellEvent};
 use crate::core::i18n::Language;
-use crate::ui::expose::ExposeOverlay;
 use crate::ui::osd::OsdWindow;
 use crate::ui::theme_loader::ThemeLoader;
 use crate::ui::window_menu::WindowMenuPopup;
@@ -52,7 +50,6 @@ pub fn run_ui(
 
         let osd = Rc::new(OsdWindow::new(application, windowed));
         let menu = WindowMenuPopup::new(application, actions_tx.clone(), language, windowed);
-        let expose = ExposeOverlay::new(application, actions_tx.clone(), language, windowed);
         *hold_guard.borrow_mut() = Some(application.hold());
         let receiver = events_rx.clone();
         let application = application.clone();
@@ -60,17 +57,8 @@ pub fn run_ui(
             while let Ok(event) = receiver.recv().await {
                 match event {
                     ShellEvent::Toast(toast) => osd.show_toast(&toast),
-                    ShellEvent::ToggleWindowMenu(context) => {
-                        expose.hide();
-                        menu.toggle(context);
-                    }
+                    ShellEvent::ToggleWindowMenu(context) => menu.toggle(context),
                     ShellEvent::CloseWindowMenu => menu.hide(),
-                    ShellEvent::ToggleExpose(context) => {
-                        menu.hide();
-                        expose.toggle(context);
-                    }
-                    ShellEvent::ExposeThumbnailReady(thumb) => expose.apply_thumbnail(thumb),
-                    ShellEvent::CloseExpose => expose.hide(),
                     ShellEvent::ReloadCss => {
                         if let Err(error) = theme.reload() {
                             tracing::error!(%error, "Could not reload Orion styles");

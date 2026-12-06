@@ -26,9 +26,8 @@ impl ThemeLoader {
         let tokens = read_stylesheet(&self.directory, "tokens.css")?;
         let osd = read_stylesheet(&self.directory, "osd.css")?;
         let window_menu = read_stylesheet(&self.directory, "window_menu.css")?;
-        let expose = read_stylesheet(&self.directory, "expose.css")?;
         self.provider
-            .load_from_string(&format!("{tokens}\n{osd}\n{window_menu}\n{expose}"));
+            .load_from_string(&format!("{tokens}\n{osd}\n{window_menu}"));
         Ok(())
     }
 }
@@ -47,7 +46,6 @@ fn styles_directory() -> PathBuf {
         if directory.join("tokens.css").is_file()
             && directory.join("osd.css").is_file()
             && directory.join("window_menu.css").is_file()
-            && directory.join("expose.css").is_file()
         {
             return directory;
         }

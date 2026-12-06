@@ -23,10 +23,10 @@ local function usable_area(vars)
         width, height = height, width
     end
     local reserved = mon.reserved or {}
-    local left = reserved[1] or 0
-    local top = reserved[2] or 0
-    local right = reserved[3] or 0
-    local bottom = reserved[4] or 0
+    local left = reserved.left or reserved[1] or 0
+    local top = reserved.top or reserved[2] or 0
+    local right = reserved.right or reserved[3] or 0
+    local bottom = reserved.bottom or reserved[4] or 0
     local x, y = pair(mon)
 
     return {
@@ -124,7 +124,7 @@ local function compute_layout(entries, area, gap, bar_h)
             slots[#slots + 1] = {
                 addr = item.addr,
                 x = math.floor(x),
-                y = math.floor(top + bar_h),
+                y = math.floor(top + (row.scaled_height - (item.slot_h + bar_h)) / 2 + bar_h),
                 w = item.slot_w,
                 h = item.slot_h,
             }
