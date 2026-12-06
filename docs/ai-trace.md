@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-013] 2026-12-06 — Fix Invalid Notification Icon in Hidden Drawer Notice (`fix/hyprland-popup-blur`) {#t-013}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-013]`) | **Plan:** `docs/plans/012-claude-fix-notification-icon.md`
+- **Commits (immutable):** `51744e6` — `fix(hyprland): remove invalid icon=-1 from hidden drawer notification` (fixes `[T-012]` Kimi commit `c34ad7b`)
+- **Execution:** `Claude (/claude direct — runtime bug escalation)`
+- **Technical reasoning & mental model:**
+  - Hyprland `0.57.2` rejects `icon = -1` inside `hl.notification.create(...)`; `icon` is optional in `HL.NotificationOptions`.
+  - Omitted `icon` and wrapped `hl.notification.create` in `pcall` so `hidden_notice` is only stored on success.
+- **Attempt log:**
+  - Prior Kimi `[T-012]` (`c34ad7b`): Passed `icon = -1`, causing runtime error on `Super+Shift+H`.
+  - Claude direct (`51744e6`): Removed `icon = -1`, added `pcall`, passed `./tools/check-gates.sh` in 16s.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Never pass negative integers to `hl.notification.create`'s `icon` field in Hyprland Lua; omit `icon` or use valid named icons.
+
 ## [T-012] 2026-12-06 — Hidden Drawer Subtle Text Banner & Keyboard Resize (`fix/hyprland-popup-blur`) {#t-012}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-012]`) | **Plan:** `docs/plans/011-hidden-banner-and-kb-resize.md`
 - **Commits (immutable):** `c34ad7b` — `feat(hyprland): add hidden drawer banner and Super+Shift+Arrows resize`

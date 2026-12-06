@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-013] 2026-12-06 — Fix Invalid Notification Icon in Hidden Drawer Notice (`fix/hyprland-popup-blur`)
+- **Requested task:** Fix the runtime error at `hypr/hyprland.lua:169` reporting an invalid icon when opening `special:hidden` with `Super+Shift+H`.
+- **Solution summary:** Escalated directly to Claude Master (`--coder claude`). Removed `icon = -1` from `hl.notification.create(...)` (optional field in Hyprland 0.57.2) and wrapped creation in `pcall` so toggling `special:hidden` never fails even if notification rendering errors.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/012-claude-fix-notification-icon.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Prevents Lua runtime exceptions on `Super+Shift+H` and ensures graceful degradation.
+- **Traceability:** `docs/ai-trace.md#t-013` | Plan: `docs/plans/012-claude-fix-notification-icon.md` | Linked: `[T-012]` (`c34ad7b`) | Commits: `51744e6` (`fix(hyprland): remove invalid icon=-1 from hidden drawer notification`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload` to verify `Super+Shift+H` shows the notice cleanly without errors, then merge `fix/hyprland-popup-blur` into `main`.
+
 ## [T-012] 2026-12-06 — Hidden Drawer Subtle Text Banner & Keyboard Resize (`fix/hyprland-popup-blur`)
 - **Requested task:** Show a subtle text indicator when inside the `special:hidden` drawer (in addition to backdrop dim/blur) and add `Super+Shift+Arrows` keyboard window resizing.
 - **Solution summary:** Added `language = "en"` to `hypr/orion_vars.lua`, updated `install.sh` to persist `language` into `~/.config/orion/hypr_vars.lua`, wired a bilingual native Hyprland `hl.notification.create` / `:dismiss()` banner on `Super+Shift+H` toggle in `hypr/hyprland.lua`, and added repeating `Super+Shift+Left/Right/Up/Down` (`40px`) window resize binds.
