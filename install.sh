@@ -13,6 +13,7 @@ BIN_DIR="$HOME/.local/bin"
 ORION_BIN="$BIN_DIR/orion"
 DATA_DIR="$HOME/.local/share/orion"
 STYLES_DEST="$DATA_DIR/assets/styles"
+WALLPAPERS_DEST="$DATA_DIR/assets/wallpapers"
 ACTION="install"
 NON_INTERACTIVE=0
 LANGUAGE="en"
@@ -257,7 +258,7 @@ has_active_display_manager() {
 
 install_dependencies() {
     local packages=(
-        hyprland gtk4 gtk4-layer-shell inter-font adwaita-icon-theme
+        hyprland hyprpaper gtk4 gtk4-layer-shell inter-font adwaita-icon-theme
         pipewire wireplumber networkmanager bluez bluez-utils playerctl
         brightnessctl polkit-gnome xdg-desktop-portal-hyprland wl-clipboard
         pkgconf
@@ -341,6 +342,10 @@ build_and_install_orion() {
     install -Dm755 "$REPO_DIR/target/release/orion" "$ORION_BIN"
     mkdir -p -- "$STYLES_DEST"
     cp -f -- "$REPO_DIR"/assets/styles/*.css "$STYLES_DEST/"
+    if [[ -d "$REPO_DIR/assets/wallpapers" ]]; then
+        mkdir -p -- "$WALLPAPERS_DEST"
+        cp -f -- "$REPO_DIR"/assets/wallpapers/* "$WALLPAPERS_DEST/"
+    fi
     if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
         msg_warn "Add ~/.local/bin to your PATH to run orion." \
             "Añade ~/.local/bin a tu PATH para ejecutar orion."

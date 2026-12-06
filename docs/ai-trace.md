@@ -2,6 +2,32 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-020] 2026-12-06 — Reduce Tiled Window Inner Gap by 1px (`feat/default-wallpaper`) {#t-020}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-020]`) | **Plan:** `docs/plans/022-reduce-gaps-in.md`
+- **Commits (immutable):** `dbe0d39` — `style(hyprland): reduce gaps_in from 6 to 5`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Updated `gaps_in` from `6` to `5` in `hypr/orion_vars.lua`.
+- **Attempt log:**
+  - Attempt 1/5: Applied exact 1-line edit, passed `./tools/check-gates.sh`, committed `dbe0d39`.
+  - Architect audit: Verified diff and `luac -p hypr/orion_vars.lua`.
+- **Handoff notes for next AI:**
+  - Default `gaps_in` is now `5` (`gaps_out = 14`).
+
+## [T-019] 2026-12-06 — Minimalist Default Orion Wallpaper (`hyprpaper` 0.8) (`feat/default-wallpaper`) {#t-019}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-019]`) | **Plan:** `docs/plans/021-default-wallpaper-hyprpaper.md`
+- **Commits (immutable):** `d02bf33` — `feat(wallpaper): add minimalist default Orion wallpaper with hyprpaper`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Verified Arch package `hyprpaper 0.8.5-5` uses block-based `wallpaper { monitor = ... path = ... fit_mode = cover }` syntax (no legacy `preload =`).
+  - Installed `assets/wallpapers/orion-default.jpg` into `~/.local/share/orion/assets/wallpapers/` via `install.sh` (`$DATA_DIR` already wiped on `--uninstall`), and started `hyprpaper` guarded with `! pgrep -x hyprpaper` in `hypr/hyprland.lua`.
+  - Also hardened `orion` autostart in `hypr/hyprland.lua` to prefer `$HOME/.local/bin/orion` with `PATH` fallback.
+- **Attempt log:**
+  - Attempt 1/5: Created `hypr/hyprpaper.conf`, updated `hypr/hyprland.lua` & `install.sh`, passed `./tools/check-gates.sh`, committed `d02bf33` in 1m0s.
+  - Architect audit: Verified full diff, `bash -n install.sh`, `luac -p hypr/*.lua`, `./tools/check-gates.sh`, and removed completed wallpaper entry from `docs/TODO.md`.
+- **Handoff notes for next AI:**
+  - Future `orion settings` wallpaper selector can drop images in `~/.local/share/orion/assets/wallpapers/` or send `hyprctl hyprpaper wallpaper` IPC commands.
+
 ## [T-018] 2026-12-06 — Pure Crystal Glass Toast, Single-Instance Orion Daemon & Ghostty Dead-Keys Fix (`feat/orion-core-and-toasts`) {#t-018}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-018]`) | **Plan:** `docs/plans/020-claude-crystal-glass-single-instance-tildes.md`
 - **Commits (immutable):** `aeb5ce1` — `fix(osd): pure crystal glass toast, single-instance daemon, and Ghostty dead keys` (refines `[T-017]` `c660753`)

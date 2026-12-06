@@ -8,5 +8,4 @@ Active list of ideas, polish items, and dependencies intentionally deferred for 
 - **Monitor scale & DPI settings in `orion settings` (`Super+I`):** Live-preview monitor scale selector (100%, 125%, 150%) with clean XWayland/Electron DPI sync.
 - **Light mode CSS tokens (`tokens.css` dynamic generation):** Generate Dark/Light `~/.cache/orion/tokens.css` dynamically from `settings.json`.
 - **GTK4 `--windowed` CLI args:** Switch `application.run()` in `src/ui/mod.rs` to `application.run_with_args::<&str>(&[])` so GTK4 ignores Orion's `--windowed` flag cleanly in preview mode.
-- **Default Orion wallpaper:** Add a minimalist default wallpaper (`hyprpaper` or similar) to `install.sh` and `hypr/hyprland.lua`.
 - **AUR `PKGBUILD`:** Add Arch Linux `PKGBUILD` once core surfaces are ready for public release.
