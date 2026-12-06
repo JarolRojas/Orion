@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-033] 2026-12-06 — Toast Frosted Glass Blur, Smooth Fade Animations & Diffused Outer Shadow (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Add stronger frosted-glass background diffusion, smooth fade-in/fade-out animations, and a soft diffused outer drop shadow to Orion's `orion-osd` toasts.
+- **Solution summary:** Delegated to Kimi (attempt 1/5, `964b0cf`): raised `blur_size` from `12` to `14` (4 passes) in `hypr/orion_vars.lua`, added dedicated smooth `fade` animations for layers (`layers`, `layersIn`, `layersOut`, `fadeLayersIn`, `fadeLayersOut`) and set `ignore_alpha = 0.28` + `animation = "fade"` on `orion-overlay-blur` in `hypr/hyprland.lua`, added `@orion_osd_bg` (`rgba(18, 22, 32, 0.40)`) in `assets/styles/tokens.css`, styled `.orion-osd-pill` in `assets/styles/osd.css` with frosted base tint + glass sheen + outer diffused drop shadow (`0 8px 22px 0 alpha(@orion_text_shadow, 0.42)`) + `margin: 16px 24px 24px 24px`, and adjusted `Edge::Bottom` margin in `src/ui/osd/mod.rs` from `64` to `40` so visual elevation remains `64px` with zero shadow clipping.
+- **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `src/ui/osd/mod.rs`, `docs/plans/042-toast-frosted-blur-fade-shadow.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Establishes reusable `@orion_osd_bg` frosted-pill styling and balanced `ignore_alpha = 0.28` threshold so outer shadows never trigger rectangular Hyprland blur cutoffs across toasts, popovers, or upcoming OSD surfaces.
+- **Traceability:** `docs/ai-trace.md#t-033` | Plan: `docs/plans/042-toast-frosted-blur-fade-shadow.md` | Commits: `964b0cf` (`style(osd): add frosted glass tint, smooth fade animations, and diffused shadow`)
+- **Verification:** `luac -p hypr/hyprland.lua hypr/orion_vars.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update && hyprctl reload && ~/.local/bin/orion &` to verify both the fixed `WindowMenuPopup` (`···` / `Super + .`) and the upgraded frosted/fading/shadowed toasts, then approves merge into `main`.
+
 ## [T-032] 2026-12-06 — Fix `WindowMenuPopup` Not Mapping on Wayland (`resizable(true)`) (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Fix `···` titlebar button and `Super + .` failing to open `WindowMenuPopup` after the `gtk4::Overlay` rebuild (`[T-031]`).
 - **Solution summary:** Live Arch diagnostics confirmed `orion` was running and receiving `window-menu` IPC, but `orion-popover-window-menu` never appeared in `hyprctl layers`. Root cause: `.resizable(false)` combined with a 0×0 empty `backdrop` inside `gtk4::Overlay` prevented GTK4 from accepting the 4-edge layer-shell monitor size on Wayland. Delegated to Kimi (attempt 1/5, `a40451f`): switched to `.resizable(true)` and added `backdrop.set_size_request(1, 1)` in `src/ui/window_menu/mod.rs`.

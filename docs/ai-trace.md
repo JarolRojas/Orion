@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-033] 2026-12-06 — Toast Frosted Glass Blur, Smooth Fade Animations & Diffused Outer Shadow (`feat/window-menu-and-3zone-bars`) {#t-033}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-033]`) | **Plan:** `docs/plans/042-toast-frosted-blur-fade-shadow.md`
+- **Commits (immutable):** `964b0cf` — `style(osd): add frosted glass tint, smooth fade animations, and diffused shadow`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Combining Hyprland Kawase blur with an outer CSS drop shadow requires careful alpha separation: `.orion-osd-pill` interior has alpha `0.42–0.50` (`@orion_osd_bg` `0.40` + glass gradient) and `.orion-window-menu-card` has `>= 0.62`, whereas `0 8px 22px 0 alpha(@orion_text_shadow, 0.42)` peaks around `~0.14` outside the pill border. Setting `ignore_alpha = 0.28` cleanly blurs 100% of every overlay card/pill interior while excluding the soft outer shadow halo.
+  - Giving `.orion-osd-pill` CSS `margin: 16px 24px 24px 24px` inside the transparent `orion-osd` window and lowering `Edge::Bottom` layer margin from `64` to `40` prevents GTK4/Wayland window-edge shadow clipping while keeping the exact `64px` screen offset.
+  - Explicitly defining `layersIn`, `layersOut`, `fadeLayersIn`, and `fadeLayersOut` plus `animation = "fade"` on `orion-overlay-blur` enables GPU-composited smooth fade-in and `CLayerFadeout` fade-out on unmap.
+- **Attempt log:**
+  - Attempt 1/5: Implemented all 5 file updates cleanly, passed `cargo fmt` and `./tools/check-gates.sh`, committed `964b0cf` in 1m38s (note: `luac -p` was blocked by coder shell prompt and validated by architect during audit).
+  - Architect audit: Inspected full `git show 964b0cf`, verified `luac -p hypr/hyprland.lua hypr/orion_vars.lua`, and re-ran `./tools/check-gates.sh` (0 warnings, 20/20 tests).
+- **Handoff notes for next AI:**
+  - Keep `ignore_alpha = 0.28` aligned with future overlay card alphas (`>= 0.38`) and outer shadow peak alphas (`<= 0.16`) so blur never rings around drop shadows.
+
 ## [T-032] 2026-12-06 — Fix `WindowMenuPopup` Not Mapping on Wayland (`resizable(true)`) (`feat/window-menu-and-3zone-bars`) {#t-032}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-032]`) | **Plan:** `docs/plans/041-fix-overlay-window-resizable.md`
 - **Commits (immutable):** `a40451f` — `fix(window-menu): enable resizable window so 4-edge layer-shell maps on Wayland`
