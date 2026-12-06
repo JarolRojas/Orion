@@ -81,25 +81,27 @@ hl.config({
         disable_hyprland_logo = true,
         force_default_wallpaper = 0,
     },
-    plugin = {
-        hyprbars = {
-            bar_height = vars.bar_height,
-            bar_color = "rgba(181c26dd)",
-            col = { text = "rgba(f5f7faff)" },
-            bar_text_size = 11,
-            bar_text_font = "Inter",
-            bar_text_align = "center",
-            bar_buttons_alignment = "left",
-            bar_button_padding = 8,
-            bar_padding = 12,
-            bar_precedence_over_border = true,
-            bar_part_of_window = true,
-            on_double_click = "hyprctl dispatch 'orion_toggle_maximize'",
-        },
-    },
 })
 
-if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
+if hl.plugin and hl.plugin.hyprbars then
+    hl.config({
+        plugin = {
+            hyprbars = {
+                bar_height = vars.bar_height,
+                bar_color = "rgba(181c26dd)",
+                col = { text = "rgba(f5f7faff)" },
+                bar_text_size = 11,
+                bar_text_font = "Inter",
+                bar_text_align = "center",
+                bar_buttons_alignment = "left",
+                bar_button_padding = 8,
+                bar_padding = 12,
+                bar_precedence_over_border = true,
+                bar_part_of_window = true,
+                on_double_click = "hyprctl dispatch 'orion_toggle_maximize'",
+            },
+        },
+    })
     hl.plugin.hyprbars.add_button({
         bg_color = "rgb(ff5f57)",
         fg_color = "rgb(ff5f57)",
@@ -130,6 +132,11 @@ if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
         action = "$HOME/.local/bin/orion window-menu || orion window-menu",
         alignment = "right",
     })
+    hl.window_rule({
+        name = "orion-no-bar-tiled",
+        match = { float = false },
+        ["hyprbars:no_bar"] = true,
+    })
 end
 
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
@@ -153,11 +160,6 @@ hl.window_rule({
     name = "orion-terminal-glass",
     match = { class = "^(com\\.mitchellh\\.ghostty|kitty|Alacritty|foot|org\\.wezfurlong\\.wezterm)$" },
     opacity = "0.93 override 0.89 override 1.0 override",
-})
-hl.window_rule({
-    name = "orion-no-bar-tiled",
-    match = { float = false },
-    ["hyprbars:no_bar"] = true,
 })
 hl.window_rule({
     name = "fix-xwayland-drags",
@@ -283,6 +285,9 @@ hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("$HOME/.local/bin/orion window-m
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("orion toggle"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()
+    if not (hl.plugin and hl.plugin.hyprbars) and orion_bars_file then
+        hl.exec_cmd("hyprctl plugin load \"$HOME/.local/share/orion/plugins/orion-bars.so\" >/dev/null 2>&1 && hyprctl reload")
+    end
     hl.exec_cmd("command -v hyprpaper >/dev/null 2>&1 && ! pgrep -x hyprpaper >/dev/null 2>&1 && hyprpaper")
     hl.exec_cmd("if [ -x \"$HOME/.local/bin/orion\" ]; then \"$HOME/.local/bin/orion\"; elif command -v orion >/dev/null 2>&1; then orion; fi")
 end)
