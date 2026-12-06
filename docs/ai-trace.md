@@ -2,6 +2,22 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-015] 2026-12-06 — Glassmorphism Toast Fix, `settings.json` Path Fix, Zero Warnings, Hidden Drawer Toast & `docs/TODO.md` (`feat/orion-core-and-toasts`) {#t-015}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-015]`) | **Plan:** `docs/plans/017-claude-toast-glass-i18n-and-hidden.md`
+- **Commits (immutable):** `a6ccf55` — `fix(osd): true glassmorphism toast, settings.json path, and hidden drawer toast` (fixes `[T-014]` Kimi commits `83bfb9c`, `d619da6`)
+- **Execution:** `Claude (/claude direct — runtime/visual bug escalation)`
+- **Technical reasoning & mental model:**
+  - `src/core/settings.rs::default_config_path()` pointed to `orion/config.json` instead of `orion/settings.json` (which `install.sh` creates), so Orion always fell back to `Language::En`. Fixed + added regression test in `tests/core_tests.rs`.
+  - GTK4's default `window.background` painted an opaque rectangle behind `.orion-osd-pill`, and `0.86` surface alpha blocked Hyprland's Kawase blur. Overrode `window.orion-osd-window.background` to transparent, lowered glass tokens (`0.44` / `0.48` + `0.16` light border), and styled `.orion-osd-pill` as a `999px` frosted pill with `box-shadow: none`.
+  - Removed unused `thiserror` from `Cargo.toml` (tracked in new `docs/TODO.md` for future `src/core/errors.rs`).
+  - Replaced `hl.notification.create` on `Super+Shift+H` in `hypr/hyprland.lua` with `$HOME/.local/bin/orion toast ... || orion toast ...`.
+- **Attempt log:**
+  - Claude direct (`a6ccf55`): Applied all 4 fixes + regression test, passed `./tools/check-gates.sh` with 0 warnings and 12/12 tests in 48s.
+  - Architect audit: Inspected full diff across `Cargo.toml`, `src/`, `tests/`, `assets/`, and `hypr/`; verified `luac -p` and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Always override `window.<class>.background { background-color: transparent; background-image: none; box-shadow: none; }` on every GTK4 transparent/floating layer-shell surface.
+  - Maintain `docs/TODO.md` strictly: add deferred ideas when postponed, delete them once implemented.
+
 ## [T-014] 2026-12-06 — Orion Rust Core, Unified GTK4 Toasts, Workspace Toast & Router Improvements (`feat/orion-core-and-toasts`) {#t-014}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-014]`) | **Plans:** `docs/plans/013-rust-core-and-i18n.md`, `docs/plans/014-services-ipc-hyprland.md`, `docs/plans/015-gtk4-toast-surface-and-main.md`, `docs/plans/016-installer-rust-build.md`
 - **Commits (immutable):**

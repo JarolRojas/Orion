@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-015] 2026-12-06 — Glassmorphism Toast Fix, `settings.json` Path Fix, Zero Warnings, Hidden Drawer Toast & `docs/TODO.md` (`feat/orion-core-and-toasts`)
+- **Requested task:** Remove unused `thiserror` warning, add a `docs/TODO.md` rule + file for deferred ideas, fix Spanish language not loading (`Desktop` instead of `Escritorio`), upgrade Toast CSS to true macOS glassmorphism without opaque window backdrop, and replace the `special:hidden` native Hyprland notice with an Orion Toast.
+- **Solution summary:** Escalated visual/runtime bugs directly to Claude Master (`a6ccf55`). Removed unused `thiserror` from `Cargo.toml` (0 compiler warnings), fixed `default_config_path()` from `config.json` to `settings.json` (plus default terminal `ghostty` and regression test), overrode GTK4's `window.orion-osd-window.background` to transparent with translucent `0.48` glass tokens and `999px` pill styling, and replaced `hl.notification.create` on `Super+Shift+H` with `orion toast`. Added `docs/TODO.md` rule to `.agents/rules/documentation.md` & `GEMINI.md` and created `docs/TODO.md`.
+- **Files touched:** `Cargo.toml`, `Cargo.lock`, `src/core/settings.rs`, `tests/core_tests.rs`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `hypr/hyprland.lua`, `GEMINI.md`, `.agents/rules/documentation.md`, `docs/TODO.md`, `docs/plans/017-claude-toast-glass-i18n-and-hidden.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Ensures zero-warning builds, true Hyprland Kawase glassmorphism on all future `orion-osd` toasts, unified toast UX for `special:hidden`, and clean tracking of postponed ideas in `docs/TODO.md`.
+- **Traceability:** `docs/ai-trace.md#t-015` | Plan: `docs/plans/017-claude-toast-glass-i18n-and-hidden.md` | Linked: `[T-014]` (`83bfb9c`, `d619da6`) | Commits: `a6ccf55` (`fix(osd): true glassmorphism toast, settings.json path, and hidden drawer toast`)
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update`, restarts `orion` (`~/.local/bin/orion quit; ~/.local/bin/orion &`) + `hyprctl reload`, verifies Spanish `"Escritorio N"`, glassmorphism toast, and `Super+Shift+H` toast, then merges `feat/orion-core-and-toasts` into `main`.
+
 ## [T-014] 2026-12-06 — Orion Rust Core, Unified GTK4 Toasts, Workspace Toast & Router Improvements (`feat/orion-core-and-toasts`)
 - **Requested task:** Build Orion's unified macOS-glassmorphism Toast system (`orion-osd` in Rust + GTK4 + `gtk4-layer-shell`), automatically show localized workspace name toasts on workspace switch (`"Escritorio 4"` / `"Desktop 4"`), integrate release compilation into `install.sh`, and upgrade `tools/run-coder.sh` to 5 Kimi attempts with environment-error protection + transparent failure reporting.
 - **Solution summary:**

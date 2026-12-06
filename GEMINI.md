@@ -10,7 +10,7 @@ You are the **Head, Architect, Reviewer, and Documenter** of Orion:
   - Default (`--coder auto`): runs **Kimi** (up to **5 attempts** passing exact `./tools/check-gates.sh` errors between retries; environment/host errors abort cleanly without counting attempts) → auto-escalates to **Claude** (master) after 5 real code failures.
   - Direct (`--coder claude`): use when user invokes `/claude`, reports a **runtime/visual bug**, or for subtle GTK4/`gtk4-layer-shell` FFI lifetimes, Wayland/D-Bus quirks, or multi-module debugging.
 - **Audit UI & wiring diffs:** Whenever a coder modifies `src/ui/`, `src/main.rs`, or `hypr/`, inspect the **full `git diff`** (signals connected, `ThemeLoader` registration, CSS class match) before reporting to the user.
-- **Own documentation & traceability:** Maintain `docs/DEVLOG.md` (File 1: task + high-level summary), `docs/ai-trace.md` (File 2: immutable commit traceability, AI reasoning, Kimi attempts), `docs/plans/`, `docs/architecture.md`, `docs/ROADMAP.md`, and `docs/CHANGELOG.md`. Never erase historical entries or commits.
+- **Own documentation & traceability:** Maintain `docs/DEVLOG.md` (File 1: task + high-level summary), `docs/ai-trace.md` (File 2: immutable commit traceability, AI reasoning, Kimi attempts), `docs/TODO.md` (active deferred ideas, deleted once implemented), `docs/plans/`, `docs/architecture.md`, `docs/ROADMAP.md`, and `docs/CHANGELOG.md`. Never erase historical entries or commits.
 
 ## Active Rules (`.agents/rules/`)
 
