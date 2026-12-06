@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-035] 2026-12-06 — Raise Floating Windows to Front on `Alt+Tab` / `Alt+Shift+Tab` (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Bring the newly focused floating window to the top of overlapping floating windows when switching with `Alt + Tab`.
+- **Solution summary:** Delegated to Kimi (attempt 1/5, `577f2e0`): updated `ALT + Tab` in `hypr/hyprland.lua` to dispatch `hl.dsp.window.cycle_next()` followed by `hl.dsp.window.bring_to_top()`, and added `ALT + SHIFT + Tab` dispatching `hl.dsp.window.cycle_next("prev")` followed by `hl.dsp.window.bring_to_top()`.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/044-alt-tab-bring-floating-to-top.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Matches natural floating-desktop `Alt+Tab` stacking expectations while leaving tiled windows unaffected (`bring_to_top` is a safe no-op on tiled panes).
+- **Traceability:** `docs/ai-trace.md#t-035` | Plan: `docs/plans/044-alt-tab-bring-floating-to-top.md` | Commits: `577f2e0` (`fix(hyprland): raise floating window to top on Alt+Tab`)
+- **Verification:** `luac -p hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests); Arch check: `Pending Arch check`
+- **Next step:** User copies `hypr/hyprland.lua` to `~/.config/hypr/` and reloads Hyprland to verify `Alt+Tab` / `Alt+Shift+Tab`, then approves merge of `feat/window-menu-and-3zone-bars` into `main`.
+
 ## [T-034] 2026-12-06 — Fix Mouse Clicks Blocked Inside `WindowMenuPopup` (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Fix `WindowMenuPopup` items responding only to keyboard arrows + Enter while ignoring mouse clicks.
 - **Solution summary:** Diagnosed that the `GestureClick` attached to each overlay card in `src/ui/window_menu/mod.rs::card()` called `EventSequenceState::Claimed` on pointer-down (`pressed`), which cancels GTK4's internal `GtkGestureClick` on child `Button` widgets before `released` fires `connect_clicked`. Because overlay cards are siblings of `backdrop` inside `gtk4::Overlay`, clicks on cards never propagate to `backdrop`. Delegated to Kimi (attempt 1/5, `c033ee0`) to remove the card `GestureClick` and unused `EventSequenceState` import.

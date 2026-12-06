@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-035] 2026-12-06 — Raise Floating Windows to Front on `Alt+Tab` / `Alt+Shift+Tab` (`feat/window-menu-and-3zone-bars`) {#t-035}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-035]`) | **Plan:** `docs/plans/044-alt-tab-bring-floating-to-top.md`
+- **Commits (immutable):** `577f2e0` — `fix(hyprland): raise floating window to top on Alt+Tab`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Hyprland's `cycle_next()` changes keyboard focus without elevating the target floating window above overlapping floating windows.
+  - Verified live via `hyprctl repl` and `/usr/bin/Hyprland` strings that `hl.dsp.window.bring_to_top()` is a non-deprecated zero-arg Lua dispatcher in Hyprland 0.57.2 (whereas `alter_zorder` requires a `{ mode, window? }` table).
+  - Wrapping `cycle_next()` + `bring_to_top()` in Lua callbacks for both `ALT + Tab` and `ALT + SHIFT + Tab` raises floating windows cleanly on keyboard cycling without disturbing hover focus.
+- **Attempt log:**
+  - Attempt 1/5: Updated `ALT + Tab` and added `ALT + SHIFT + Tab` in `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `577f2e0` in 1m18s.
+  - Architect audit: Inspected full `git show 577f2e0`, verified `luac -p hypr/hyprland.lua`, and re-ran `./tools/check-gates.sh` (0 warnings, 20/20 tests).
+- **Handoff notes for next AI:**
+  - For any future keyboard focus-switching bind or window switcher surface, pair focus dispatch with `hl.dsp.window.bring_to_top()` so floating windows surface cleanly.
+
 ## [T-034] 2026-12-06 — Fix Mouse Clicks Blocked Inside `WindowMenuPopup` (`feat/window-menu-and-3zone-bars`) {#t-034}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-034]`) | **Plan:** `docs/plans/043-fix-window-menu-clicks.md`
 - **Commits (immutable):** `c033ee0` — `fix(window-menu): remove card click claim that cancelled button clicks`
