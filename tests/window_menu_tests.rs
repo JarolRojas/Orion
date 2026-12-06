@@ -1,5 +1,8 @@
 use orion::core::events::{ActiveWindowState, WindowAction, WindowMenuPosition};
-use orion::core::hyprland::{compute_window_menu_position, window_action_dispatcher};
+use orion::core::hyprland::{
+    compute_window_menu_position, parse_active_window_snapshot, window_action_dispatcher,
+    ActiveWindowSnapshot,
+};
 use orion::core::i18n::{window_action_label, window_submenu_label, Language, WindowSubmenu};
 
 #[test]
@@ -26,7 +29,7 @@ fn translates_every_window_action_in_english_and_spanish() {
         (WindowAction::Unhide, "Hide", "Ocultar"),
         (WindowAction::MovePrevWorkspace, "Left", "Izquierda"),
         (WindowAction::MoveNextWorkspace, "Right", "Derecha"),
-        (WindowAction::Close, "Close", "Cerrar"),
+        (WindowAction::Close, "Close window", "Cerrar ventana"),
     ];
 
     for (action, english, spanish) in cases {
@@ -178,4 +181,27 @@ fn rejects_malformed_window_menu_position_json() {
         compute_window_menu_position("not-json", "[]", 240, 360),
         None
     );
+}
+
+#[test]
+fn parses_valid_active_window_snapshot() {
+    let json = r#"{"address":"0x123","at":[10,20],"size":[300,200],"workspace":{"id":2},"floating":true,"fullscreen":1,"pinned":false}"#;
+    assert_eq!(
+        parse_active_window_snapshot(json),
+        Some(ActiveWindowSnapshot {
+            address: "0x123".into(),
+            at: [10, 20],
+            size: [300, 200],
+            workspace_id: 2,
+            floating: true,
+            fullscreen: true,
+            pinned: false,
+        })
+    );
+}
+
+#[test]
+fn rejects_malformed_or_empty_active_window_snapshot() {
+    assert_eq!(parse_active_window_snapshot("not-json"), None);
+    assert_eq!(parse_active_window_snapshot("{}"), None);
 }

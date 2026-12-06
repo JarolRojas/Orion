@@ -84,8 +84,8 @@ pub fn window_action_label(
         (Language::Es, WindowAction::MovePrevWorkspace) => "Izquierda",
         (Language::En, WindowAction::MoveNextWorkspace) => "Right",
         (Language::Es, WindowAction::MoveNextWorkspace) => "Derecha",
-        (Language::En, WindowAction::Close) => "Close",
-        (Language::Es, WindowAction::Close) => "Cerrar",
+        (Language::En, WindowAction::Close) => "Close window",
+        (Language::Es, WindowAction::Close) => "Cerrar ventana",
     }
 }
 

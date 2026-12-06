@@ -1,6 +1,48 @@
 use crate::core::events::{ActiveWindowState, WindowAction, WindowMenuPosition};
 use serde::Deserialize;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ActiveWindowSnapshot {
+    pub address: String,
+    pub at: [i32; 2],
+    pub size: [i32; 2],
+    pub workspace_id: i32,
+    pub floating: bool,
+    pub fullscreen: bool,
+    pub pinned: bool,
+}
+
+pub fn parse_active_window_snapshot(active_window_json: &str) -> Option<ActiveWindowSnapshot> {
+    let window: serde_json::Value = serde_json::from_str(active_window_json).ok()?;
+    let address = window.get("address")?.as_str()?;
+    if address.is_empty() {
+        return None;
+    }
+    let at = serde_json::from_value(window.get("at")?.clone()).ok()?;
+    let size = serde_json::from_value(window.get("size")?.clone()).ok()?;
+    let workspace_id = i32::try_from(window.pointer("/workspace/id")?.as_i64()?).ok()?;
+    let floating = window
+        .get("floating")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false);
+    let fullscreen = window.get("fullscreen").is_some_and(|fullscreen| {
+        fullscreen.as_i64().is_some_and(|value| value != 0) || fullscreen.as_bool().unwrap_or(false)
+    });
+    let pinned = window
+        .get("pinned")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false);
+    Some(ActiveWindowSnapshot {
+        address: address.to_owned(),
+        at,
+        size,
+        workspace_id,
+        floating,
+        fullscreen,
+        pinned,
+    })
+}
+
 #[derive(Deserialize)]
 struct ActiveWindow {
     at: [i32; 2],
