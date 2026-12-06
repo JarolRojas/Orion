@@ -1,6 +1,7 @@
 local vars = {
     terminal = "ghostty",
     kb_layout = "us",
+    language = "en",
     monitor_scale = 1,
     gaps_in = 6,
     gaps_out = 14,

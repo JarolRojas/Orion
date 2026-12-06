@@ -220,8 +220,8 @@ write_preferences() {
         printf '{\n  "language": "%s",\n  "terminal": "%s",\n  "kb_layout": "%s"\n}\n' \
             "$LANGUAGE" "$TERMINAL" "$KB_LAYOUT" > "$SETTINGS_FILE"
     fi
-    printf 'return {\n    terminal = "%s",\n    kb_layout = "%s",\n}\n' \
-        "$TERMINAL" "$KB_LAYOUT" > "$HYPR_VARS_FILE"
+    printf 'return {\n    language = "%s",\n    terminal = "%s",\n    kb_layout = "%s",\n}\n' \
+        "$LANGUAGE" "$TERMINAL" "$KB_LAYOUT" > "$HYPR_VARS_FILE"
 }
 
 check_install_environment() {

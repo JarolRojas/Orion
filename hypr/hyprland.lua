@@ -25,8 +25,9 @@ hl.config({
     decoration = {
         rounding = vars.rounding,
         rounding_power = 2,
-        active_opacity = 0.97,
-        inactive_opacity = 0.94,
+        active_opacity = 1.0,
+        inactive_opacity = 1.0,
+        dim_special = 0.35,
         shadow = {
             enabled = true,
             range = 18,
@@ -38,7 +39,8 @@ hl.config({
             size = vars.blur_size,
             passes = vars.blur_passes,
             vibrancy = 0.12,
-            popups = true,
+            popups = false,
+            special = true,
         },
     },
     animations = { enabled = true },
@@ -84,6 +86,24 @@ hl.window_rule({
     },
     no_focus = true,
 })
+-- XWayland menus (e.g. Spotify) are unmanaged floating windows, not xdg_popups,
+-- so decoration.blur.popups does not apply: strip blur and decorations here.
+hl.window_rule({
+    name = "xwayland-popup-no-decor",
+    match = { class = "^$", title = "^$", xwayland = true, float = true },
+    no_blur = true,
+    no_shadow = true,
+    border_size = 0,
+    rounding = 0,
+})
+hl.window_rule({
+    name = "xwayland-untitled-no-decor",
+    match = { title = "^$", xwayland = true, float = true },
+    no_blur = true,
+    no_shadow = true,
+    border_size = 0,
+    rounding = 0,
+})
 hl.layer_rule({
     name = "orion-overlay-blur",
     match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
@@ -118,7 +138,50 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal_launcher()))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(1))
+hl.bind(mainMod .. " + H", function()
+    local win = hl.get_active_window()
+    if not win then
+        return
+    end
+    if win.workspace and win.workspace.name == "special:hidden" then
+        local mon = hl.get_active_monitor()
+        local ws = mon and mon.active_workspace
+        if ws and ws.id then
+            hl.dispatch(hl.dsp.window.move({ workspace = ws.id, follow = false }))
+        end
+    else
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
+    end
+end)
+local hidden_notice = nil
+hl.bind(mainMod .. " + SHIFT + H", function()
+    local mon = hl.get_active_monitor()
+    local was_open = mon and mon.active_special_workspace and mon.active_special_workspace.name == "special:hidden"
+    hl.dispatch(hl.dsp.workspace.toggle_special("hidden"))
+    if hidden_notice and hidden_notice:is_alive() then
+        hidden_notice:dismiss()
+        hidden_notice = nil
+    end
+    if not was_open then
+        local notice_text = vars.language == "es"
+            and "Ventanas ocultas  |  Super+H: restaurar  |  Super+Shift+H: cerrar"
+            or "Hidden windows  |  Super+H: restore  |  Super+Shift+H: close"
+        local ok, notice = pcall(hl.notification.create, {
+            text = notice_text,
+            timeout = 60000,
+            color = "rgba(242832dd)",
+            font_size = 13,
+        })
+        if ok then
+            hidden_notice = notice
+        end
+    end
+end)
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
+hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.window.resize({ x = -40, y = 0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
 require("orion_snap").setup(mainMod, vars)
 hl.bind(mainMod .. " + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
 hl.bind(mainMod .. " + CTRL + Right", hl.dsp.focus({ workspace = "r+1" }))

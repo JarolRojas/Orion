@@ -2,6 +2,75 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-013] 2026-12-06 — Fix Invalid Notification Icon in Hidden Drawer Notice (`fix/hyprland-popup-blur`) {#t-013}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-013]`) | **Plan:** `docs/plans/012-claude-fix-notification-icon.md`
+- **Commits (immutable):** `51744e6` — `fix(hyprland): remove invalid icon=-1 from hidden drawer notification` (fixes `[T-012]` Kimi commit `c34ad7b`)
+- **Execution:** `Claude (/claude direct — runtime bug escalation)`
+- **Technical reasoning & mental model:**
+  - Hyprland `0.57.2` rejects `icon = -1` inside `hl.notification.create(...)`; `icon` is optional in `HL.NotificationOptions`.
+  - Omitted `icon` and wrapped `hl.notification.create` in `pcall` so `hidden_notice` is only stored on success.
+- **Attempt log:**
+  - Prior Kimi `[T-012]` (`c34ad7b`): Passed `icon = -1`, causing runtime error on `Super+Shift+H`.
+  - Claude direct (`51744e6`): Removed `icon = -1`, added `pcall`, passed `./tools/check-gates.sh` in 16s.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Never pass negative integers to `hl.notification.create`'s `icon` field in Hyprland Lua; omit `icon` or use valid named icons.
+
+## [T-012] 2026-12-06 — Hidden Drawer Subtle Text Banner & Keyboard Resize (`fix/hyprland-popup-blur`) {#t-012}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-012]`) | **Plan:** `docs/plans/011-hidden-banner-and-kb-resize.md`
+- **Commits (immutable):** `c34ad7b` — `feat(hyprland): add hidden drawer banner and Super+Shift+Arrows resize`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Verified `hl.notification.create({ text, timeout, color, icon, font_size })` and `HL.Notification:is_alive()`/`:dismiss()` in `/usr/share/hypr/stubs/hl.meta.lua`.
+  - Persisting `language` in `~/.config/orion/hypr_vars.lua` allows Hyprland Lua notices to honor the user's `en`/`es` preference installed by `install.sh`.
+  - Added `{ repeating = true }` `hl.dsp.window.resize({ x, y, relative = true })` binds in 40px increments on `Super+Shift+Left/Right/Up/Down`.
+- **Attempt log:**
+  - Attempt 1/3: Updated `hypr/orion_vars.lua`, `hypr/hyprland.lua`, and `install.sh`, passed `./tools/check-gates.sh`, committed `c34ad7b` in 50s.
+  - Architect audit: Verified full diff, `bash -n install.sh`, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Once Orion's GTK4 top bar / OSD is built, the `special:hidden` banner can optionally be superseded by a subtle Orion bar indicator.
+
+## [T-011] 2026-12-06 — Special Workspace Backdrop Cue & Stay-in-Drawer Unhide (`fix/hyprland-popup-blur`) {#t-011}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-011]`) | **Plan:** `docs/plans/010-special-hidden-polish.md`
+- **Commits (immutable):** `0a84baa` — `feat(hyprland): dim special workspace backdrop and keep focus on unhide`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `decoration.dim_special = 0.35` and `decoration.blur.special = true` (verified in `hl.meta.lua`) subtly dim and blur the underlying desktop whenever `special:hidden` is open.
+  - Setting `follow = false` in `hl.dsp.window.move({ workspace = ws.id, follow = false })` returns the unhidden window to the active workspace without kicking the user out of `special:hidden`.
+- **Attempt log:**
+  - Attempt 1/3: Applied exact 3-line edit in `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `0a84baa` in 38s.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - `Super+H` hides/unhides with `follow = false` in both directions; `Super+Shift+H` toggles `special:hidden`.
+
+## [T-010] 2026-12-06 — Fix XWayland/Spotify Popup Blur & Add Super+H Hide/Show (`fix/hyprland-popup-blur`) {#t-010}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-010]`) | **Plan:** `docs/plans/009-claude-xwayland-blur-and-hide.md`
+- **Commits (immutable):** `20d8a39` — `fix(hyprland): disable blur on XWayland popups and add Super+H hide` (follows `[T-009]` Kimi commit `c19edb6`)
+- **Execution:** `Claude (/claude direct — runtime/visual bug escalation)`
+- **Technical reasoning & mental model:**
+  - Spotify's menus on XWayland are unmanaged floating windows rather than Wayland `xdg_popup`s, so `decoration.blur.popups = false` (`c19edb6`) did not strip blur from their shadow margins.
+  - Added `xwayland-popup-no-decor` (`class="^$", title="^$", xwayland=true, float=true`) and `xwayland-untitled-no-decor` (`title="^$", xwayland=true, float=true`) with `no_blur = true`, `no_shadow = true`, `border_size = 0`, `rounding = 0`.
+  - Added smart `SUPER + H` callback (moves active window to `special:hidden` without following, or restores it to `mon.active_workspace.id` when already in `special:hidden`) and `SUPER + SHIFT + H` (`toggle_special("hidden")`).
+- **Attempt log:**
+  - Prior Kimi `[T-009]` (`c19edb6`): Disabled `blur.popups` and forced window opacity, but XWayland popup blur persisted at runtime.
+  - Claude direct (`20d8a39`): Added XWayland window rules + `Super+H` / `Super+Shift+H`, passed `./tools/check-gates.sh` in 35s.
+  - Architect audit: Verified full `git diff HEAD~1 -- hypr/hyprland.lua` and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Verify on live Hyprland 0.57.2 whether `no_blur` / `no_shadow` reload cleanly without Lua property warnings (or if Spotify menus carry a non-empty `title`/`class` requiring a `spotify`-scoped rule).
+
+## [T-009] 2026-12-06 — Disable App Popup Blur & Forced Window Opacity (`fix/hyprland-popup-blur`) {#t-009}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-009]`) | **Plan:** `docs/plans/008-fix-popup-blur.md`
+- **Commits (immutable):** `c19edb6` — `fix(hyprland): disable popup blur and forced window opacity`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `decoration.blur.popups = true` blurred the transparent shadow padding around XWayland/Electron dropdown menus (like Spotify's File/Edit/Playback), and `active_opacity = 0.97` / `inactive_opacity = 0.94` bled background blur through normal apps.
+  - Set `blur.popups = false`, `active_opacity = 1.0`, `inactive_opacity = 1.0` while preserving `orion-overlay-blur` layer rule.
+- **Attempt log:**
+  - Attempt 1/3: Updated `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `c19edb6` in 32s.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Keep normal application windows opaque (`1.0`) and `blur.popups = false`; apply glassmorphism only on Orion layer surfaces (`orion-overlay-blur`) and opt-in apps.
+
 ## [T-008] 2026-12-06 — 100% Monitor Scale, Sharp XWayland & Keyboard Layout Setup (`feat/hyprland-lua-and-installer`) {#t-008}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-008]`) | **Plan:** `docs/plans/007-scale-xwayland-keyboard.md`
 - **Commits (immutable):** `19e2869` — `fix(hyprland): set 100% scale, sharp XWayland, and kb_layout setup`

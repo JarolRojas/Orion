@@ -2,6 +2,51 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-013] 2026-12-06 — Fix Invalid Notification Icon in Hidden Drawer Notice (`fix/hyprland-popup-blur`)
+- **Requested task:** Fix the runtime error at `hypr/hyprland.lua:169` reporting an invalid icon when opening `special:hidden` with `Super+Shift+H`.
+- **Solution summary:** Escalated directly to Claude Master (`--coder claude`). Removed `icon = -1` from `hl.notification.create(...)` (optional field in Hyprland 0.57.2) and wrapped creation in `pcall` so toggling `special:hidden` never fails even if notification rendering errors.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/012-claude-fix-notification-icon.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Prevents Lua runtime exceptions on `Super+Shift+H` and ensures graceful degradation.
+- **Traceability:** `docs/ai-trace.md#t-013` | Plan: `docs/plans/012-claude-fix-notification-icon.md` | Linked: `[T-012]` (`c34ad7b`) | Commits: `51744e6` (`fix(hyprland): remove invalid icon=-1 from hidden drawer notification`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (Super+Shift+H drawer notice, backdrop dim/blur, stay-in-drawer unhide, Super+Shift+Arrows resize, and sharp Spotify popups)`
+- **Next step:** User runs `hyprctl reload` to verify `Super+Shift+H` shows the notice cleanly without errors, then merge `fix/hyprland-popup-blur` into `main`.
+
+## [T-012] 2026-12-06 — Hidden Drawer Subtle Text Banner & Keyboard Resize (`fix/hyprland-popup-blur`)
+- **Requested task:** Show a subtle text indicator when inside the `special:hidden` drawer (in addition to backdrop dim/blur) and add `Super+Shift+Arrows` keyboard window resizing.
+- **Solution summary:** Added `language = "en"` to `hypr/orion_vars.lua`, updated `install.sh` to persist `language` into `~/.config/orion/hypr_vars.lua`, wired a bilingual native Hyprland `hl.notification.create` / `:dismiss()` banner on `Super+Shift+H` toggle in `hypr/hyprland.lua`, and added repeating `Super+Shift+Left/Right/Up/Down` (`40px`) window resize binds.
+- **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/011-hidden-banner-and-kb-resize.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Gives immediate, localized visual clarity when viewing `special:hidden` without needing the GTK4 daemon yet, and adds keyboard-only window resizing complementary to mouse drag/resize.
+- **Traceability:** `docs/ai-trace.md#t-012` | Plan: `docs/plans/011-hidden-banner-and-kb-resize.md` | Commits: `c34ad7b` (`feat(hyprland): add hidden drawer banner and Super+Shift+Arrows resize`)
+- **Verification:** `./tools/check-gates.sh` (pass), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (fixed icon in [T-013])`
+- **Next step:** User runs `./install.sh --update` (to write `language` into `~/.config/orion/hypr_vars.lua`) + `hyprctl reload`, verifies the banner and `Super+Shift+Arrows`, then merges `fix/hyprland-popup-blur` into `main`.
+
+## [T-011] 2026-12-06 — Special Workspace Backdrop Cue & Stay-in-Drawer Unhide (`fix/hyprland-popup-blur`)
+- **Requested task:** Add a subtle visual indicator when inside the `special:hidden` drawer and keep focus inside the drawer when unhiding a window with `Super+H` until the user closes it with `Super+Shift+H`.
+- **Solution summary:** Added `decoration.dim_special = 0.35` and `decoration.blur.special = true` in `hypr/hyprland.lua` for an immediate macOS-style backdrop cue, and added `follow = false` to the `SUPER + H` unhide dispatch.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/010-special-hidden-polish.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Makes the `special:hidden` layer visually unmistakable without clutter and lets users unhide multiple windows in a row before closing the drawer; future top bar can also show an optional pill when `special:hidden` is active.
+- **Traceability:** `docs/ai-trace.md#t-011` | Plan: `docs/plans/010-special-hidden-polish.md` | Commits: `0a84baa` (`feat(hyprland): dim special workspace backdrop and keep focus on unhide`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (Super+Shift+H drawer notice, backdrop dim/blur, stay-in-drawer unhide, Super+Shift+Arrows resize, and sharp Spotify popups)`
+- **Next step:** User runs `hyprctl reload` to verify the backdrop dim/blur and stay-in-drawer unhide, then merge `fix/hyprland-popup-blur` into `main`.
+
+## [T-010] 2026-12-06 — Fix XWayland/Spotify Popup Blur & Add Super+H Hide/Show (`fix/hyprland-popup-blur`)
+- **Requested task:** Eliminate the persistent light blurry backdrop behind Spotify's XWayland dropdown menus (after `[T-009]`'s `blur.popups = false` did not remove it) and add `Super+H` / `Super+Shift+H` to hide/restore windows via `special:hidden`.
+- **Solution summary:** Escalated directly to Claude Master (`--coder claude`). Added `xwayland-popup-no-decor` and `xwayland-untitled-no-decor` `hl.window_rule`s (`no_blur = true`, `no_shadow = true`, `border_size = 0`, `rounding = 0`) in `hypr/hyprland.lua` while keeping `orion-overlay-blur` intact, and wired `SUPER + H` (hide to `special:hidden` without following, or restore to active workspace when inside `special:hidden`) + `SUPER + SHIFT + H` (`toggle_special("hidden")`).
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/009-claude-xwayland-blur-and-hide.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Targets XWayland unmanaged floating menus directly without disabling compositor blur for Orion overlays, and gives users a fast `special:hidden` scratchpad compatible with future Orion dock minimization.
+- **Traceability:** `docs/ai-trace.md#t-010` | Plan: `docs/plans/009-claude-xwayland-blur-and-hide.md` | Linked: `[T-009]` (`c19edb6`) | Commits: `20d8a39` (`fix(hyprland): disable blur on XWayland popups and add Super+H hide`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (Super+Shift+H drawer notice, backdrop dim/blur, stay-in-drawer unhide, Super+Shift+Arrows resize, and sharp Spotify popups)`
+- **Next step:** User runs `hyprctl reload` in Hyprland to verify Spotify menus and `Super+H` / `Super+Shift+H`, then merge `fix/hyprland-popup-blur` into `main`.
+
+## [T-009] 2026-12-06 — Disable App Popup Blur & Forced Window Opacity (`fix/hyprland-popup-blur`)
+- **Requested task:** Fix the light blurry halo appearing behind Spotify's dropdown menus (File/Edit/Playback) and other application popups.
+- **Solution summary:** Updated `hypr/hyprland.lua` decoration settings to `blur.popups = false`, `active_opacity = 1.0`, and `inactive_opacity = 1.0`, while keeping `blur.enabled = true` and `hl.layer_rule` `orion-overlay-blur` for Orion overlays.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/008-fix-popup-blur.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Prevents Hyprland from drawing frosted blur boxes behind XWayland/Electron menu shadow margins while preserving glassmorphism exclusively for Orion surfaces and opt-in translucent terminals.
+- **Traceability:** `docs/ai-trace.md#t-009` | Plan: `docs/plans/008-fix-popup-blur.md` | Commits: `c19edb6` (`fix(hyprland): disable popup blur and forced window opacity`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (Super+Shift+H drawer notice, backdrop dim/blur, stay-in-drawer unhide, Super+Shift+Arrows resize, and sharp Spotify popups)`
+- **Next step:** User runs `hyprctl reload` to verify Spotify menus look crisp, then merge `fix/hyprland-popup-blur` into `main`.
+
 ## [T-008] 2026-12-06 — 100% Monitor Scale, Sharp XWayland & Keyboard Layout Setup (`feat/hyprland-lua-and-installer`)
 - **Requested task:** Fix keyboard layout mismatch (`-` typing `/` due to default `us` layout), switch monitor scale from auto 125% to crisp 100%, and fix blurry/clipped XWayland rendering in Spotify.
 - **Solution summary:** Added `monitor_scale = 1` in `hypr/orion_vars.lua`, wired `scale = vars.monitor_scale` and `xwayland = { force_zero_scaling = true }` in `hypr/hyprland.lua`, and updated `install.sh` to auto-detect (`KEYMAP` in `/etc/vconsole.conf` + language fallback), prompt, validate, and persist `kb_layout` into `~/.config/orion/hypr_vars.lua` and initial `settings.json`.
