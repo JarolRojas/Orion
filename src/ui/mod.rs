@@ -9,7 +9,7 @@ use gtk4::gdk::Display;
 use gtk4::gio::{self, ApplicationHoldGuard};
 use gtk4::glib;
 use gtk4::prelude::*;
-use gtk4::{Application, STYLE_PROVIDER_PRIORITY_APPLICATION};
+use gtk4::{Application, STYLE_PROVIDER_PRIORITY_USER};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -36,7 +36,7 @@ pub fn run_ui(events_rx: Receiver<ShellEvent>, windowed: bool) {
             gtk4::style_context_add_provider_for_display(
                 &display,
                 theme.provider(),
-                STYLE_PROVIDER_PRIORITY_APPLICATION,
+                STYLE_PROVIDER_PRIORITY_USER,
             );
         }
 

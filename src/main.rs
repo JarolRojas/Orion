@@ -6,6 +6,7 @@ use orion::services::{hyprland, ipc};
 use std::env;
 use std::process::ExitCode;
 use std::thread;
+use std::time::Duration;
 
 fn main() -> ExitCode {
     let _ = tracing_subscriber::fmt().try_init();
@@ -81,7 +82,24 @@ fn run_client(command: IpcCommand) -> ExitCode {
     }
 }
 
+fn stop_previous_daemon() {
+    let socket = default_socket_path();
+    if !socket.exists() {
+        return;
+    }
+    let Ok(runtime) = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+    else {
+        return;
+    };
+    // A stale socket simply yields a connection error, which is ignored.
+    let _ = runtime.block_on(ipc::send_command(&socket, &IpcCommand::Quit));
+    thread::sleep(Duration::from_millis(120));
+}
+
 fn run_daemon(windowed: bool) -> ExitCode {
+    stop_previous_daemon();
     let (settings, recovered) = load_settings();
     let (events_tx, events_rx) = async_channel::unbounded();
     if recovered {

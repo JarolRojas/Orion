@@ -3,6 +3,7 @@ local vars = require("orion_vars")
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vars.monitor_scale })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("GTK_IM_MODULE", "simple")
 
 hl.config({
     general = {
@@ -113,7 +114,7 @@ hl.layer_rule({
     name = "orion-overlay-blur",
     match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
     blur = true,
-    ignore_alpha = 0.15,
+    ignore_alpha = 0.04,
 })
 
 local function shell_quote(value)
@@ -135,7 +136,7 @@ local function terminal_launcher()
         quoted[#quoted + 1] = shell_quote(candidate)
     end
     return "for terminal in " .. table.concat(quoted, " ")
-        .. "; do if command -v \"$terminal\" >/dev/null 2>&1; then exec \"$terminal\"; fi; done"
+        .. "; do if command -v \"$terminal\" >/dev/null 2>&1; then export GTK_IM_MODULE=\"${GTK_IM_MODULE:-simple}\"; exec \"$terminal\"; fi; done"
 end
 
 local mainMod = "SUPER"
