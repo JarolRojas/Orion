@@ -40,7 +40,7 @@ Before every commit:
 
 ## 6. Tracked vs. Ignored Files
 - **Track in Git:** `.agents/`, `.claude/`, `GEMINI.md`, `CLAUDE.md`, `.gitignore`, `.claudeignore`, `src/`, `tests/`, `tools/`, `hypr/`, `assets/`, `docs/` (including `docs/plans/`), `install.sh`, `Cargo.toml`, `Cargo.lock`.
-- **Never commit:** API keys, tokens, `kimi.env`, `.env*`, `target/`, logs, backups, or local IDE state.
+- **Never commit:** API keys, tokens, `kimi.env`, `deepseek.env`, `.env*`, `target/`, logs, backups, or local IDE state.
 
 ## 7. Forbidden Destructive Operations
 Never execute without explicit user confirmation (and never erase commits linked in `docs/ai-trace.md`):

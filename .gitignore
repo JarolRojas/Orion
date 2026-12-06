@@ -10,6 +10,7 @@ plugins/**/*.so
 *.key
 *.pem
 kimi.env
+deepseek.env
 
 # Editor and IDE files
 .idea/
