@@ -59,11 +59,15 @@ impl WindowMenuPopup {
         Self { menu, windowed }
     }
 
+    pub fn hide(&self) {
+        self.menu.hide_all();
+    }
+
     pub fn toggle(&self, context: WindowMenuContext) {
         let menu = &self.menu;
         menu.hide_subs();
         if menu.window.is_visible() {
-            menu.window.set_visible(false);
+            menu.hide_all();
             return;
         }
         self.rebuild(context.state);
@@ -76,6 +80,7 @@ impl WindowMenuPopup {
             menu.main_card.set_margin_top(position.y);
         }
         menu.window.present();
+        let _ = menu.actions.try_send(ShellAction::WatchWindowMenu(true));
     }
 
     fn rebuild(&self, state: ActiveWindowState) {

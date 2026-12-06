@@ -146,11 +146,30 @@ async fn run_services(
     language: orion::core::i18n::Language,
     actions: async_channel::Receiver<ShellAction>,
 ) {
+    let action_events = events.clone();
+    let mut menu_watch: Option<tokio::task::JoinHandle<()>> = None;
     tokio::spawn(async move {
         while let Ok(action) = actions.recv().await {
             match action {
                 ShellAction::Window(action) => {
                     orion::services::window_actions::execute_window_action(action).await;
+                }
+                ShellAction::WatchWindowMenu(active) => {
+                    if let Some(handle) = menu_watch.take() {
+                        handle.abort();
+                    }
+                    if active {
+                        if let Some(socket) =
+                            hyprland::default_control_socket_path().filter(|path| path.exists())
+                        {
+                            let close_events = action_events.clone();
+                            menu_watch = Some(tokio::spawn(async move {
+                                if hyprland::wait_for_window_change(socket).await {
+                                    let _ = close_events.send(ShellEvent::CloseWindowMenu).await;
+                                }
+                            }));
+                        }
+                    }
                 }
                 ShellAction::Noop => {}
             }

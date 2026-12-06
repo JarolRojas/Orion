@@ -34,8 +34,12 @@ impl Menu {
     }
 
     pub fn hide_all(&self) {
+        let was_visible = self.window.is_visible();
         self.hide_subs();
         self.window.set_visible(false);
+        if was_visible {
+            let _ = self.actions.try_send(ShellAction::WatchWindowMenu(false));
+        }
     }
 
     pub fn fill_submenus(&self, state: ActiveWindowState) {

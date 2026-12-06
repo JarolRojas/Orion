@@ -59,6 +59,7 @@ pub struct WindowMenuContext {
 pub enum ShellEvent {
     Toast(ToastMessage),
     ToggleWindowMenu(WindowMenuContext),
+    CloseWindowMenu,
     ReloadCss,
     Quit,
 }
@@ -67,4 +68,5 @@ pub enum ShellEvent {
 pub enum ShellAction {
     Noop,
     Window(WindowAction),
+    WatchWindowMenu(bool),
 }
