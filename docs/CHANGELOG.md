@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Three-zone floating window titlebar plugin (`plugins/orion-bars/`, compiled automatically in `install.sh` against `/usr/include/hyprland`): left macOS traffic lights | centered title | right subtle `···` button.
+- Bilingual (`en` default / `es`) GTK4 crystal-glass Window Menu popover (`orion window-menu`, `Super+.`, or right `···` titlebar button) with Toggle Floating/Tiled, Snap Left/Right, Fullscreen, Pin, Center, Hide to `special:hidden`, Move workspace, and Close.
 - Minimalist `hyprlock` lock screen (`hypr/hyprlock.conf`, `Super+L`) with blurred default wallpaper and `Inter` clock.
 - Floating-only macOS-style window titlebars via `hyprbars` (left-side traffic lights: close, minimize to `special:hidden`, maximize; hidden on tiled windows), GTK3/GTK4 left-side button layout, and terminal-scoped translucent glass rule (`orion-terminal-glass`).
 - Minimalist default Orion wallpaper (`assets/wallpapers/orion-default.jpg`) managed via `hyprpaper` 0.8 (`hypr/hyprpaper.conf`, autostart in `hypr/hyprland.lua`, automatic install & cleanup in `install.sh`).

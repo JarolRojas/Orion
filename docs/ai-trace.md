@@ -2,6 +2,27 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-026] 2026-12-06 — Three-Zone `orion-bars` Titlebar (`···` Right Button) & Glassmorphism Window Menu (`feat/window-menu-and-3zone-bars`) {#t-026}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-026]`) | **Plans:** `docs/plans/030-window-actions-core-and-service.md`, `docs/plans/031-gtk4-window-menu-ui.md`, `docs/plans/032-three-zone-orion-bars.md`, `docs/plans/033-fix-orion-bars-hyprland-057-rounding.md`
+- **Commits (immutable):**
+  - `d5e9554` — `feat(window-menu): add window actions core, i18n, and Hyprland executor`
+  - `6ab5404` — `feat(ui): add GTK4 glassmorphism window menu popover and wiring`
+  - `363b3ba` — `feat(bars): add 3-zone orion-bars plugin with right-side window menu button`
+  - `a89d376` — `fix(bars): match Hyprland 0.57.2 float rounding API in orion-bars`
+- **Execution:** `Kimi (kimi-k3.1-pro)` across all 4 plans — **0 Claude tokens used** (Plan 030: 3/5 after 2 transient `EAI_AGAIN` DNS failures; Plan 031: 3/5; Plan 032: 2/5; Plan 033: 1/5).
+- **Technical reasoning & mental model:**
+  - `WindowMenuPopup` (`orion-popover-window-menu`) hides itself immediately on click and waits `45ms` before dispatching `ShellAction::Window(action)` so Wayland returns focus to the underlying window before `hyprctl dispatch` executes.
+  - Upstream `hyprbars` only supported global `bar_buttons_alignment`; vendoring into `plugins/orion-bars/` and adding per-button `alignment = "left" | "right"` with independent `leftOffset`/`rightOffset` in `doButtonPress`, `renderBarButtons`, `renderBarButtonsText`, and `damageOnButtonHover` delivers exact 3-zone titlebars compiled directly against `/usr/include/hyprland` (no `hyprpm` needed).
+  - Adapted 4 rounding lines from upstream 0.58 `Math::SCornerRadii` back to Hyprland 0.57.2 `float` `presentation().rounding()`.
+- **Attempt log:**
+  - Plan 030: Attempts 1 & 2 failed on transient `EAI_AGAIN` API network errors; Attempt 3 passed (`d5e9554`).
+  - Plan 031: Attempts 1 & 2 hit `max_turns (12)` creating 6 files and fixing GTK4 deprecations; Attempt 3 passed (`6ab5404`).
+  - Plan 032: Attempt 1 hit `max_turns (12)`; Attempt 2 passed (`363b3ba`).
+  - Architect audit caught Hyprland 0.58 `SCornerRadii` mismatch via `make -C plugins/orion-bars`; Plan 033 fixed it on Kimi Attempt 1/5 (`a89d376`), and `make -C plugins/orion-bars` compiled `orion-bars.so` (401K) cleanly in 11s with 0 warnings.
+- **Handoff notes for next AI:**
+  - If Hyprland upgrades to 0.58+ and changes `presentation().rounding()` to `SCornerRadii`, update `plugins/orion-bars/barDeco.cpp` lines 587–656.
+  - Add `EAI_AGAIN` / `Can't reach the API server` to `is_environment_error()` in `tools/run-coder.sh` when integrating DeepSeek next.
+
 ## [T-025] 2026-12-06 — Green Button & Double-Click Floating Maximize Toggle (`feat/lockscreen-and-window-bars`) {#t-025}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-025]`) | **Plan:** `docs/plans/029-green-button-toggle-maximize.md`
 - **Commits (immutable):** `2775673` — `feat(hyprland): toggle floating maximize on green button and double-click`

@@ -21,10 +21,13 @@ Orion is a modular Wayland desktop shell built in **Rust + GTK4 + `gtk4-layer-sh
 - `src/core/hyprland.rs` — Pure `parse_workspace_event()` parser (`workspace>>` / `workspacev2>>`).
 - `src/services/ipc.rs` — Async `tokio` Unix socket server (`run_server`) and client (`send_command`).
 - `src/services/hyprland.rs` — Async Hyprland `.socket2.sock` workspace watcher with consecutive deduplication.
-- `src/ui/theme_loader.rs` — Hot-reloadable `CssProvider` loading `tokens.css` + `osd.css`.
+- `src/services/window_actions.rs` — Async Hyprland Lua dispatcher executor (`execute_window_action`, 2s timeout).
+- `src/ui/theme_loader.rs` — Hot-reloadable `CssProvider` loading `tokens.css`, `osd.css`, and `window_menu.css`.
 - `src/ui/osd/mod.rs` — `OsdWindow` (`orion-osd`, `Layer::Overlay`, `KeyboardMode::None`, coalescing auto-dismiss).
+- `src/ui/window_menu/mod.rs` — `WindowMenuPopup` (`orion-popover-window-menu`, centered crystal-glass window actions popover).
 - `src/ui/mod.rs` — GLib main loop UI runner with `ApplicationHoldGuard`.
 - `src/main.rs` — Single binary entrypoint (daemon + CLI IPC client + `tokio`/GLib wiring).
+- `plugins/orion-bars/` — Vendored Hyprland C++ titlebar plugin with per-button `alignment = "left" | "right"` support (`orion-bars.so`).
 
 ## 4. Planned IPC Contract (`$XDG_RUNTIME_DIR/orion/orion.sock`)
 - `orion ping` — Daemon health check.
