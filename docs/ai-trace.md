@@ -2,6 +2,22 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-037] 2026-12-06 — Integrate DeepSeek Provider & Network Error Detection in `tools/run-coder.sh` (`chore/run-coder-deepseek`) {#t-037}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-037]`) | **Plan:** Direct Architect tooling update (no `src/`/`tests/`/`assets/styles/`/`hypr/` changes)
+- **Commits (immutable):** `809da07` — `chore(tools): integrate DeepSeek coder modes and network env-error checks`
+- **Execution:** `Architect (agy) direct tooling update` (consistent with `fb882c2`, `aa7debe`, `da697be`).
+- **Technical reasoning & mental model:**
+  - DeepSeek's Anthropic-compatible endpoint (`https://api.deepseek.com/anthropic`) uses the V4 lineup (`deepseek-flash` default, `deepseek-v4-pro` flagship; legacy `deepseek-chat`/`deepseek-reasoner` retired) and recommends `CLAUDE_CODE_SUBAGENT_MODEL`, `API_TIMEOUT_MS=600000`, and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`.
+  - Sourcing `~/.config/orion/deepseek.env` directly into the main shell would risk leaking `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN`/`ANTHROPIC_MODEL` into `run_claude_master` during `--coder deepseek-auto` fallback if a user copied DeepSeek's Anthropic env vars verbatim. Reading `.env` files inside a subshell (`load_kimi_env`/`load_deepseek_env`) normalizes provider variables without polluting the parent environment, and preserves caller inline env overrides.
+  - Scoped `--model` to the active Tier-1 or Claude mode so `--coder deepseek-auto --model deepseek-v4-pro` never passes `deepseek-v4-pro` to Claude Master on fallback.
+  - Checking `is_environment_error "$CODER_LOG"` before `run_gates` avoids wasting `cargo test` time when an attempt already hit `EAI_AGAIN`, `Can't reach the API server`, or `API Error: 401/402/403/404`.
+  - Validated all 9 router paths (defaults, Anthropic-style `.env` mapping, zero Claude fallback leakage, `--model` scoping, `EAI_AGAIN`, `Can't reach the API server`, `API Error: 402`, missing key, Kimi `[1m]` strip, strict `--coder deepseek` no-fallback, invalid mode) using a mock `claude` stub + real `./tools/check-gates.sh`.
+- **Attempt log:**
+  - Single pass: `bash -n`, 9/9 isolated router tests, and `./tools/check-gates.sh` (23/23 Cargo tests, 0 warnings) all passed.
+- **Handoff notes for next AI:**
+  - `~/.config/orion/deepseek.env` accepts either `DEEPSEEK_API_KEY` (+ optional `DEEPSEEK_MODEL`, `DEEPSEEK_BASE_URL`, `DEEPSEEK_MAX_TURNS`, `DEEPSEEK_EFFORT`, `DEEPSEEK_MAX_ATTEMPTS`, `DEEPSEEK_API_TIMEOUT_MS`) or standard `ANTHROPIC_AUTH_TOKEN`/`ANTHROPIC_MODEL`/`ANTHROPIC_BASE_URL`.
+  - Unlike Kimi (where Moonshot rejects trailing `[1m]` with 404), `DEEPSEEK_MODEL` is passed verbatim so users can opt into `deepseek-flash[1m]` or `deepseek-v4-pro[1m]` if desired.
+
 ## [T-036] 2026-12-06 — Auto-Dismiss Window Menu on Move/Resize & Rename "Close window" (`feat/window-menu-and-3zone-bars`) {#t-036}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-036]`) | **Plans:** `docs/plans/045-close-window-label-and-watcher.md`, `docs/plans/046-wire-window-menu-auto-dismiss.md`
 - **Commits (immutable):**

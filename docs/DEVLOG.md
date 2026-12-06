@@ -2,6 +2,19 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-037] 2026-12-06 — Integrate DeepSeek Provider & Network Error Detection in `tools/run-coder.sh` (`chore/run-coder-deepseek`)
+- **Requested task:** Create a new branch from `main` to integrate DeepSeek (`https://api.deepseek.com/anthropic`, `~/.config/orion/deepseek.env`) into `tools/run-coder.sh` for cost comparison with Kimi and Claude, and add `EAI_AGAIN|Can't reach the API server` to `is_environment_error()`.
+- **Solution summary:**
+  - Added `--coder deepseek` (up to 5 attempts, no Claude fallback, symmetric to `--coder kimi`) and `--coder deepseek-auto` (up to 5 DeepSeek attempts with automatic escalation to Claude Master), keeping `--coder auto` as `Kimi -> Claude`, plus optional `--model MODEL` override scoped to the active provider.
+  - Added isolated subshell `.env` loaders (`load_kimi_env` and `load_deepseek_env`) supporting both Orion-style (`DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` / `DEEPSEEK_BASE_URL`) and Anthropic-docs-style (`ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_MODEL` / `ANTHROPIC_BASE_URL`) env files without leaking `ANTHROPIC_*` variables across providers or into Claude Master fallback. Default DeepSeek model is `deepseek-flash` (`API_TIMEOUT_MS=600000`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, `CLAUDE_CODE_SUBAGENT_MODEL=$DEEPSEEK_MODEL`).
+  - Expanded `is_environment_error()` to catch `EAI_AGAIN`, `Can't reach the API server`, and `API Error: 402` (Insufficient Balance) alongside `401`/`403`/`404` and toolchain/filesystem errors, checking `$CODER_LOG` before running gates so network/API outages abort immediately with exit code 2 without counting attempts or escalating to Claude.
+  - Enhanced `[trace]` footer with `model=<id>` and `duration=<N>s` for side-by-side Kimi/DeepSeek/Claude cost and latency tracking, and added `deepseek.env` to `.gitignore` and `.agents/rules/`.
+- **Files touched:** `tools/run-coder.sh`, `.gitignore`, `.agents/rules/git.md`, `.agents/rules/agent-roles-and-tokens.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Generalizing Tier-1 retry/gate/escalation mechanics behind provider variables makes future Anthropic-compatible coding backends trivial to benchmark while guaranteeing zero cross-provider credential leakage.
+- **Traceability:** `docs/ai-trace.md#t-037` | Commits: `809da07` (`chore(tools): integrate DeepSeek coder modes and network env-error checks`)
+- **Verification:** `bash -n tools/run-coder.sh` (pass), 9/9 isolated router tests (mock `claude` + real `./tools/check-gates.sh`, pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending live DeepSeek smoke test on Arch`
+- **Next step:** User configures `~/.config/orion/deepseek.env` (`DEEPSEEK_API_KEY=...`) and optionally tests `./tools/run-coder.sh <plan> --coder deepseek`, then approves merge of `chore/run-coder-deepseek` into `main`.
+
 ## [T-036] 2026-12-06 — Auto-Dismiss Window Menu on Move/Resize & Rename "Close window" (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Automatically close `WindowMenuPopup` whenever the underlying active window is resized, moved, refocused, closed, or switches workspace, and rename the last button from "Close" / "Cerrar" to "Close window" / "Cerrar ventana".
 - **Solution summary:**
