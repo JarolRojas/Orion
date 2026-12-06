@@ -24,6 +24,7 @@
 namespace {
 constexpr double ANIMATION_MS = 200.0;
 constexpr double DEBOUNCE_MS = 220.0;
+constexpr double SNAPSHOT_INTERVAL_MS = 33.0;
 
 double elapsedMs(const decltype(Time::steadyNow())& since) {
     return std::chrono::duration<double, std::milli>(Time::steadyNow() - since).count();
@@ -86,6 +87,7 @@ void COrionExpose::beginOpen() {
     m_state = EExposeState::OPENING;
     m_animationStart = Time::steadyNow();
     m_lastToggle = m_animationStart;
+    m_lastSnapshot = Time::steadyNow() - std::chrono::seconds(1);
     m_progress = 0.0;
     m_hoveredIdx = -1;
     m_selectedIdx = -1;
@@ -188,15 +190,20 @@ void COrionExpose::onRenderPre(PHLMONITOR monitor) {
         }
     }
 
-    m_inSnapshot = true;
-    for (auto& item : m_items) {
-        const auto window = item.window.lock();
-        if (window)
-            item.fb = g_pHyprRenderer->makeSnapshotFB(window);
-        else
-            item.fb.reset();
+    const bool needsSnapshot = elapsedMs(m_lastSnapshot) >= SNAPSHOT_INTERVAL_MS ||
+        std::any_of(m_items.begin(), m_items.end(), [](const auto& item) { return !item.window.expired() && !item.fb; });
+    if (needsSnapshot) {
+        m_lastSnapshot = Time::steadyNow();
+        m_inSnapshot = true;
+        for (auto& item : m_items) {
+            const auto window = item.window.lock();
+            if (window)
+                item.fb = g_pHyprRenderer->makeSnapshotFB(window);
+            else
+                item.fb.reset();
+        }
+        m_inSnapshot = false;
     }
-    m_inSnapshot = false;
 }
 
 void COrionExpose::renderOverride(Render::CRenderContext& ctx, PHLMONITOR monitor) {
@@ -219,17 +226,23 @@ void COrionExpose::renderOverride(Render::CRenderContext& ctx, PHLMONITOR monito
         if (item.window.expired() || !item.fb || !item.fb->getTexture())
             continue;
         const CBox current = lerpBox(item.origBox, item.targetBox, m_progress);
-        const double ratioX = current.width / std::max(1.0, item.origBox.width);
-        const double ratioY = current.height / std::max(1.0, item.origBox.height);
+        const double sx = current.width / std::max(1.0, item.origBox.width);
+        const double sy = current.height / std::max(1.0, item.origBox.height);
         const CBox box = scaledBox(current, scale);
 
         CTexPassElement::SRenderData textureData;
         textureData.tex = item.fb->getTexture();
-        const Vector2D texSize = textureData.tex->m_size / scale;
-        if (std::abs(texSize.x - item.fullSize.x) <= 6.0 && std::abs(texSize.y - item.fullSize.y) <= 6.0) {
-            const CBox drawBox = {current.x - item.padLeft * ratioX, current.y - item.padTop * ratioY,
-                                  current.width + (item.padLeft + item.padRight) * ratioX,
-                                  current.height + (item.padTop + item.padBottom) * ratioY};
+        const Vector2D texLogical = textureData.tex->m_size / scale;
+        const bool isMonitorSized = std::abs(texLogical.x - monitor->m_size.x) <= 8.0 &&
+            std::abs(texLogical.y - monitor->m_size.y) <= 8.0;
+        if (isMonitorSized) {
+            const CBox drawBox = {current.x - item.origBox.x * sx, current.y - item.origBox.y * sy,
+                                  texLogical.x * sx, texLogical.y * sy};
+            textureData.box = scaledBox(drawBox, scale);
+        } else if (std::abs(texLogical.x - item.fullSize.x) <= 6.0 && std::abs(texLogical.y - item.fullSize.y) <= 6.0) {
+            const CBox drawBox = {current.x - item.padLeft * sx, current.y - item.padTop * sy,
+                                  current.width + (item.padLeft + item.padRight) * sx,
+                                  current.height + (item.padTop + item.padBottom) * sy};
             textureData.box = scaledBox(drawBox, scale);
         } else {
             textureData.box = box;
@@ -242,7 +255,7 @@ void COrionExpose::renderOverride(Render::CRenderContext& ctx, PHLMONITOR monito
             CBorderPassElement::SBorderData borderData;
             borderData.box = box;
             borderData.grad1 = Config::CGradientValueData(CHyprColor(0x8aa2ffff));
-            borderData.round = static_cast<int>(std::round(item.origRounding * ratioX * scale));
+            borderData.round = static_cast<int>(std::round(item.origRounding * sx * scale));
             borderData.borderSize = std::max(2, static_cast<int>(std::round(2.0 * scale)));
             Render::IHyprRenderer::addPassElement(ctx, makeUnique<CBorderPassElement>(borderData));
         }

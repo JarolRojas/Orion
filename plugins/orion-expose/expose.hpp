@@ -74,6 +74,7 @@ class COrionExpose {
     std::vector<SExposeItem> m_items;
     decltype(Time::steadyNow()) m_animationStart;
     decltype(Time::steadyNow()) m_lastToggle = Time::steadyNow() - std::chrono::seconds(1);
+    decltype(Time::steadyNow()) m_lastSnapshot = Time::steadyNow() - std::chrono::seconds(1);
     double m_progress = 0.0;
     int m_hoveredIdx = -1;
     int m_selectedIdx = -1;
