@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-028] 2026-12-06 — Guard `plugin.hyprbars` Config & Safe Autoload (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Fix `unknown config key plugin.hyprbars.*` errors when `orion-bars.so` is unloaded or not yet loaded during initial Hyprland startup.
+- **Solution summary:** Moved `plugin.hyprbars` config, the 4 `add_button` calls, and `orion-no-bar-tiled` inside `if hl.plugin and hl.plugin.hyprbars then ... end` in `hypr/hyprland.lua`, and added a startup fallback inside `hl.on("hyprland.start", ...)` that loads `orion-bars.so` via `hyprctl plugin load` and triggers a single `hyprctl reload`.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/035-guard-orion-bars-config.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Guarantees zero Hyprland config errors on fresh boots, plugin unloads, or machines without `orion-bars.so` built yet.
+- **Traceability:** `docs/ai-trace.md#t-028` | Plan: `docs/plans/035-guard-orion-bars-config.md` | Commits: `4535483` (`fix(hyprland): guard hyprbars config until orion-bars plugin is loaded`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass), live `hyprctl reload` (ok, 0 configerrors); Arch check: `Pending Arch check`
+- **Next step:** User confirms the new `···` hover and macOS glass window menu look great, then merges `feat/window-menu-and-3zone-bars` into `main` and integrates DeepSeek.
+
 ## [T-027] 2026-12-06 — Transparent Hover `···` Dots & Sleek macOS Glass Window Menu (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Remove the background circle from the right-side `···` button (muted semi-opaque dots turning pure white on hover) and redesign the `orion window-menu` popup into a clean macOS frosted-glass context menu.
 - **Solution summary:** Added optional `hover_fg_color` + cached hover icon texture and zero-alpha background skip to `plugins/orion-bars/` (`bg_color = "rgba(00000000)"`, `fg_color = "rgba(f5f7fa80)"`, `hover_fg_color = "rgb(ffffff)"` in `hypr/hyprland.lua`), added `@orion_menu_bg` and `@orion_menu_hover` tokens in `assets/styles/tokens.css`, stripped all default GTK4 button chrome in `assets/styles/window_menu.css` (`border: none`, `background-image: none`, `box-shadow: none`, compact `14px` frosted card), and grouped menu items with subtle separators and `14px` `.orion-menu-icon` symbolic icons in `src/ui/window_menu/mod.rs`.

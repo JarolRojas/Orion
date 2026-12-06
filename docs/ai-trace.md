@@ -2,6 +2,19 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-028] 2026-12-06 — Guard `plugin.hyprbars` Config & Safe Autoload (`feat/window-menu-and-3zone-bars`) {#t-028}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-028]`) | **Plan:** `docs/plans/035-guard-orion-bars-config.md`
+- **Commits (immutable):** `4535483` — `fix(hyprland): guard hyprbars config until orion-bars plugin is loaded`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `hl.config({ plugin = { hyprbars = ... } })` raises `unknown config key` if evaluated before `orion-bars.so` registers its `plugin:hyprbars:*` config options.
+  - Guarding the entire `hyprbars` config, buttons, and `orion-no-bar-tiled` behind `if hl.plugin and hl.plugin.hyprbars then` plus loading via `hyprctl plugin load ... && hyprctl reload` inside `hyprland.start` makes boot and plugin reload 100% error-free.
+- **Attempt log:**
+  - Attempt 1/5: Guarded config block and added startup load fallback, passed `./tools/check-gates.sh`, committed `4535483` in 1m28s.
+  - Architect audit: Verified full diff, `luac -p hypr/hyprland.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Never put `plugin.hyprbars.*` keys inside the unguarded top-level `hl.config({ ... })` block.
+
 ## [T-027] 2026-12-06 — Transparent Hover `···` Dots & Sleek macOS Glass Window Menu (`feat/window-menu-and-3zone-bars`) {#t-027}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-027]`) | **Plan:** `docs/plans/034-polish-dots-and-window-menu.md`
 - **Commits (immutable):** `62b2d03` — `style(window-menu): transparent hover dots and sleek macOS glass menu`
