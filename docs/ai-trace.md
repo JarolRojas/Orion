@@ -2,6 +2,22 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-042] 2026-12-06 — Native Hyprland 0.57.2 C++ GPU-Scaled Live Exposé Plugin (`plugins/orion-expose/`, `feat/window-expose`) {#t-042}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-042]`) | **Linked Tasks:** `[T-040]`, `[T-041]` | **Plans:** `docs/plans/056-orion-expose-cpp-plugin.md`, `docs/plans/057-wire-orion-expose-plugin-and-hook-fix.md`
+- **Commits (immutable):**
+  - `6abc1cc` — `feat(expose): add native Hyprland overview plugin`
+  - `4482b7c` — `fix(expose): wire native plugin and harden hooks`
+  - `731011b` — `chore(tools): allow make in coder ALLOWED_TOOLS`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 056: `Kimi (kimi-k3.1-pro)` attempt 5/5 (1158s; attempts 1–4 hit `max_turns (18)` iterating on Hyprland 0.57.2 headers; attempt 5 replaced non-existent `CTexture` with `g_pHyprRenderer->createTexture(cairo_surface_t*)` and built with 0 warnings under `-Wall -Wextra -Wpedantic`).
+  - Plan 057: `--coder deepseek-auto` cascade in action — DeepSeek attempts 1–4 hit `max_turns (12)` (partly due to `bash -n` permission denial), automatically fell back to `Kimi (kimi-k3.1-pro)` attempt 1/3 which passed all gates and committed `4482b7c` (217s total).
+- **Technical reasoning & mental model:**
+  - Lua physical resize (`[T-040]`) reflowed terminal/app internals and allowed typing/interaction inside windows; native C++ plugin hooks `Render::IHyprRenderer::renderWorkspaceWindows` & `renderWorkspaceWindowsFullscreen` (both `eSceneMode` and non-`eSceneMode` overloads, matched strictly via `match.demangled.contains(name + "(")` so substring search cannot misbind) and captures live GPU FBOs in `Event::bus()->m_events.render.pre` via `g_pHyprRenderer->makeSnapshotFB(window)` under an `m_inSnapshot` re-entrancy guard.
+  - All input events (`input.mouse.{move,button,axis}`, `input.keyboard.key`) cancel via `info.cancelled = true` when active so zero clicks/scroll/keystrokes leak into underlying apps; `setCursorFromName("pointer", true)` updates pointer feedback cleanly on hover.
+  - `hypr/orion_expose.lua` routes `SUPER + Tab` to `hl.plugin.orion_expose.toggle()` when loaded and retains the Lua fallback otherwise; `install.sh` compiles and installs `orion-expose.so` alongside `orion-bars.so`.
+- **Handoff notes for next AI:**
+  - `plugins/orion-expose/` compiles against `/usr/include/hyprland` (Hyprland 0.57.2) with `make -C plugins/orion-expose`; if Hyprland upgrades its renderer headers later, check `IHyprRenderer::renderWorkspaceWindows*` and `makeSnapshotFB` signatures first.
+
 ## [T-041] 2026-12-06 — Fix Invalid `workspace.focused` Event Name in `hypr/orion_expose.lua` (`feat/window-expose`) {#t-041}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-041]`) | **Linked Task:** `[T-040]` (`1a8cf49`) | **Plan:** `docs/plans/055-fix-expose-workspace-active-event.md`
 - **Commits (immutable):** `0d27a55` — `fix(expose): use valid workspace.active event in Lua config`

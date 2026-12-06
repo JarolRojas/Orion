@@ -2,6 +2,21 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-042] 2026-12-06 — Native Hyprland 0.57.2 C++ GPU-Scaled Live Exposé Plugin (`plugins/orion-expose/`, `feat/window-expose`)
+- **Requested task:** Upgrade `Super + Tab` Exposé so windows stay at their real internal resolution (no app resizing/reflow), render live on the GPU with zero duplication behind them, block all typing/clicking into windows while open, show a `pointer` cursor on hover, and display a hover-revealed circular `×` close button at the top-right corner of each window (alongside `Q`).
+- **Solution summary:**
+  - Built native Hyprland 0.57.2 C++ plugin `plugins/orion-expose/` (`Makefile`, `layout.{hpp,cpp}`, `expose.{hpp,cpp}`, `main.cpp`, compiled cleanly with `-Wall -Wextra -Wpedantic` to `orion-expose.so`, `6abc1cc`):
+    - Optimal DP proportional row-packing layout (`1..4` rows, max scale `0.85`, horizontally & vertically centered) + 2D spatial arrow navigation.
+    - Live GPU frames via `g_pHyprRenderer->makeSnapshotFB(window)` inside `Event::bus()->m_events.render.pre`, overriding `renderWorkspaceWindows` & `renderWorkspaceWindowsFullscreen` (both overloads) so windows render once with smooth 200ms `easeOutCubic` zoom-out/zoom-in directly over the real wallpaper (zero resizing, zero duplication).
+    - Full input interception via cancellable `Event::bus()->m_events.input.{mouse,keyboard}` listeners (`info.cancelled = true`), automatic `pointer`/`left_ptr` cursor switching, hover accent border (`#8aa2ff`), and cached Cairo circular `×` close button (`#e06c75` danger red on hover) + `Q` close with dynamic re-layout.
+  - Hardened exact symbol hook matching (`match.demangled.contains(name + "(")`), rounded physical `CBox`es, added null monitor guards, wired `orion-expose.so` loading in `hypr/hyprland.lua`, routed `Super + Tab` in `hypr/orion_expose.lua` to `hl.plugin.orion_expose.toggle()` with Lua fallback, and added `build_and_install_orion_expose()` to `install.sh` (`4482b7c`).
+  - Added `Bash(make:*)` to `ALLOWED_TOOLS` in `tools/run-coder.sh`.
+- **Files touched:** `plugins/orion-expose/{Makefile,layout.hpp,layout.cpp,expose.hpp,expose.cpp,main.cpp}`, `hypr/hyprland.lua`, `hypr/orion_expose.lua`, `install.sh`, `tools/run-coder.sh`, `docs/plans/056..057`, `docs/*`.
+- **Why / Future hooks:** Native compositor-level GPU rendering delivers true GNOME/macOS Mission Control (live frames, zero reflow, zero duplication, full input isolation) while keeping `hypr/orion_expose.lua` as a graceful fallback if the `.so` is unavailable.
+- **Traceability:** `docs/ai-trace.md#t-042` | Linked: `[T-040]`, `[T-041]` | Plans: `056`, `057` | Commits: `6abc1cc`, `4482b7c`, `731011b`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `luac -p hypr/hyprland.lua hypr/orion_expose.lua` (pass), `bash -n install.sh` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update` (or installs `orion-expose.so` + `hyprctl plugin load ~/.local/share/orion/plugins/orion-expose.so && hyprctl reload`), tests live GPU `Super + Tab` Exposé on Arch + Hyprland, and approves merge of `feat/window-expose` into `main`.
+
 ## [T-041] 2026-12-06 — Fix Invalid `workspace.focused` Event Name in `hypr/orion_expose.lua` (`feat/window-expose`)
 - **Requested task:** Fix the Hyprland Lua config load error reported at `.config/hypr/orion_expose.lua:308`.
 - **Solution summary:** Diagnosed against `/usr/share/hypr/stubs/hl.meta.lua:36` that Hyprland 0.57.2's real Lua event name is `"workspace.active"` rather than `"workspace.focused"`. Delegated 1-line fix to DeepSeek (`deepseek-flash` via `--coder deepseek-auto`, attempt 1/4 in 11s, `0d27a55`).
