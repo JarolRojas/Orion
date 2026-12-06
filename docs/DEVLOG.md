@@ -10,7 +10,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `src/core/{events,hyprland,i18n}.rs`, `src/services/hyprland.rs`, `src/main.rs`, `src/ui/mod.rs`, `src/ui/window_menu/{mod,items}.rs`, `tests/{window_menu_tests,services_tests}.rs`, `docs/plans/045..046`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Direct `.socket.sock` querying (`query_socket_json`) avoids spawning subprocesses and establishes a reusable fast Hyprland IPC helper for future top-bar active-window titles, Dynamic Island, and anchored popovers.
 - **Traceability:** `docs/ai-trace.md#t-036` | Plans: `045`, `046` | Commits: `1d647a2`, `4c40cfa`
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User rebuilds and restarts `orion` (`cargo build --release && cp target/release/orion ~/.local/bin/orion` + `~/.local/bin/orion &`), verifies auto-dismiss on keyboard/mouse move & resize + `"Cerrar ventana"` label, then approves merge of `feat/window-menu-and-3zone-bars` into `main`.
 
 ## [T-035] 2026-12-06 — Raise Floating Windows to Front on `Alt+Tab` / `Alt+Shift+Tab` (`feat/window-menu-and-3zone-bars`)
@@ -19,7 +19,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/hyprland.lua`, `docs/plans/044-alt-tab-bring-floating-to-top.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Matches natural floating-desktop `Alt+Tab` stacking expectations while leaving tiled windows unaffected (`bring_to_top` is a safe no-op on tiled panes).
 - **Traceability:** `docs/ai-trace.md#t-035` | Plan: `docs/plans/044-alt-tab-bring-floating-to-top.md` | Commits: `577f2e0` (`fix(hyprland): raise floating window to top on Alt+Tab`)
-- **Verification:** `luac -p hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests); Arch check: `Pending Arch check`
+- **Verification:** `luac -p hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User copies `hypr/hyprland.lua` to `~/.config/hypr/` and reloads Hyprland to verify `Alt+Tab` / `Alt+Shift+Tab`, then approves merge of `feat/window-menu-and-3zone-bars` into `main`.
 
 ## [T-034] 2026-12-06 — Fix Mouse Clicks Blocked Inside `WindowMenuPopup` (`feat/window-menu-and-3zone-bars`)
@@ -28,7 +28,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `src/ui/window_menu/mod.rs`, `docs/plans/043-fix-window-menu-clicks.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Codifies the GTK4 `Overlay` gesture invariant: never attach a `Claimed`-on-`pressed` `GestureClick` to a container holding `gtk4::Button` children; overlay sibling separation already shields `backdrop` from clicks inside cards.
 - **Traceability:** `docs/ai-trace.md#t-034` | Plan: `docs/plans/043-fix-window-menu-clicks.md` | Linked: `[T-031]` (`71f25df`), `[T-032]` (`a40451f`) | Commits: `c033ee0` (`fix(window-menu): remove card click claim that cancelled button clicks`)
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User rebuilds and restarts `orion` (`./install.sh --update` + `~/.local/bin/orion &`), verifies mouse clicks and click-outside dismiss on `WindowMenuPopup` plus the new toast diffusion, then approves merge into `main`.
 
 ## [T-033] 2026-12-06 — Toast Frosted Glass Blur, Smooth Fade Animations & Diffused Outer Shadow (`feat/window-menu-and-3zone-bars`)
@@ -37,7 +37,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `src/ui/osd/mod.rs`, `docs/plans/042-toast-frosted-blur-fade-shadow.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Establishes reusable `@orion_osd_bg` frosted-pill styling and balanced `ignore_alpha = 0.28` threshold so outer shadows never trigger rectangular Hyprland blur cutoffs across toasts, popovers, or upcoming OSD surfaces.
 - **Traceability:** `docs/ai-trace.md#t-033` | Plan: `docs/plans/042-toast-frosted-blur-fade-shadow.md` | Commits: `964b0cf` (`style(osd): add frosted glass tint, smooth fade animations, and diffused shadow`)
-- **Verification:** `luac -p hypr/hyprland.lua hypr/orion_vars.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests); Arch check: `Pending Arch check`
+- **Verification:** `luac -p hypr/hyprland.lua hypr/orion_vars.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User runs `./install.sh --update && hyprctl reload && ~/.local/bin/orion &` to verify both the fixed `WindowMenuPopup` (`···` / `Super + .`) and the upgraded frosted/fading/shadowed toasts, then approves merge into `main`.
 
 ## [T-032] 2026-12-06 — Fix `WindowMenuPopup` Not Mapping on Wayland (`resizable(true)`) (`feat/window-menu-and-3zone-bars`)
@@ -46,7 +46,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `src/ui/window_menu/mod.rs`, `docs/plans/041-fix-overlay-window-resizable.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Documents the mandatory Wayland rule that any 4-edge anchored `gtk4-layer-shell` overlay window must use `.resizable(true)` and a non-zero backdrop minimum size so the compositor maps it reliably.
 - **Traceability:** `docs/ai-trace.md#t-032` | Plan: `docs/plans/041-fix-overlay-window-resizable.md` | Linked: `[T-031]` (`71f25df`) | Commits: `a40451f` (`fix(window-menu): enable resizable window so 4-edge layer-shell maps on Wayland`)
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests, `mod.rs` 161 lines); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests, `mod.rs` 161 lines); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User runs `./install.sh --update` and `~/.local/bin/orion &` to verify `···` and `Super + .` open the rebuilt menu cleanly, and clarifies desired toast diffusion style before Plan 042.
 
 ## [T-031] 2026-12-06 — Clean `gtk4::Overlay` Rebuild of `WindowMenuPopup` (`/claude`) (`feat/window-menu-and-3zone-bars`)
@@ -55,7 +55,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `src/ui/window_menu/mod.rs`, `src/ui/window_menu/items.rs`, `assets/styles/window_menu.css`, `docs/plans/040-claude-rebuild-window-menu.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Eliminates `gtk4::Fixed` allocation caching and hardcoded submenu widths permanently, providing a rock-solid `gtk4::Overlay` + backdrop popover template for all upcoming Orion bar tray popovers.
 - **Traceability:** `docs/ai-trace.md#t-031` | Plan: `docs/plans/040-claude-rebuild-window-menu.md` | Linked: `[T-030]` (`338ef71`, `9bc1010`) | Commits: `71f25df` (`refactor(window-menu): rebuild popup with gtk4 Overlay, separate submenus, and exact positioning`)
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests, `mod.rs` 160 lines, `items.rs` 179 lines); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests, `mod.rs` 160 lines, `items.rs` 179 lines); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User runs `./install.sh --update` and `~/.local/bin/orion &` to verify all 4 bugs are resolved, then merges `feat/window-menu-and-3zone-bars` into `main` and configures DeepSeek.
 
 ## [T-030] 2026-12-06 — Dynamic State-Aware Window Menu, Click-Outside Dismiss, Side Submenus & Real Adwaita Icons (`feat/window-menu-and-3zone-bars`)
@@ -66,7 +66,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `src/core/{events,hyprland,i18n}.rs`, `src/services/ipc.rs`, `src/ui/mod.rs`, `src/ui/window_menu/{mod,items}.rs`, `assets/styles/window_menu.css`, `hypr/hyprland.lua`, `tests/{services_tests,window_menu_tests}.rs`, `docs/plans/037..039`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Full-monitor transparent `Layer::Overlay` + `Fixed` + bounds-checked `GestureClick` gives 100% reliable Wayland click-outside dismissal and side submenus without extra layer windows, reusable for upcoming top-bar tray popovers.
 - **Traceability:** `docs/ai-trace.md#t-030` | Plans: `037`, `038`, `039` | Commits: `05dad8f`, `338ef71`, `9bc1010`
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests), `luac -p hypr/hyprland.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests), `luac -p hypr/hyprland.lua` (pass); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User runs `./install.sh --update`, `hyprctl reload`, and `~/.local/bin/orion &` to test click-outside dismiss, dynamic labels/icons, and Snap/Workspace side submenus, then merges `feat/window-menu-and-3zone-bars` into `main` and configures DeepSeek.
 
 ## [T-029] 2026-12-06 — Larger `···` Button & Top-Right Window Menu Anchor (`feat/window-menu-and-3zone-bars`)
@@ -75,7 +75,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/hyprland.lua`, `src/core/{events,hyprland}.rs`, `src/services/{ipc,window_actions}.rs`, `src/ui/{mod,window_menu/mod}.rs`, `tests/{services_tests,window_menu_tests}.rs`, `docs/plans/036-dots-size-and-window-menu-anchor.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Makes the window context menu appear directly under the active window's `···` button on any monitor/scale and provides reusable `compute_window_menu_position` math for future anchored popovers.
 - **Traceability:** `docs/ai-trace.md#t-029` | Plan: `docs/plans/036-dots-size-and-window-menu-anchor.md` | Commits: `32b804f` (`feat(window-menu): anchor menu at active window top-right and enlarge dots`)
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 18/18 tests), `luac -p hypr/hyprland.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 18/18 tests), `luac -p hypr/hyprland.lua` (pass); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User runs `./install.sh --update`, `hyprctl reload`, and `~/.local/bin/orion &` to test the larger `···` dots and top-right-of-window menu position, then merges `feat/window-menu-and-3zone-bars` into `main` and integrates DeepSeek.
 
 ## [T-028] 2026-12-06 — Guard `plugin.hyprbars` Config & Safe Autoload (`feat/window-menu-and-3zone-bars`)
@@ -84,7 +84,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/hyprland.lua`, `docs/plans/035-guard-orion-bars-config.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Guarantees zero Hyprland config errors on fresh boots, plugin unloads, or machines without `orion-bars.so` built yet.
 - **Traceability:** `docs/ai-trace.md#t-028` | Plan: `docs/plans/035-guard-orion-bars-config.md` | Commits: `4535483` (`fix(hyprland): guard hyprbars config until orion-bars plugin is loaded`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass), live `hyprctl reload` (ok, 0 configerrors); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/hyprland.lua` (pass), live `hyprctl reload` (ok, 0 configerrors); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User confirms the new `···` hover and macOS glass window menu look great, then merges `feat/window-menu-and-3zone-bars` into `main` and integrates DeepSeek.
 
 ## [T-027] 2026-12-06 — Transparent Hover `···` Dots & Sleek macOS Glass Window Menu (`feat/window-menu-and-3zone-bars`)
@@ -93,7 +93,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `plugins/orion-bars/{globals.hpp,main.cpp,barDeco.cpp}`, `hypr/hyprland.lua`, `assets/styles/{tokens.css,window_menu.css}`, `src/ui/window_menu/mod.rs`, `docs/plans/034-polish-dots-and-window-menu.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Eliminates chunky default GTK4 button chrome and establishes reusable `@orion_menu_bg` / `@orion_menu_hover` glass popover tokens for future tray icon popovers.
 - **Traceability:** `docs/ai-trace.md#t-027` | Plan: `docs/plans/034-polish-dots-and-window-menu.md` | Commits: `62b2d03` (`style(window-menu): transparent hover dots and sleek macOS glass menu`)
-- **Verification:** `make -C plugins/orion-bars` (pass: 0 warnings, 12s), `luac -p hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 14/14 tests); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-bars` (pass: 0 warnings, 12s), `luac -p hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 14/14 tests); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User runs `./install.sh --update`, unloads/reloads `orion-bars.so` + restarts `orion`, verifies transparent white-on-hover `···` and sleek macOS window menu, then merges `feat/window-menu-and-3zone-bars` into `main` and integrates DeepSeek.
 
 ## [T-026] 2026-12-06 — Three-Zone `orion-bars` Titlebar (`···` Right Button) & Glassmorphism Window Menu (`feat/window-menu-and-3zone-bars`)
@@ -105,7 +105,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `Cargo.toml`, `Cargo.lock`, `.gitignore`, `src/core/{events,hyprland,i18n,ipc}.rs`, `src/services/{mod,ipc,window_actions}.rs`, `src/ui/{mod,theme_loader}.rs`, `src/ui/window_menu/mod.rs`, `src/main.rs`, `assets/styles/window_menu.css`, `tests/{core_tests,services_tests,window_menu_tests}.rs`, `plugins/orion-bars/*`, `hypr/{hyprland,orion_snap}.lua`, `install.sh`, `docs/plans/030..033`, `docs/*`.
 - **Why / Future hooks:** Delivers true 3-zone floating window chrome respecting Wayland window z-order without upstream `hyprpm` fragility, and establishes Orion's first interactive glassmorphism popover pattern (`ShellAction` -> `tokio` service) reusable across tray popovers and Dynamic Island.
 - **Traceability:** `docs/ai-trace.md#t-026` | Plans: `030`–`033` | Commits: `d5e9554`, `6ab5404`, `363b3ba`, `a89d376`
-- **Verification:** `make -C plugins/orion-bars` (pass: 0 warnings, 11s), `./tools/check-gates.sh` (pass: 0 warnings, 14/14 tests), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-bars` (pass: 0 warnings, 11s), `./tools/check-gates.sh` (pass: 0 warnings, 14/14 tests), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User runs `./install.sh --update`, unloads old `hyprbars` / reloads Hyprland + restarts `orion`, tests the 3-zone titlebar (`···` right button) and `orion window-menu`, then merges `feat/window-menu-and-3zone-bars` into `main` and integrates DeepSeek.
 
 ## [T-025] 2026-12-06 — Green Button & Double-Click Floating Maximize Toggle (`feat/lockscreen-and-window-bars`)
