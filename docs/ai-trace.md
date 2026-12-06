@@ -2,6 +2,19 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-027] 2026-12-06 — Transparent Hover `···` Dots & Sleek macOS Glass Window Menu (`feat/window-menu-and-3zone-bars`) {#t-027}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-027]`) | **Plan:** `docs/plans/034-polish-dots-and-window-menu.md`
+- **Commits (immutable):** `62b2d03` — `style(window-menu): transparent hover dots and sleek macOS glass menu`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Added `hasHoverFg` / `hoverFgCol` / `hoverIconTex` in `plugins/orion-bars/` and skipped `renderRect` when `color.a <= 0.001F` so `···` renders with zero background pill and swaps cleanly to pure white on hover.
+  - Stripped GTK4 Adwaita default button chrome (`border: none; background-image: none; box-shadow: none; min-height: 0;`) and grouped `WINDOW_ACTIONS` into 4 logical sections separated by subtle `.orion-menu-sep` dividers.
+- **Attempt log:**
+  - Attempt 1/5: Updated C++, Lua, CSS, and Rust cleanly, passed `./tools/check-gates.sh`, committed `62b2d03` in 3m12s.
+  - Architect audit: Verified `make -C plugins/orion-bars` (0 warnings, 12s), `luac -p`, `./tools/check-gates.sh` (14/14 tests), and full diff.
+- **Handoff notes for next AI:**
+  - Reuse `@orion_menu_bg`, `@orion_menu_hover`, and the `button.orion-menu-item` GTK4 reset pattern across future tray popovers.
+
 ## [T-026] 2026-12-06 — Three-Zone `orion-bars` Titlebar (`···` Right Button) & Glassmorphism Window Menu (`feat/window-menu-and-3zone-bars`) {#t-026}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-026]`) | **Plans:** `docs/plans/030-window-actions-core-and-service.md`, `docs/plans/031-gtk4-window-menu-ui.md`, `docs/plans/032-three-zone-orion-bars.md`, `docs/plans/033-fix-orion-bars-hyprland-057-rounding.md`
 - **Commits (immutable):**

@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-027] 2026-12-06 — Transparent Hover `···` Dots & Sleek macOS Glass Window Menu (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Remove the background circle from the right-side `···` button (muted semi-opaque dots turning pure white on hover) and redesign the `orion window-menu` popup into a clean macOS frosted-glass context menu.
+- **Solution summary:** Added optional `hover_fg_color` + cached hover icon texture and zero-alpha background skip to `plugins/orion-bars/` (`bg_color = "rgba(00000000)"`, `fg_color = "rgba(f5f7fa80)"`, `hover_fg_color = "rgb(ffffff)"` in `hypr/hyprland.lua`), added `@orion_menu_bg` and `@orion_menu_hover` tokens in `assets/styles/tokens.css`, stripped all default GTK4 button chrome in `assets/styles/window_menu.css` (`border: none`, `background-image: none`, `box-shadow: none`, compact `14px` frosted card), and grouped menu items with subtle separators and `14px` `.orion-menu-icon` symbolic icons in `src/ui/window_menu/mod.rs`.
+- **Files touched:** `plugins/orion-bars/{globals.hpp,main.cpp,barDeco.cpp}`, `hypr/hyprland.lua`, `assets/styles/{tokens.css,window_menu.css}`, `src/ui/window_menu/mod.rs`, `docs/plans/034-polish-dots-and-window-menu.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Eliminates chunky default GTK4 button chrome and establishes reusable `@orion_menu_bg` / `@orion_menu_hover` glass popover tokens for future tray icon popovers.
+- **Traceability:** `docs/ai-trace.md#t-027` | Plan: `docs/plans/034-polish-dots-and-window-menu.md` | Commits: `62b2d03` (`style(window-menu): transparent hover dots and sleek macOS glass menu`)
+- **Verification:** `make -C plugins/orion-bars` (pass: 0 warnings, 12s), `luac -p hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 14/14 tests); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update`, unloads/reloads `orion-bars.so` + restarts `orion`, verifies transparent white-on-hover `···` and sleek macOS window menu, then merges `feat/window-menu-and-3zone-bars` into `main` and integrates DeepSeek.
+
 ## [T-026] 2026-12-06 — Three-Zone `orion-bars` Titlebar (`···` Right Button) & Glassmorphism Window Menu (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Build a 3-zone floating window titlebar (left: red/yellow/green macOS buttons | center: window title | right: subtle `···` button) opening a bilingual (`en`/`es`) Orion crystal-glass popup menu with Toggle Float/Tile, Snap Left/Right, Fullscreen, Pin (Always on top), Center, Hide to `special:hidden`, Move to previous/next workspace, and Close.
 - **Solution summary:**
