@@ -2,6 +2,84 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-018] 2026-12-06 — Pure Crystal Glass Toast, Single-Instance Orion Daemon & Ghostty Dead-Keys Fix (`feat/orion-core-and-toasts`) {#t-018}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-018]`) | **Plan:** `docs/plans/020-claude-crystal-glass-single-instance-tildes.md`
+- **Commits (immutable):** `aeb5ce1` — `fix(osd): pure crystal glass toast, single-instance daemon, and Ghostty dead keys` (refines `[T-017]` `c660753`)
+- **Execution:** `Claude (/claude direct — live runtime & visual root-cause escalation)`
+- **Technical reasoning & mental model:**
+  - Live Arch inspection (`pgrep -af orion`) showed two concurrent `orion` instances (`15730` + `17022`) because `run_server` overwrote `orion.sock` without stopping the older process. Added `stop_previous_daemon()` in `src/main.rs` sending `IpcCommand::Quit` before startup.
+  - Switched `src/ui/mod.rs` to `STYLE_PROVIDER_PRIORITY_USER`, removed dark `background-color` from `.orion-osd-pill` (keeping `background-color: transparent` + luminous white frosted gradient `0.24 -> 0.08` + `0.36` border + `0.50` inset rim), and lowered Hyprland `orion-overlay-blur` `ignore_alpha` to `0.04`.
+  - Fixed Ghostty/GTK4 Wayland dead keys (`á, é, í, ó, ú`) by setting `hl.env("GTK_IM_MODULE", "simple")` and exporting `GTK_IM_MODULE="${GTK_IM_MODULE:-simple}"` in `terminal_launcher()`.
+- **Attempt log:**
+  - Claude direct (`aeb5ce1`): Applied all 5 file updates, passed `./tools/check-gates.sh` (0 warnings, 12/12 tests) in 30s.
+  - Architect audit: Inspected full diff across `src/`, `assets/`, and `hypr/`; verified `luac -p` and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Keep `GTK_IM_MODULE=simple` unless the user explicitly installs `fcitx5`/`ibus`; never stack dark `background-color` underneath frosted crystal `background-image` gradients.
+
+## [T-017] 2026-12-06 — Authentic macOS Frosted Glassmorphism for Toast & Blur Optics (`feat/orion-core-and-toasts`) {#t-017}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-017]`) | **Plan:** `docs/plans/019-claude-authentic-glassmorphism.md`
+- **Commits (immutable):** `c660753` — `style(osd): authentic macOS frosted glassmorphism with specular highlight and vibrant blur` (refines `[T-016]` `9f2f8d6`)
+- **Execution:** `Claude (/claude direct — visual polish escalation)`
+- **Technical reasoning & mental model:**
+  - Lowering `@orion_surface_elevated` alpha from `0.62` to `0.34` and `orion-overlay-blur` `ignore_alpha` to `0.15` lets Hyprland's Kawase blur (`size = 12, passes = 4, vibrancy = 0.35, contrast = 1.12, brightness = 1.08, noise = 0.018`) show cleanly through the pill while keeping transparent rounded corners sharp.
+  - Added vertical glass gradient (`@orion_glass_top` -> `@orion_glass_bottom`), `inset 0 1px 0 @orion_glass_rim`, and `@orion_text_shadow` for unmistakable macOS crystal legibility.
+- **Attempt log:**
+  - Claude direct (`c660753`): Applied all 4 file updates, passed `./tools/check-gates.sh` (0 warnings, 12/12 tests) in 29s.
+  - Architect audit: Verified full diff, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Reuse `@orion_glass_top`, `@orion_glass_bottom`, `@orion_glass_rim`, and `@orion_text_shadow` across future floating glass surfaces (island, popovers, launcher) for visual consistency.
+
+## [T-016] 2026-12-06 — Stronger Frosted Glass Blur & Toast Text Legibility (`feat/orion-core-and-toasts`) {#t-016}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-016]`) | **Plan:** `docs/plans/018-stronger-glass-blur.md`
+- **Commits (immutable):** `9f2f8d6` — `style(osd): increase frosted glass blur and text contrast`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Increased `blur_size` (6 -> 10) and `blur_passes` (3 -> 4) in `hypr/orion_vars.lua`, tuned `@orion_surface_elevated` (0.48 -> 0.62) and `@orion_border` (0.16 -> 0.20) in `assets/styles/tokens.css`, and set `.orion-osd-label` `font-weight: 600` in `assets/styles/osd.css`.
+- **Attempt log:**
+  - Attempt 1/5: Applied exact 3-file style update, passed `./tools/check-gates.sh`, committed `9f2f8d6` in 55s.
+  - Architect audit: Verified full diff, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - CSS/Hyprland style tweaks can be tested instantaneously via `cp assets/styles/*.css ~/.local/share/orion/assets/styles/ && ~/.local/bin/orion reload-css && hyprctl reload` without recompiling Rust.
+
+## [T-015] 2026-12-06 — Glassmorphism Toast Fix, `settings.json` Path Fix, Zero Warnings, Hidden Drawer Toast & `docs/TODO.md` (`feat/orion-core-and-toasts`) {#t-015}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-015]`) | **Plan:** `docs/plans/017-claude-toast-glass-i18n-and-hidden.md`
+- **Commits (immutable):** `a6ccf55` — `fix(osd): true glassmorphism toast, settings.json path, and hidden drawer toast` (fixes `[T-014]` Kimi commits `83bfb9c`, `d619da6`)
+- **Execution:** `Claude (/claude direct — runtime/visual bug escalation)`
+- **Technical reasoning & mental model:**
+  - `src/core/settings.rs::default_config_path()` pointed to `orion/config.json` instead of `orion/settings.json` (which `install.sh` creates), so Orion always fell back to `Language::En`. Fixed + added regression test in `tests/core_tests.rs`.
+  - GTK4's default `window.background` painted an opaque rectangle behind `.orion-osd-pill`, and `0.86` surface alpha blocked Hyprland's Kawase blur. Overrode `window.orion-osd-window.background` to transparent, lowered glass tokens (`0.44` / `0.48` + `0.16` light border), and styled `.orion-osd-pill` as a `999px` frosted pill with `box-shadow: none`.
+  - Removed unused `thiserror` from `Cargo.toml` (tracked in new `docs/TODO.md` for future `src/core/errors.rs`).
+  - Replaced `hl.notification.create` on `Super+Shift+H` in `hypr/hyprland.lua` with `$HOME/.local/bin/orion toast ... || orion toast ...`.
+- **Attempt log:**
+  - Claude direct (`a6ccf55`): Applied all 4 fixes + regression test, passed `./tools/check-gates.sh` with 0 warnings and 12/12 tests in 48s.
+  - Architect audit: Inspected full diff across `Cargo.toml`, `src/`, `tests/`, `assets/`, and `hypr/`; verified `luac -p` and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Always override `window.<class>.background { background-color: transparent; background-image: none; box-shadow: none; }` on every GTK4 transparent/floating layer-shell surface.
+  - Maintain `docs/TODO.md` strictly: add deferred ideas when postponed, delete them once implemented.
+
+## [T-014] 2026-12-06 — Orion Rust Core, Unified GTK4 Toasts, Workspace Toast & Router Improvements (`feat/orion-core-and-toasts`) {#t-014}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-014]`) | **Plans:** `docs/plans/013-rust-core-and-i18n.md`, `docs/plans/014-services-ipc-hyprland.md`, `docs/plans/015-gtk4-toast-surface-and-main.md`, `docs/plans/016-installer-rust-build.md`
+- **Commits (immutable):**
+  - `83bfb9c` — `feat(core): scaffold Rust crate, bilingual i18n, settings, IPC, and Hyprland parser`
+  - `4dbb6b9` — `feat(services): add async Unix IPC and Hyprland workspace toast listener`
+  - `d619da6` — `feat(ui): add GTK4 glassmorphism toast overlay and orion binary wiring`
+  - `5b86ac3` — `feat(installer): build and install orion binary and CSS styles`
+- **Execution:** `Kimi (kimi-k3.1-pro)` across all 4 plans — **0 Claude tokens used** (Plan 013: 1/3 after `rustup default stable`; Plan 014: 2/3; Plan 015: 2/3; Plan 016: 1/5).
+- **Technical reasoning & mental model:**
+  - `gtk4-layer-shell 0.9` requires `gtk4 0.11` (`gtk4-sys 0.11`), compiling cleanly against Arch's GTK `4.24.2` + `gtk4-layer-shell` `1.3.0`.
+  - Strict layer isolation enforced: `src/core/` (pure domain, zero GTK/tokio), `src/services/` (`tokio` Unix IPC + Hyprland `.socket2.sock` deduplicated workspace watcher), `src/ui/` (GTK4 + `gtk4-layer-shell` on GLib main thread with `ApplicationHoldGuard` and coalescing `SourceId`), composition solely in `src/main.rs`.
+  - `orion-osd` namespace matches Hyprland's `orion-overlay-blur` `hl.layer_rule` for automatic GPU Kawase blur.
+  - Upgraded `tools/run-coder.sh` to `KIMI_MAX_ATTEMPTS=5` + `check_environment()` / `is_environment_error()` (exit code 2 without burning Kimi attempts or escalating to Claude).
+- **Attempt log:**
+  - Plan 013: Initial run blocked by host missing `rustup default stable` (not a code error); once `rustup default stable` was set, Kimi passed on attempt 1/3 (`83bfb9c`).
+  - Plan 014: Attempt 1 hit `max_turns (12)` while debugging a deterministic socket-close assertion in `tests/services_tests.rs`; Attempt 2 fixed the test cleanly and passed (`4dbb6b9`).
+  - Plan 015: Attempt 1 hit `max_turns (12)` creating 7 files; Attempt 2 completed `src/main.rs`, passed all gates, and committed (`d619da6`).
+  - Plan 016: Passed on attempt 1/5 (`5b86ac3`).
+  - Architect audit: Inspected full contents of `tokens.css`, `osd.css`, `theme_loader.rs`, `osd/mod.rs`, `ui/mod.rs`, `main.rs`, and `install.sh` diff; all gates and 11 tests passed.
+- **Handoff notes for next AI:**
+  - Note for `--windowed` mode in `src/ui/mod.rs`: `application.run()` forwards CLI args to GTK4; if `--windowed` triggers a GTK unknown-flag warning in future dev previews, switch to `application.run_with_args::<&str>(&[])`.
+  - `thiserror` is in `Cargo.toml` ready for `src/core/errors.rs` (`OperationalError`) in upcoming service tasks.
+
 ## [T-013] 2026-12-06 — Fix Invalid Notification Icon in Hidden Drawer Notice (`fix/hyprland-popup-blur`) {#t-013}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-013]`) | **Plan:** `docs/plans/012-claude-fix-notification-icon.md`
 - **Commits (immutable):** `51744e6` — `fix(hyprland): remove invalid icon=-1 from hidden drawer notification` (fixes `[T-012]` Kimi commit `c34ad7b`)

@@ -56,7 +56,7 @@ KIMI_MODEL="${KIMI_MODEL:-kimi-k3.1-pro}"
 KIMI_MODEL="${KIMI_MODEL%\[1m\]}"
 KIMI_TURNS="${TURNS_OVERRIDE:-${KIMI_MAX_TURNS:-12}}"
 KIMI_EFFORT_LVL="${EFFORT_OVERRIDE:-${KIMI_EFFORT:-medium}}"
-KIMI_MAX_ATTEMPTS="${KIMI_MAX_ATTEMPTS:-3}"
+KIMI_MAX_ATTEMPTS="${KIMI_MAX_ATTEMPTS:-5}"
 
 CLAUDE_MODEL="${CLAUDE_MODEL:-sonnet}"
 CLAUDE_TURNS="${TURNS_OVERRIDE:-${CLAUDE_MAX_TURNS:-12}}"
@@ -148,6 +148,26 @@ print_trace_footer() {
     printf '[trace] coder=%s | plan=%s | head_commit=%s\n' "$coder_label" "$PLAN_FILE" "$commit_info"
 }
 
+check_environment() {
+    if ! command -v claude >/dev/null 2>&1; then
+        printf '[router] ENV ERROR: claude CLI not found in PATH. Fix environment before retrying (no Kimi attempt counted).\n' >&2
+        exit 2
+    fi
+    if [[ -f Cargo.toml ]]; then
+        if ! command -v cargo >/dev/null 2>&1 || ! cargo --version >/dev/null 2>&1; then
+            printf '[router] ENV ERROR: cargo/rustup default toolchain is not configured (try: rustup default stable). No Kimi attempt counted.\n' >&2
+            exit 2
+        fi
+    fi
+}
+
+is_environment_error() {
+    local log_file="$1"
+    grep -qE 'API Error: (401|403|404)|invalid_authentication_error|resource_not_found_error|no default toolchain configured|could not write settings file|Read-only file system' "$log_file" 2>/dev/null
+}
+
+check_environment
+
 GATE_LOG="$(mktemp)"
 KIMI_LOG="$(mktemp)"
 ATTEMPT_HISTORY=""
@@ -192,6 +212,13 @@ for (( attempt=1; attempt<=KIMI_MAX_ATTEMPTS; attempt++ )); do
 
     if [[ ! -s "$GATE_LOG" ]]; then
         run_gates "$GATE_LOG" || true
+    fi
+
+    if is_environment_error "$KIMI_LOG" || is_environment_error "$GATE_LOG"; then
+        printf '[router] ENV ERROR detected (API/auth/toolchain/host issue). Stopping without counting Kimi attempt %d/%d or escalating to Claude.\n' \
+            "$attempt" "$KIMI_MAX_ATTEMPTS" >&2
+        tail -n 20 "$KIMI_LOG" >&2 || true
+        exit 2
     fi
 
     ERR_SNIPPET="$(tail -n 15 "$GATE_LOG" 2>/dev/null || true)"

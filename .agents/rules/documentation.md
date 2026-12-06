@@ -18,6 +18,7 @@ All documentation is written in **English** with **zero emojis**, in **reverse-c
 
 ## 3. Supporting Living Documents (`docs/`)
 - `docs/plans/NNN-short-name.md` — Compact surgical plan written by `agy` before calling `./tools/run-coder.sh`.
+- `docs/TODO.md` — Active list of deferred ideas and future improvements. Whenever a feature or cleanup is postponed for later, `agy` adds it to `docs/TODO.md`; as soon as it is implemented, `agy` **deletes** that item from `docs/TODO.md` so only pending work remains.
 - `docs/CHANGELOG.md` — User-facing changes under `[Unreleased]` (*Keep a Changelog*).
 - `docs/ROADMAP.md` — Phase 0–6 milestones and checklist.
 - `docs/architecture.md` — Living catalog of modules, channels, IPC commands, and settings schema.

@@ -1,11 +1,11 @@
 ---
 name: claude
-description: Escalate directly to Claude Master (--coder claude) when the user invokes /claude or reports a runtime/visual bug, enriching the plan with original task context, Kimi's attempts/commits from docs/ai-trace.md, and the user's latest explanation.
+description: Escalate directly to Claude Master (--coder claude) ONLY when the user explicitly invokes /claude or asks for Claude, enriching the plan with original task context, Kimi's attempts/commits from docs/ai-trace.md, and the user's latest explanation.
 ---
 
 # Direct Escalation Workflow (`/claude`)
 
-Use this skill whenever the user invokes **`/claude <explanation>`**, asks for Claude explicitly, or reports a **runtime/visual bug** in code Kimi previously wrote.
+Use this skill **ONLY** when the user explicitly invokes **`/claude <explanation>`** or explicitly asks to use Claude (never bypass Kimi automatically for design, CSS, or runtime tweaks).
 
 ## 1. Gather Full Context (Zero Guesswork for Claude)
 1. Read the latest relevant `[T-NNN]` entries in **`docs/DEVLOG.md`** (original requested task & solution summary) and **`docs/ai-trace.md`** (Kimi's previous attempts, immutable commits, mental model, and handoff notes).

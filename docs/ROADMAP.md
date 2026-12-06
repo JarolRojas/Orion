@@ -15,11 +15,11 @@ Flexible capability tracker. Milestones do not enforce a rigid order; features c
 - [ ] Arch `PKGBUILD` (AUR-ready for native `yay` / `pacman` installation and updates)
 
 ## Core Runtime, IPC, i18n & Hyprland Base
-- [ ] Rust crate scaffold (`Cargo.toml`, `src/main.rs`, `src/lib.rs`, `core/`, `services/`, `ui/`)
-- [ ] Bilingual i18n catalog (`src/core/i18n.rs`: English default + Spanish)
-- [ ] Single binary daemon + Unix socket IPC (`orion ping`, `toggle`, `launcher`, `settings`, `reload-css`, `quit`)
-- [ ] JSON settings (`~/.config/orion/settings.json`) and rotating error log (`~/.cache/orion/logs/error.log`)
-- [ ] Neutral glassmorphism CSS tokens (`assets/styles/tokens.css`, Dark/Light) + hot-reload
+- [x] Rust crate scaffold (`Cargo.toml`, `src/main.rs`, `src/lib.rs`, `core/`, `services/`, `ui/`)
+- [x] Bilingual i18n catalog (`src/core/i18n.rs`: English default + Spanish)
+- [x] Single binary daemon + Unix socket IPC (`orion ping`, `toast`, `toggle`, `launcher`, `settings`, `reload-css`, `quit`)
+- [x] JSON settings (`~/.config/orion/settings.json`) *(rotating error log pending)*
+- [x] Neutral glassmorphism CSS tokens (`assets/styles/tokens.css`, Dark) + hot-reload *(Light mode pending)*
 - [x] Native Lua Hyprland config (`hypr/hyprland.lua`, `orion_vars.lua`, floating-first + snapping + Alt+Tab, verified for Hyprland 0.57.2 Lua) *(default wallpaper pending)*
 
 ## Minimalist Top Bar (`ui/bar/`)
@@ -36,7 +36,7 @@ Flexible capability tracker. Milestones do not enforce a rigid order; features c
 - [ ] AI service (Ollama / cloud providers via system keyring, explicit `pkexec` confirmation cards)
 
 ## Additional Desktop Surfaces & Deep Personalization
-- [ ] Unified OSD / Toast overlay (`Layer::Overlay`, coalescing)
+- [x] Unified OSD / Toast overlay (`Layer::Overlay`, coalescing, workspace switch toast `Desktop N` / `Escritorio N`)
 - [ ] App launcher (`orion launcher`)
 - [ ] Deep personalization window (`orion settings`) with live preview
 - [ ] macOS-style bottom dock / minimized windows (`ui/dock/`)

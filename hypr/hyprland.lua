@@ -3,6 +3,7 @@ local vars = require("orion_vars")
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vars.monitor_scale })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("GTK_IM_MODULE", "simple")
 
 hl.config({
     general = {
@@ -38,7 +39,12 @@ hl.config({
             enabled = true,
             size = vars.blur_size,
             passes = vars.blur_passes,
-            vibrancy = 0.12,
+            vibrancy = 0.35,
+            vibrancy_darkness = 0.2,
+            contrast = 1.12,
+            brightness = 1.08,
+            noise = 0.018,
+            new_optimizations = true,
             popups = false,
             special = true,
         },
@@ -108,7 +114,7 @@ hl.layer_rule({
     name = "orion-overlay-blur",
     match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
     blur = true,
-    ignore_alpha = 0.25,
+    ignore_alpha = 0.04,
 })
 
 local function shell_quote(value)
@@ -130,7 +136,7 @@ local function terminal_launcher()
         quoted[#quoted + 1] = shell_quote(candidate)
     end
     return "for terminal in " .. table.concat(quoted, " ")
-        .. "; do if command -v \"$terminal\" >/dev/null 2>&1; then exec \"$terminal\"; fi; done"
+        .. "; do if command -v \"$terminal\" >/dev/null 2>&1; then export GTK_IM_MODULE=\"${GTK_IM_MODULE:-simple}\"; exec \"$terminal\"; fi; done"
 end
 
 local mainMod = "SUPER"
@@ -153,28 +159,13 @@ hl.bind(mainMod .. " + H", function()
         hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
     end
 end)
-local hidden_notice = nil
 hl.bind(mainMod .. " + SHIFT + H", function()
     local mon = hl.get_active_monitor()
     local was_open = mon and mon.active_special_workspace and mon.active_special_workspace.name == "special:hidden"
     hl.dispatch(hl.dsp.workspace.toggle_special("hidden"))
-    if hidden_notice and hidden_notice:is_alive() then
-        hidden_notice:dismiss()
-        hidden_notice = nil
-    end
     if not was_open then
-        local notice_text = vars.language == "es"
-            and "Ventanas ocultas  |  Super+H: restaurar  |  Super+Shift+H: cerrar"
-            or "Hidden windows  |  Super+H: restore  |  Super+Shift+H: close"
-        local ok, notice = pcall(hl.notification.create, {
-            text = notice_text,
-            timeout = 60000,
-            color = "rgba(242832dd)",
-            font_size = 13,
-        })
-        if ok then
-            hidden_notice = notice
-        end
+        local label = vars.language == "es" and "Ventanas ocultas" or "Hidden windows"
+        hl.exec_cmd("$HOME/.local/bin/orion toast '" .. label .. "' || orion toast '" .. label .. "'")
     end
 end)
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
