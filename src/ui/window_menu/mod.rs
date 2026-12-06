@@ -1,24 +1,21 @@
 mod items;
 
-use crate::core::events::{ShellAction, WindowAction, WindowMenuContext};
+use crate::core::events::{
+    ActiveWindowState, ShellAction, WindowAction, WindowMenuContext, WindowMenuPosition,
+};
 use crate::core::i18n::Language;
 use async_channel::Sender;
 use gtk4::prelude::*;
 use gtk4::{
-    gdk, glib, Application, Box, EventControllerKey, Fixed, GestureClick, Orientation, Separator,
-    Widget, Window,
+    gdk, glib, Align, Application, Box, EventControllerKey, EventSequenceState, GestureClick,
+    Orientation, Overlay, Separator, Window,
 };
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
-use items::{action_button, submenu_button, SubmenuOptions};
+use items::{action_button, submenu_button, Menu};
 
 pub struct WindowMenuPopup {
-    window: Window,
-    fixed: Fixed,
-    main_card: Box,
-    sub_card: Box,
+    menu: Menu,
     windowed: bool,
-    language: Language,
-    actions: Sender<ShellAction>,
 }
 
 impl WindowMenuPopup {
@@ -37,101 +34,73 @@ impl WindowMenuPopup {
         window.add_css_class("background");
         configure_surface(&window, windowed);
 
-        let fixed = Fixed::new();
-        let main_card = card("orion-window-menu-card");
-        let sub_card = card("orion-window-submenu-card");
-        fixed.put(&main_card, 0.0, 0.0);
-        fixed.put(&sub_card, 0.0, 0.0);
-        sub_card.set_visible(false);
-        window.set_child(Some(&fixed));
-        install_controllers(&window, &fixed, &main_card, &sub_card);
-        Self {
-            window,
-            fixed,
-            main_card,
-            sub_card,
-            windowed,
-            language,
+        let backdrop = Box::new(Orientation::Vertical, 0);
+        backdrop.add_css_class("orion-menu-backdrop");
+        backdrop.set_hexpand(true);
+        backdrop.set_vexpand(true);
+        let overlay = Overlay::new();
+        overlay.add_css_class("orion-menu-overlay");
+        overlay.set_child(Some(&backdrop));
+        let menu = Menu {
+            window: window.clone(),
+            main_card: card("orion-window-menu-card"),
+            snap_card: card("orion-window-submenu-card"),
+            workspace_card: card("orion-window-submenu-card"),
             actions,
+            language,
+        };
+        for card in [&menu.main_card, &menu.snap_card, &menu.workspace_card] {
+            overlay.add_overlay(card);
         }
+        menu.hide_subs();
+        window.set_child(Some(&overlay));
+        install_controllers(&menu, &backdrop);
+        Self { menu, windowed }
     }
 
     pub fn toggle(&self, context: WindowMenuContext) {
-        self.rebuild(&context);
-        self.sub_card.set_visible(false);
-        if self.window.is_visible() {
-            self.window.set_visible(false);
+        let menu = &self.menu;
+        menu.hide_subs();
+        if menu.window.is_visible() {
+            menu.window.set_visible(false);
             return;
         }
+        self.rebuild(context.state);
+        menu.fill_submenus(context.state);
         if !self.windowed {
             let position = context
                 .position
-                .unwrap_or(crate::core::events::WindowMenuPosition { x: 16, y: 48 });
-            self.fixed.move_(
-                &self.main_card,
-                f64::from(position.x),
-                f64::from(position.y),
-            );
+                .unwrap_or(WindowMenuPosition { x: 16, y: 48 });
+            menu.main_card.set_margin_start(position.x);
+            menu.main_card.set_margin_top(position.y);
         }
-        self.window.present();
+        menu.window.present();
     }
 
-    fn rebuild(&self, context: &WindowMenuContext) {
-        while let Some(child) = self.main_card.first_child() {
-            self.main_card.remove(&child);
+    fn rebuild(&self, state: ActiveWindowState) {
+        let menu = &self.menu;
+        let card = &menu.main_card;
+        while let Some(child) = card.first_child() {
+            card.remove(&child);
         }
-        let state = context.state;
-        self.append_action(WindowAction::ToggleFloat, state);
-        self.append_submenu(false, 32.0, state);
+        let action = |action| card.append(&action_button(menu, action, state, true));
+        action(WindowAction::ToggleFloat);
+        card.append(&submenu_button(menu, false));
         if state.floating {
-            self.append_action(WindowAction::Center, state);
+            action(WindowAction::Center);
         }
-        append_separator(&self.main_card);
-        self.append_action(WindowAction::Fullscreen, state);
-        self.append_action(WindowAction::TogglePin, state);
-        let visibility_action = if state.hidden {
+        append_separator(card);
+        action(WindowAction::Fullscreen);
+        action(WindowAction::TogglePin);
+        action(if state.hidden {
             WindowAction::Unhide
         } else {
             WindowAction::Hide
-        };
-        self.append_action(visibility_action, state);
-        append_separator(&self.main_card);
-        self.append_submenu(true, if state.floating { 128.0 } else { 96.0 }, state);
-        append_separator(&self.main_card);
-        self.append_action(WindowAction::Close, state);
-    }
-
-    fn append_action(&self, action: WindowAction, state: crate::core::events::ActiveWindowState) {
-        self.main_card.append(&action_button(
-            &self.window,
-            &self.sub_card,
-            &self.actions,
-            self.language,
-            action,
-            state,
-            true,
-        ));
-    }
-
-    fn append_submenu(
-        &self,
-        workspace: bool,
-        row_offset: f64,
-        state: crate::core::events::ActiveWindowState,
-    ) {
-        self.main_card.append(&submenu_button(
-            &self.window,
-            &self.fixed,
-            &self.main_card,
-            &self.sub_card,
-            &self.actions,
-            SubmenuOptions {
-                language: self.language,
-                state,
-                workspace,
-                row_offset,
-            },
-        ));
+        });
+        append_separator(card);
+        card.append(&submenu_button(menu, true));
+        append_separator(card);
+        action(WindowAction::Close);
     }
 }
 
@@ -144,6 +113,16 @@ fn append_separator(card: &Box) {
 fn card(class: &str) -> Box {
     let card = Box::new(Orientation::Vertical, 2);
     card.add_css_class(class);
+    card.set_halign(Align::Start);
+    card.set_valign(Align::Start);
+    card.set_hexpand(false);
+    card.set_vexpand(false);
+    let consume = GestureClick::new();
+    consume.set_button(0);
+    consume.connect_pressed(|gesture, _, _, _| {
+        gesture.set_state(EventSequenceState::Claimed);
+    });
+    card.add_controller(consume);
     card
 }
 
@@ -160,40 +139,22 @@ fn configure_surface(window: &Window, windowed: bool) {
     }
 }
 
-fn install_controllers(window: &Window, fixed: &Fixed, main_card: &Box, sub_card: &Box) {
+fn install_controllers(menu: &Menu, backdrop: &Box) {
     let click = GestureClick::new();
-    let menu = window.clone();
-    let main = main_card.clone();
-    let sub = sub_card.clone();
-    let root = fixed.clone();
-    click.connect_pressed(move |_, _, x, y| {
-        if outside(&main, &root, x, y) && (!sub.is_visible() || outside(&sub, &root, x, y)) {
-            sub.set_visible(false);
-            menu.set_visible(false);
-        }
-    });
-    fixed.add_controller(click);
+    click.set_button(0);
+    let outside = menu.clone();
+    click.connect_pressed(move |_, _, _, _| outside.hide_all());
+    backdrop.add_controller(click);
 
     let keys = EventControllerKey::new();
-    let menu = window.clone();
-    let sub = sub_card.clone();
+    let escape = menu.clone();
     keys.connect_key_pressed(move |_, key, _, _| {
         if key == gdk::Key::Escape {
-            sub.set_visible(false);
-            menu.set_visible(false);
+            escape.hide_all();
             glib::Propagation::Stop
         } else {
             glib::Propagation::Proceed
         }
     });
-    window.add_controller(keys);
-}
-
-fn outside(widget: &impl IsA<Widget>, fixed: &Fixed, x: f64, y: f64) -> bool {
-    widget.compute_bounds(fixed).is_none_or(|bounds| {
-        x < f64::from(bounds.x())
-            || y < f64::from(bounds.y())
-            || x > f64::from(bounds.x()) + f64::from(bounds.width())
-            || y > f64::from(bounds.y()) + f64::from(bounds.height())
-    })
+    menu.window.add_controller(keys);
 }

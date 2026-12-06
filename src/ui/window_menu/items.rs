@@ -2,25 +2,89 @@ use crate::core::events::{ActiveWindowState, ShellAction, WindowAction};
 use crate::core::i18n::{window_action_label, window_submenu_label, Language, WindowSubmenu};
 use async_channel::Sender;
 use gtk4::prelude::*;
-use gtk4::{glib, Box, Button, EventControllerMotion, Fixed, Image, Label, Orientation, Window};
+use gtk4::{glib, Box, Button, EventControllerMotion, Image, Label, Orientation, Window};
 use std::time::Duration;
 
-#[derive(Clone, Copy)]
-pub(super) struct SubmenuOptions {
+const SNAP: [WindowAction; 4] = [
+    WindowAction::SnapUp,
+    WindowAction::SnapDown,
+    WindowAction::SnapLeft,
+    WindowAction::SnapRight,
+];
+const WORKSPACE: [WindowAction; 2] = [
+    WindowAction::MovePrevWorkspace,
+    WindowAction::MoveNextWorkspace,
+];
+const GAP: i32 = 8;
+
+#[derive(Clone)]
+pub(super) struct Menu {
+    pub window: Window,
+    pub main_card: Box,
+    pub snap_card: Box,
+    pub workspace_card: Box,
+    pub actions: Sender<ShellAction>,
     pub language: Language,
-    pub state: ActiveWindowState,
-    pub workspace: bool,
-    pub row_offset: f64,
+}
+
+impl Menu {
+    pub fn hide_subs(&self) {
+        self.snap_card.set_visible(false);
+        self.workspace_card.set_visible(false);
+    }
+
+    pub fn hide_all(&self) {
+        self.hide_subs();
+        self.window.set_visible(false);
+    }
+
+    pub fn fill_submenus(&self, state: ActiveWindowState) {
+        for (card, entries) in [
+            (&self.snap_card, &SNAP[..]),
+            (&self.workspace_card, &WORKSPACE[..]),
+        ] {
+            while let Some(child) = card.first_child() {
+                card.remove(&child);
+            }
+            for action in entries {
+                card.append(&action_button(self, *action, state, false));
+            }
+        }
+    }
+
+    fn show_submenu(&self, trigger: &Button, workspace: bool) {
+        let (target, other) = if workspace {
+            (&self.workspace_card, &self.snap_card)
+        } else {
+            (&self.snap_card, &self.workspace_card)
+        };
+        other.set_visible(false);
+        // Hidden widgets measure as 0 and margins count towards the measured size.
+        target.set_margin_start(0);
+        target.set_margin_top(0);
+        target.set_visible(true);
+        let main = &self.main_card;
+        let (main_x, main_y) = (main.margin_start(), main.margin_top());
+        let main_w = main.width().max(main.preferred_size().1.width() - main_x);
+        let sub_w = target.preferred_size().1.width().max(150);
+        let row_y = trigger
+            .compute_bounds(main)
+            .map_or(0, |bounds| bounds.y().round() as i32);
+        let sub_x = if main_x >= sub_w + 2 * GAP {
+            main_x - sub_w - GAP
+        } else {
+            main_x + main_w + GAP
+        };
+        target.set_margin_start(sub_x);
+        target.set_margin_top((main_y + row_y).max(GAP));
+    }
 }
 
 pub(super) fn action_button(
-    window: &Window,
-    sub_card: &Box,
-    actions: &Sender<ShellAction>,
-    language: Language,
+    menu: &Menu,
     action: WindowAction,
     state: ActiveWindowState,
-    hide_sub_on_enter: bool,
+    hide_subs_on_enter: bool,
 ) -> Button {
     let button = Button::new();
     button.add_css_class("orion-menu-item");
@@ -31,23 +95,20 @@ pub(super) fn action_button(
         button.add_css_class("orion-menu-item-active");
     }
     button.set_child(Some(&item_content(
-        window_action_label(language, action, state),
+        window_action_label(menu.language, action, state),
         action_icon(action, state),
         false,
     )));
-    if hide_sub_on_enter {
+    if hide_subs_on_enter {
         let motion = EventControllerMotion::new();
-        let submenu = sub_card.clone();
-        motion.connect_enter(move |_, _, _| submenu.set_visible(false));
+        let menu = menu.clone();
+        motion.connect_enter(move |_, _, _| menu.hide_subs());
         button.add_controller(motion);
     }
-    let window = window.clone();
-    let sub_card = sub_card.clone();
-    let actions = actions.clone();
+    let menu = menu.clone();
     button.connect_clicked(move |_| {
-        window.set_visible(false);
-        sub_card.set_visible(false);
-        let actions = actions.clone();
+        menu.hide_all();
+        let actions = menu.actions.clone();
         glib::timeout_add_local_once(Duration::from_millis(45), move || {
             if let Err(error) = actions.try_send(ShellAction::Window(action)) {
                 tracing::error!(%error, "Could not dispatch window action");
@@ -57,72 +118,24 @@ pub(super) fn action_button(
     button
 }
 
-pub(super) fn submenu_button(
-    window: &Window,
-    fixed: &Fixed,
-    main_card: &Box,
-    sub_card: &Box,
-    actions: &Sender<ShellAction>,
-    options: SubmenuOptions,
-) -> Button {
-    let (label, icon, entries): (&str, &str, Vec<WindowAction>) = if options.workspace {
-        (
-            window_submenu_label(options.language, WindowSubmenu::MoveWorkspace),
-            "user-desktop-symbolic",
-            vec![
-                WindowAction::MovePrevWorkspace,
-                WindowAction::MoveNextWorkspace,
-            ],
-        )
+pub(super) fn submenu_button(menu: &Menu, workspace: bool) -> Button {
+    let (submenu, icon) = if workspace {
+        (WindowSubmenu::MoveWorkspace, "user-desktop-symbolic")
     } else {
-        (
-            window_submenu_label(options.language, WindowSubmenu::Snap),
-            "view-dual-symbolic",
-            vec![
-                WindowAction::SnapUp,
-                WindowAction::SnapDown,
-                WindowAction::SnapLeft,
-                WindowAction::SnapRight,
-            ],
-        )
+        (WindowSubmenu::Snap, "view-dual-symbolic")
     };
     let button = Button::new();
     button.add_css_class("orion-menu-item");
-    button.set_child(Some(&item_content(label, icon, true)));
-    let window = window.clone();
-    let fixed = fixed.clone();
-    let main_card = main_card.clone();
-    let sub_card = sub_card.clone();
-    let actions = actions.clone();
-    let show = move || {
-        while let Some(child) = sub_card.first_child() {
-            sub_card.remove(&child);
-        }
-        for action in entries.iter().copied() {
-            sub_card.append(&action_button(
-                &window,
-                &sub_card,
-                &actions,
-                options.language,
-                action,
-                options.state,
-                false,
-            ));
-        }
-        if let Some(pos) = main_card.compute_bounds(&fixed) {
-            let sub_x = if pos.x() > 180.0 {
-                f64::from(pos.x()) - 168.0
-            } else {
-                f64::from(pos.x()) + 228.0
-            };
-            fixed.move_(&sub_card, sub_x, f64::from(pos.y()) + options.row_offset);
-        }
-        sub_card.set_visible(true);
-    };
-    let clicked_show = show.clone();
-    button.connect_clicked(move |_| clicked_show());
+    button.set_child(Some(&item_content(
+        window_submenu_label(menu.language, submenu),
+        icon,
+        true,
+    )));
+    let (clicked_menu, clicked_button) = (menu.clone(), button.clone());
+    button.connect_clicked(move |_| clicked_menu.show_submenu(&clicked_button, workspace));
     let motion = EventControllerMotion::new();
-    motion.connect_enter(move |_, _, _| show());
+    let (menu, trigger) = (menu.clone(), button.clone());
+    motion.connect_enter(move |_, _, _| menu.show_submenu(&trigger, workspace));
     button.add_controller(motion);
     button
 }
