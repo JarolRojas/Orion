@@ -2,6 +2,19 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-011] 2026-12-06 — Special Workspace Backdrop Cue & Stay-in-Drawer Unhide (`fix/hyprland-popup-blur`) {#t-011}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-011]`) | **Plan:** `docs/plans/010-special-hidden-polish.md`
+- **Commits (immutable):** `0a84baa` — `feat(hyprland): dim special workspace backdrop and keep focus on unhide`
+- **Execution:** `Kimi (attempt 1/3, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `decoration.dim_special = 0.35` and `decoration.blur.special = true` (verified in `hl.meta.lua`) subtly dim and blur the underlying desktop whenever `special:hidden` is open.
+  - Setting `follow = false` in `hl.dsp.window.move({ workspace = ws.id, follow = false })` returns the unhidden window to the active workspace without kicking the user out of `special:hidden`.
+- **Attempt log:**
+  - Attempt 1/3: Applied exact 3-line edit in `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `0a84baa` in 38s.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - `Super+H` hides/unhides with `follow = false` in both directions; `Super+Shift+H` toggles `special:hidden`.
+
 ## [T-010] 2026-12-06 — Fix XWayland/Spotify Popup Blur & Add Super+H Hide/Show (`fix/hyprland-popup-blur`) {#t-010}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-010]`) | **Plan:** `docs/plans/009-claude-xwayland-blur-and-hide.md`
 - **Commits (immutable):** `20d8a39` — `fix(hyprland): disable blur on XWayland popups and add Super+H hide` (follows `[T-009]` Kimi commit `c19edb6`)

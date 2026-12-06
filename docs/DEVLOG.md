@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-011] 2026-12-06 — Special Workspace Backdrop Cue & Stay-in-Drawer Unhide (`fix/hyprland-popup-blur`)
+- **Requested task:** Add a subtle visual indicator when inside the `special:hidden` drawer and keep focus inside the drawer when unhiding a window with `Super+H` until the user closes it with `Super+Shift+H`.
+- **Solution summary:** Added `decoration.dim_special = 0.35` and `decoration.blur.special = true` in `hypr/hyprland.lua` for an immediate macOS-style backdrop cue, and added `follow = false` to the `SUPER + H` unhide dispatch.
+- **Files touched:** `hypr/hyprland.lua`, `docs/plans/010-special-hidden-polish.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Makes the `special:hidden` layer visually unmistakable without clutter and lets users unhide multiple windows in a row before closing the drawer; future top bar can also show an optional pill when `special:hidden` is active.
+- **Traceability:** `docs/ai-trace.md#t-011` | Plan: `docs/plans/010-special-hidden-polish.md` | Commits: `0a84baa` (`feat(hyprland): dim special workspace backdrop and keep focus on unhide`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload` to verify the backdrop dim/blur and stay-in-drawer unhide, then merge `fix/hyprland-popup-blur` into `main`.
+
 ## [T-010] 2026-12-06 — Fix XWayland/Spotify Popup Blur & Add Super+H Hide/Show (`fix/hyprland-popup-blur`)
 - **Requested task:** Eliminate the persistent light blurry backdrop behind Spotify's XWayland dropdown menus (after `[T-009]`'s `blur.popups = false` did not remove it) and add `Super+H` / `Super+Shift+H` to hide/restore windows via `special:hidden`.
 - **Solution summary:** Escalated directly to Claude Master (`--coder claude`). Added `xwayland-popup-no-decor` and `xwayland-untitled-no-decor` `hl.window_rule`s (`no_blur = true`, `no_shadow = true`, `border_size = 0`, `rounding = 0`) in `hypr/hyprland.lua` while keeping `orion-overlay-blur` intact, and wired `SUPER + H` (hide to `special:hidden` without following, or restore to active workspace when inside `special:hidden`) + `SUPER + SHIFT + H` (`toggle_special("hidden")`).
