@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-039] 2026-12-06 — Redesign Exposé Overlay to GNOME-Style Proportional Overview (`/claude`, `feat/window-expose`) {#t-039}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-039]`) | **Linked Task:** `[T-038]` (`f46d440`, `fee6948`, `0510b90`, `823380b`, `506fed2`) | **Plan:** `docs/plans/052-claude-gnome-overview-expose.md`
+- **Commits (immutable):** `aed6fa9` — `feat(expose): redesign overlay to GNOME proportional overview layout`
+- **Execution:** `Claude (/claude direct, sonnet, effort=high, 3m19s)` — explicitly invoked by user with GNOME Overview reference screenshot.
+- **Technical reasoning & mental model:**
+  - The initial Exposé UI (`823380b`/`506fed2`) rendered uniform `280x168` framed cards inside a `ScrolledWindow` with `640px` captures, which felt like a modal thumbnail picker rather than GNOME Overview spreading the actual windows proportionally across the screen.
+  - `src/core/expose_layout.rs::compute_gnome_layout()` evaluates row counts `1..=min(N, 4)` using width-balanced contiguous partitions, maximizes a shared scale `s <= 0.85` against each window's real dimensions (`win.width x win.height`), and centers each row horizontally and the full stack vertically within the active monitor's logical bounds (`parse_monitor_logical_size` from `j/monitors`).
+  - `src/ui/expose/card.rs` strips all card chrome (`padding: 0`, `border: none`, transparent bg) so the `12px`-rounded `Picture` (`MAX_CAPTURE_WIDTH = 1440`) floats directly over the blurred desktop with a subtle drop shadow, `2px` `@orion_accent` highlight ring, non-targeting circular app-icon badge at bottom-center, and hover-revealed title pill + `@orion_danger` close button.
+  - `render::select()` toggles `.orion-expose-tile-selected` in place without rebuilding widgets, paired with 2D spatial `slot_next_index()` navigation across uneven centered rows.
+- **Attempt log:**
+  - Claude Master completed all 12 source/test/CSS edits cleanly and passed `./tools/check-gates.sh` (48/48 tests, 0 warnings), hitting `max_turns (20)` right before `git commit`. Architect audited the full diff, verified 0 missing CSS tokens in `assets/styles/expose.css`, and committed `aed6fa9`.
+- **Handoff notes for next AI:**
+  - Empty-space click dismissal attaches bubble-phase `connect_released` `GestureClick` controllers to both `backdrop` and `canvas` (never claiming `pressed` on ancestors of buttons, honoring the `[T-034]` GTK4 gesture invariant).
+
 ## [T-038] 2026-12-06 — Window Exposé Overlay (`Super+Tab`) with Real Thumbnails, `Windows`/`Hidden` Tabs & 4-Tier Cascade Router (`feat/window-expose`) {#t-038}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-038]`) | **Plans:** `docs/plans/047-expose-core-and-tests.md`, `048-expose-wayland-service.md`, `049-expose-ipc-and-wiring.md`, `050-expose-gtk4-ui-css-and-bind.md`, `051-fix-expose-css-tokens-and-window-class.md`
 - **Commits (immutable):**

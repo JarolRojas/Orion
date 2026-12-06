@@ -16,7 +16,7 @@ Orion is a modular Wayland desktop shell built in **Rust + GTK4 + `gtk4-layer-sh
 ## 3. Module Catalog
 - `src/core/i18n.rs` — Bilingual `Language` (`En` default / `Es`), `I18nKey`, `WindowSubmenu`, `ExposeKey`, `tr()`, `window_action_label()`, `window_submenu_label()`, `expose_label()`, `workspace_toast_label()`.
 - `src/core/settings.rs` — `ThemeMode`, `Settings` JSON load/save with corrupt-file recovery (`~/.config/orion/settings.json`).
-- `src/core/expose.rs` — `ExposeTab`, `ExposeWindow`, `ExposeThumbnail`, `ExposeContext`, `parse_expose_context()`, `parse_window_handle()`, `normalize_shm_pixels()`, `grid_columns()`, `grid_next_index()`, and safe Lua dispatcher builders.
+- `src/core/expose.rs`, `src/core/expose_grid.rs`, & `src/core/expose_layout.rs` — `ExposeTab`, `ExposeWindow`, `ExposeThumbnail`, `ExposeContext`, `ExposeSlot`, `parse_expose_context()`, `parse_monitor_logical_size()`, GNOME row-packing `compute_gnome_layout()`, 2D spatial `slot_next_index()`, `normalize_shm_pixels()`, and safe Lua dispatcher builders.
 - `src/core/events.rs` — `ToastMessage`, `WindowAction`, `ActiveWindowState`, `WindowMenuPosition`, `WindowMenuContext`, `ShellEvent`, `ShellAction`.
 - `src/core/ipc.rs` — `IpcCommand` (`Ping`, `Toast`, `WindowMenu`, `Expose`, `Toggle`, `Launcher`, `Settings`, `ReloadCss`, `Quit`), `IpcResponse`, socket path.
 - `src/core/hyprland.rs` — Pure `parse_workspace_event()`, `parse_active_window_state()`, `ActiveWindowSnapshot` + `parse_active_window_snapshot()`, `compute_window_menu_position()`, and `window_action_dispatcher()`.
@@ -27,7 +27,7 @@ Orion is a modular Wayland desktop shell built in **Rust + GTK4 + `gtk4-layer-sh
 - `src/ui/theme_loader.rs` — Hot-reloadable `CssProvider` loading `tokens.css`, `osd.css`, `window_menu.css`, and `expose.css`.
 - `src/ui/osd/mod.rs` — `OsdWindow` (`orion-osd`, `Layer::Overlay`, `KeyboardMode::None`, frosted glass + diffused shadow + coalescing auto-dismiss).
 - `src/ui/window_menu/{mod,items}.rs` — `WindowMenuPopup` (`orion-popover-window-menu`, 4-edge `gtk4::Overlay` with transparent click-outside `backdrop`, anchored `main_card`, independent `snap_card` and `workspace_card` side submenus, dynamic Adwaita icons, and `WatchWindowMenu` auto-dismiss).
-- `src/ui/expose/{mod,card,input,render}.rs` — `ExposeOverlay` (`orion-expose`, 4-edge `gtk4::Overlay`, segmented `Windows`/`Hidden` tabs, async `gdk::MemoryTexture` thumbnails with `IconTheme` fallback, hover close button, keyboard grid navigation).
+- `src/ui/expose/{mod,card,input,render}.rs` — `ExposeOverlay` (`orion-expose`, fullscreen `gtk4::Fixed` canvas over clickable `backdrop`, minimal floating top `Windows`/`Hidden` pill, borderless proportional `gdk::MemoryTexture` window tiles with circular app-icon badge, hover title pill & close button, and 2D spatial arrow navigation).
 - `src/ui/mod.rs` — GLib main loop UI runner with `ApplicationHoldGuard` and `STYLE_PROVIDER_PRIORITY_USER`.
 - `src/main.rs` — Single binary entrypoint (single-instance guard, daemon + CLI IPC client + `tokio`/GLib wiring + on-demand window-menu watcher).
 - `plugins/orion-bars/` — Vendored Hyprland 0.57.2 C++ titlebar plugin with per-button `alignment = "left" | "right"` and `hover_fg_color` support (`orion-bars.so`).

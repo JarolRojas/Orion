@@ -2,6 +2,18 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-039] 2026-12-06 — Redesign Exposé Overlay to GNOME-Style Proportional Overview (`/claude`, `feat/window-expose`)
+- **Requested task:** Replace the boxed `280x168` thumbnail card grid from `[T-038]` with a true GNOME Activities / Overview layout: full-screen floating windows preserving their real aspect ratios, scaled proportionally across balanced centered rows with no outer card frames, minimal top `Windows`/`Hidden` pill, circular app-icon badge, and hover title/close controls (user explicitly invoked `/claude`).
+- **Solution summary:**
+  - Added pure GNOME row-packing layout engine in `src/core/expose_layout.rs` (`parse_monitor_logical_size`, `compute_gnome_layout`, 2D spatial `slot_next_index`), split legacy grid helpers into `src/core/expose_grid.rs`, and added `monitor_width`/`monitor_height` to `ExposeContext` while keeping all existing tests passing.
+  - Updated `src/services/expose.rs` to query `j/monitors` for real HiDPI/rotated monitor logical dimensions and bumped `src/services/expose_capture.rs` `MAX_CAPTURE_WIDTH` from `640` to `1440` with debug diagnostics.
+  - Rebuilt `src/ui/expose/{mod,card,render,input}.rs` and `assets/styles/expose.css` around a fullscreen `gtk4::Fixed` canvas over the clickable `backdrop`, borderless aspect-ratio-preserving window tiles with soft shadow & `2px` `@orion_accent` hover/selection ring, floating circular app-icon badge, hover title pill, hover `@orion_danger` close button, flicker-free `select()` arrow navigation, and 12 new layout/navigation unit tests in `tests/expose_layout_tests.rs`.
+- **Files touched:** `src/core/{expose,expose_grid,expose_layout,mod}.rs`, `src/services/{expose,expose_capture}.rs`, `src/ui/expose/{mod,card,input,render}.rs`, `assets/styles/expose.css`, `tests/expose_layout_tests.rs`, `docs/plans/052-claude-gnome-overview-expose.md`, `docs/*`.
+- **Why / Future hooks:** Pure proportional row-packing + 2D spatial arrow navigation matches GNOME Overview's feel while keeping windows unresized and preserving the `Windows`/`Hidden` tab workflow cleanly.
+- **Traceability:** `docs/ai-trace.md#t-039` | Linked: `[T-038]` (`f46d440`..`506fed2`) | Plan: `docs/plans/052-claude-gnome-overview-expose.md` | Commits: `aed6fa9` (`feat(expose): redesign overlay to GNOME proportional overview layout`)
+- **Verification:** CSS token check against `tokens.css` (0 missing tokens), `./tools/check-gates.sh` (pass: 0 warnings, 48/48 tests including 12 new layout tests); Arch check: `Pending Arch check`
+- **Next step:** User rebuilds/installs `orion` (`./install.sh --update` + `hyprctl reload` + `~/.local/bin/orion &`), tests `Super + Tab` with multiple windows of varied shapes + hidden windows, and approves merge of `feat/window-expose` into `main`.
+
 ## [T-038] 2026-12-06 — Window Exposé Overlay (`Super+Tab`) with Real Thumbnails, `Windows`/`Hidden` Tabs & 4-Tier Cascade Router (`feat/window-expose`)
 - **Requested task:** Implement a macOS Mission Control / Exposé overlay on `Super + Tab` showing all windows on the active desktop as scaled live previews with segmented `Windows` / `Hidden` tabs, click-to-focus, arrow+Enter keyboard navigation, hover close button, and `Escape` / `Super + Tab` dismissal without resizing real windows. Also upgrade `tools/run-coder.sh` and Architect rules to route simple tasks through `DeepSeek (4) -> Kimi (3) -> Claude` and complex tasks through `Kimi (5) -> Claude`.
 - **Solution summary:**
