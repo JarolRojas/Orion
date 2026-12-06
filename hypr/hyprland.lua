@@ -80,9 +80,27 @@ hl.config({
 })
 
 if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
-    pcall(hl.plugin.hyprbars.add_button, "rgb(ff5f57)", 12, "", "hyprctl dispatch killactive")
-    pcall(hl.plugin.hyprbars.add_button, "rgb(febc2e)", 12, "", "hyprctl dispatch movetoworkspacesilent special:hidden")
-    pcall(hl.plugin.hyprbars.add_button, "rgb(28c840)", 12, "", "hyprctl dispatch fullscreen 1")
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb(ff5f57)",
+        fg_color = "rgb(ff5f57)",
+        size = 12,
+        icon = "",
+        action = "hyprctl dispatch killactive",
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb(febc2e)",
+        fg_color = "rgb(febc2e)",
+        size = 12,
+        icon = "",
+        action = "hyprctl dispatch movetoworkspacesilent special:hidden",
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb(28c840)",
+        fg_color = "rgb(28c840)",
+        size = 12,
+        icon = "",
+        action = "hyprctl dispatch fullscreen 1",
+    })
 end
 
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
