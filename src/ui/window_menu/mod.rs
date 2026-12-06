@@ -7,8 +7,8 @@ use crate::core::i18n::Language;
 use async_channel::Sender;
 use gtk4::prelude::*;
 use gtk4::{
-    gdk, glib, Align, Application, Box, EventControllerKey, EventSequenceState, GestureClick,
-    Orientation, Overlay, Separator, Window,
+    gdk, glib, Align, Application, Box, EventControllerKey, GestureClick, Orientation, Overlay,
+    Separator, Window,
 };
 use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 use items::{action_button, submenu_button, Menu};
@@ -118,12 +118,6 @@ fn card(class: &str) -> Box {
     card.set_valign(Align::Start);
     card.set_hexpand(false);
     card.set_vexpand(false);
-    let consume = GestureClick::new();
-    consume.set_button(0);
-    consume.connect_pressed(|gesture, _, _, _| {
-        gesture.set_state(EventSequenceState::Claimed);
-    });
-    card.add_controller(consume);
     card
 }
 
