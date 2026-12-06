@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-018] 2026-12-06 — Pure Crystal Glass Toast, Single-Instance Orion Daemon & Ghostty Dead-Keys Fix (`feat/orion-core-and-toasts`) {#t-018}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-018]`) | **Plan:** `docs/plans/020-claude-crystal-glass-single-instance-tildes.md`
+- **Commits (immutable):** `aeb5ce1` — `fix(osd): pure crystal glass toast, single-instance daemon, and Ghostty dead keys` (refines `[T-017]` `c660753`)
+- **Execution:** `Claude (/claude direct — live runtime & visual root-cause escalation)`
+- **Technical reasoning & mental model:**
+  - Live Arch inspection (`pgrep -af orion`) showed two concurrent `orion` instances (`15730` + `17022`) because `run_server` overwrote `orion.sock` without stopping the older process. Added `stop_previous_daemon()` in `src/main.rs` sending `IpcCommand::Quit` before startup.
+  - Switched `src/ui/mod.rs` to `STYLE_PROVIDER_PRIORITY_USER`, removed dark `background-color` from `.orion-osd-pill` (keeping `background-color: transparent` + luminous white frosted gradient `0.24 -> 0.08` + `0.36` border + `0.50` inset rim), and lowered Hyprland `orion-overlay-blur` `ignore_alpha` to `0.04`.
+  - Fixed Ghostty/GTK4 Wayland dead keys (`á, é, í, ó, ú`) by setting `hl.env("GTK_IM_MODULE", "simple")` and exporting `GTK_IM_MODULE="${GTK_IM_MODULE:-simple}"` in `terminal_launcher()`.
+- **Attempt log:**
+  - Claude direct (`aeb5ce1`): Applied all 5 file updates, passed `./tools/check-gates.sh` (0 warnings, 12/12 tests) in 30s.
+  - Architect audit: Inspected full diff across `src/`, `assets/`, and `hypr/`; verified `luac -p` and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Keep `GTK_IM_MODULE=simple` unless the user explicitly installs `fcitx5`/`ibus`; never stack dark `background-color` underneath frosted crystal `background-image` gradients.
+
 ## [T-017] 2026-12-06 — Authentic macOS Frosted Glassmorphism for Toast & Blur Optics (`feat/orion-core-and-toasts`) {#t-017}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-017]`) | **Plan:** `docs/plans/019-claude-authentic-glassmorphism.md`
 - **Commits (immutable):** `c660753` — `style(osd): authentic macOS frosted glassmorphism with specular highlight and vibrant blur` (refines `[T-016]` `9f2f8d6`)
