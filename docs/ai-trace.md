@@ -2,6 +2,21 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-043] 2026-12-06 — Fix Exposé Fake Box Artifacts, Visible Bounds Alignment & Single-Press `Super+Tab` (`feat/window-expose`) {#t-043}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-043]`) | **Linked Task:** `[T-042]` (`6abc1cc`, `4482b7c`) | **Plans:** `docs/plans/058-fix-expose-box-chrome-and-double-toggle.md`, `docs/plans/059-fix-expose-initial-arrow-select.md`
+- **Commits (immutable):**
+  - `8ec15ff` — `fix(expose): align window rendering and toggle debounce`
+  - `0e3c0b3` — `fix(expose): activate initial arrow selection and enter fallback`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 058: `--coder deepseek-auto` cascade (DeepSeek 4/4 hit missing `WindowPresentation.hpp` header -> Kimi attempt 1/3 added the include, compiled with 0 warnings, committed `8ec15ff` in 164s total).
+  - Plan 059: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 21s, 0 Kimi / 0 Claude tokens)` -> `0e3c0b3`.
+- **Technical reasoning & mental model:**
+  - `CRectPassElement` has no blur, so drawing an expanded dark rect behind each window created an ugly solid frame; meanwhile `getFullWindowBoundingBox()` includes ~18px of transparent drop-shadow padding around the window, causing `CBorderPassElement` and `closeButtonBox` to float detached from the actual window edges.
+  - Using `mainBox + getFullWindowReservedArea()` as `origBox` while dynamically expanding the `CTexPassElement` draw box when `tex->m_size / scale` matches `fullBox.size()` aligns borders and the `×` close button tightly to the real window edges with zero fake boxes.
+  - Because Hyprland dispatches `Super+Tab` to `toggle()` (`beginOpen()`) and then delivers the same `KEY_TAB + META` event to `onKeyboardKey()` milliseconds later, sharing a `220ms` `m_lastToggle` debounce in both `toggle()` and `onKeyboardKey()` eliminates the immediate self-close on the first keypress.
+- **Handoff notes for next AI:**
+  - Remember to unload the old `.so` (`hyprctl plugin unload ...`) before loading a newly compiled `orion-expose.so` in an active Hyprland session so the new binary takes effect immediately.
+
 ## [T-042] 2026-12-06 — Native Hyprland 0.57.2 C++ GPU-Scaled Live Exposé Plugin (`plugins/orion-expose/`, `feat/window-expose`) {#t-042}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-042]`) | **Linked Tasks:** `[T-040]`, `[T-041]` | **Plans:** `docs/plans/056-orion-expose-cpp-plugin.md`, `docs/plans/057-wire-orion-expose-plugin-and-hook-fix.md`
 - **Commits (immutable):**

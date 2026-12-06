@@ -2,6 +2,19 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-043] 2026-12-06 — Fix Exposé Fake Box Artifacts, Visible Bounds Alignment & Single-Press `Super+Tab` (`feat/window-expose`)
+- **Requested task:** Remove the ugly box appearing around each window in `plugins/orion-expose/` and fix needing two `Super + Tab` presses to open Exposé.
+- **Solution summary:**
+  - Removed the flat dark `CRectPassElement` box drawn behind every window and `textureData.round` clipping in `plugins/orion-expose/expose.cpp` so only the native Hyprland window (with its real rounded corners, `orion-bars` titlebar, and soft shadow) renders cleanly (`8ec15ff`).
+  - Computed layout, hover hit-testing, accent border, and top-right `×` close button against each window's real visible rect (`mainBox` + `getFullWindowReservedArea()`), expanding the `CTexPassElement` draw rect only when `makeSnapshotFB` includes outer shadow extents (`getFullWindowBoundingBox()`), and started with `m_selectedIdx = -1` so no idle blue border shows until hover or arrow key (`8ec15ff`).
+  - Fixed the double `Super + Tab` bug by applying a shared `220ms` `m_lastToggle` debounce in both `toggle()` and `onKeyboardKey()` (`KEY_TAB + META`) so the opening keystroke never immediately closes Exposé (`8ec15ff`).
+  - Added initial arrow-key activation (`m_hoveredIdx` or `0` when `m_selectedIdx < 0`) and `Enter` hover fallback (`0e3c0b3`).
+- **Files touched:** `plugins/orion-expose/{expose.hpp,expose.cpp}`, `docs/plans/058..059`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Separating visible window geometry (`mainBox + reserved`) from snapshot FBO extents (`fullBox`) ensures pixel-tight hover borders and corner controls regardless of Hyprland shadow sizes.
+- **Traceability:** `docs/ai-trace.md#t-043` | Linked: `[T-042]` (`6abc1cc`, `4482b7c`) | Plans: `058`, `059` | Commits: `8ec15ff`, `0e3c0b3`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Next step:** User reinstalls/reloads `orion-expose.so` (`hyprctl plugin unload ~/.local/share/orion/plugins/orion-expose.so; install -Dm755 ~/orion/plugins/orion-expose/orion-expose.so ~/.local/share/orion/plugins/orion-expose.so && hyprctl plugin load ~/.local/share/orion/plugins/orion-expose.so`) and tests single-press `Super + Tab` and borderless live window visuals.
+
 ## [T-042] 2026-12-06 — Native Hyprland 0.57.2 C++ GPU-Scaled Live Exposé Plugin (`plugins/orion-expose/`, `feat/window-expose`)
 - **Requested task:** Upgrade `Super + Tab` Exposé so windows stay at their real internal resolution (no app resizing/reflow), render live on the GPU with zero duplication behind them, block all typing/clicking into windows while open, show a `pointer` cursor on hover, and display a hover-revealed circular `×` close button at the top-right corner of each window (alongside `Q`).
 - **Solution summary:**
