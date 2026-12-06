@@ -27,7 +27,7 @@ impl Default for Settings {
         Self {
             language: Language::En,
             theme: ThemeMode::Dark,
-            terminal: "foot".to_owned(),
+            terminal: "ghostty".to_owned(),
             kb_layout: "us".to_owned(),
         }
     }
@@ -65,5 +65,5 @@ pub fn default_config_path() -> Option<PathBuf> {
                 .map(|home| PathBuf::from(home).join(".config"))
         })?;
 
-    Some(base.join("orion").join("config.json"))
+    Some(base.join("orion").join("settings.json"))
 }

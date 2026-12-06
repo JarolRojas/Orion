@@ -3,7 +3,9 @@ use orion::core::i18n::{tr, workspace_toast_label, I18nKey, Language};
 use orion::core::ipc::{
     decode_command, decode_response, encode_command, encode_response, IpcCommand, IpcResponse,
 };
-use orion::core::settings::{load_from_path, save_to_path, Settings, ThemeMode};
+use orion::core::settings::{
+    default_config_path, load_from_path, save_to_path, Settings, ThemeMode,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -182,4 +184,12 @@ fn save_reports_invalid_parent_as_io_error() {
     let path = Path::new(&file).join("config.json");
 
     assert!(save_to_path(&path, &Settings::default()).is_err());
+}
+
+#[test]
+fn default_config_path_targets_settings_json() {
+    let path = default_config_path().unwrap();
+
+    assert!(path.ends_with("orion/settings.json"));
+    assert_eq!(Settings::default().terminal, "ghostty");
 }

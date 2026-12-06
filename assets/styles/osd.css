@@ -1,23 +1,28 @@
-.orion-osd-window {
+window.orion-osd-window,
+window.orion-osd-window.background {
     background-color: transparent;
+    background-image: none;
+    box-shadow: none;
 }
 
 .orion-osd-pill {
     background-color: @orion_surface_elevated;
     border: 1px solid @orion_border;
-    border-radius: 18px;
-    box-shadow: 0 8px 32px @orion_bg;
+    border-radius: 999px;
+    box-shadow: none;
     color: @orion_text_primary;
     font-family: "Inter", sans-serif;
-    padding: 12px 20px;
+    padding: 10px 18px;
 }
 
 .orion-osd-icon {
     color: @orion_accent;
+    font-family: "Inter", sans-serif;
 }
 
 .orion-osd-label {
     color: @orion_text_primary;
+    font-family: "Inter", sans-serif;
     font-size: 14px;
     font-weight: 500;
 }
