@@ -59,6 +59,9 @@ pub fn run_ui(
                     ShellEvent::Toast(toast) => osd.show_toast(&toast),
                     ShellEvent::ToggleWindowMenu(context) => menu.toggle(context),
                     ShellEvent::CloseWindowMenu => menu.hide(),
+                    ShellEvent::ToggleExpose(_)
+                    | ShellEvent::ExposeThumbnailReady(_)
+                    | ShellEvent::CloseExpose => {}
                     ShellEvent::ReloadCss => {
                         if let Err(error) = theme.reload() {
                             tracing::error!(%error, "Could not reload Orion styles");

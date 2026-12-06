@@ -38,6 +38,7 @@ fn main() -> ExitCode {
         "toggle" => IpcCommand::Toggle,
         "launcher" => IpcCommand::Launcher,
         "window-menu" => IpcCommand::WindowMenu,
+        "expose" => IpcCommand::Expose,
         "settings" => IpcCommand::Settings,
         "reload-css" => IpcCommand::ReloadCss,
         "quit" => IpcCommand::Quit,
@@ -148,6 +149,7 @@ async fn run_services(
 ) {
     let action_events = events.clone();
     let mut menu_watch: Option<tokio::task::JoinHandle<()>> = None;
+    let mut expose_capture: Option<tokio::task::JoinHandle<()>> = None;
     tokio::spawn(async move {
         while let Ok(action) = actions.recv().await {
             match action {
@@ -170,6 +172,24 @@ async fn run_services(
                             }));
                         }
                     }
+                }
+                ShellAction::ExposeCapture(addresses) => {
+                    if let Some(handle) = expose_capture.take() {
+                        handle.abort();
+                    }
+                    if !addresses.is_empty() {
+                        expose_capture =
+                            Some(tokio::spawn(orion::services::expose::stream_thumbnails(
+                                addresses,
+                                action_events.clone(),
+                            )));
+                    }
+                }
+                ShellAction::ExposeActivate { address, hidden } => {
+                    tokio::spawn(orion::services::expose::activate_window(address, hidden));
+                }
+                ShellAction::ExposeClose { address } => {
+                    tokio::spawn(orion::services::expose::close_window(address));
                 }
                 ShellAction::Noop => {}
             }

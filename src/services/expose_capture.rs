@@ -38,7 +38,10 @@ pub fn capture_window_thumbnails(addresses: &[String], on_ready: &mut dyn FnMut(
         };
         state.reset_window();
         let frame = manager.capture_toplevel(0, handle, &qh, ());
-        if !pump_until(&connection, &mut queue, &mut state, |s| s.buffer_done) {
+        let ready = pump_until(&connection, &mut queue, &mut state, |s| {
+            s.buffer_done || s.finished
+        });
+        if !ready || state.finished {
             frame.destroy();
             continue;
         }
@@ -91,23 +94,15 @@ pub fn capture_window_thumbnails(addresses: &[String], on_ready: &mut dyn FnMut(
 }
 
 fn pump_until(
-    connection: &Connection,
+    _connection: &Connection,
     queue: &mut EventQueue<CaptureState>,
     state: &mut CaptureState,
     done: impl Fn(&CaptureState) -> bool,
 ) -> bool {
     let start = Instant::now();
-    while start.elapsed() < WINDOW_TIMEOUT {
-        if done(state) {
-            return true;
-        }
-        if queue.dispatch_pending(state).is_err() || connection.flush().is_err() {
-            return false;
-        }
-        if let Some(guard) = queue.prepare_read() {
-            let _ = guard.read();
-        }
-        thread::sleep(Duration::from_millis(2));
+    while !done(state) && start.elapsed() < WINDOW_TIMEOUT {
+        let _ = queue.roundtrip(state);
+        thread::sleep(Duration::from_millis(5));
     }
     done(state)
 }

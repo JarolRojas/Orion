@@ -1,7 +1,10 @@
+use orion::core::events::ShellEvent;
+use orion::core::ipc::{decode_command, encode_command, IpcCommand, IpcResponse};
 use orion::services::expose::query_expose_context_from_socket;
+use orion::services::ipc::{run_server, send_command};
 use std::{
     fs,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
 };
 use tokio::{
@@ -63,6 +66,43 @@ async fn missing_socket_returns_empty_context() {
 
     assert!(context.windows.is_empty());
     assert!(context.hidden.is_empty());
+}
+
+#[test]
+fn expose_command_roundtrips_through_json() {
+    let encoded = encode_command(&IpcCommand::Expose).expect("encode expose command");
+    assert_eq!(encoded, r#"{"command":"expose"}"#);
+    assert_eq!(
+        decode_command(&encoded).expect("decode expose command"),
+        IpcCommand::Expose
+    );
+}
+
+#[tokio::test]
+async fn ipc_expose_command_emits_toggle_expose_event() {
+    let directory = TestDir::new();
+    let socket_path = directory.socket_path();
+    let (events_tx, events_rx) = async_channel::bounded(1);
+    let server = tokio::spawn(run_server(socket_path.clone(), events_tx));
+    wait_for_socket(&socket_path).await;
+
+    let response = send_command(&socket_path, &IpcCommand::Expose)
+        .await
+        .expect("send expose command");
+    assert_eq!(response, IpcResponse::Ok { message: None });
+    let event = events_rx.try_recv().expect("toggle expose event emitted");
+    assert!(matches!(event, ShellEvent::ToggleExpose(_)));
+    server.abort();
+}
+
+async fn wait_for_socket(path: &Path) {
+    for _ in 0..200 {
+        if path.exists() {
+            return;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+    panic!("IPC socket was not created in time");
 }
 
 async fn serve_request(listener: &UnixListener, expected: &[u8], response: &str) {

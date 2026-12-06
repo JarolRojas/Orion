@@ -10,6 +10,7 @@ pub enum IpcCommand {
     Launcher,
     Settings,
     WindowMenu,
+    Expose,
     ReloadCss,
     Quit,
     Toast {

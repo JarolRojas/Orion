@@ -1,3 +1,4 @@
+use crate::core::events::ShellEvent;
 use crate::core::expose::{
     expose_close_dispatcher, expose_focus_dispatcher, expose_unhide_dispatcher,
     parse_expose_context, ExposeContext, ExposeThumbnail,
@@ -37,6 +38,15 @@ pub async fn capture_thumbnails(addresses: Vec<String>, tx: Sender<ExposeThumbna
     let capture = task::spawn_blocking(move || {
         capture_window_thumbnails(&addresses, &mut |thumbnail| {
             let _ = tx.try_send(thumbnail);
+        });
+    });
+    let _ = timeout(Duration::from_secs(3), capture).await;
+}
+
+pub async fn stream_thumbnails(addresses: Vec<String>, events: Sender<ShellEvent>) {
+    let capture = task::spawn_blocking(move || {
+        capture_window_thumbnails(&addresses, &mut |thumbnail| {
+            let _ = events.try_send(ShellEvent::ExposeThumbnailReady(thumbnail));
         });
     });
     let _ = timeout(Duration::from_secs(3), capture).await;
