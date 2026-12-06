@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-031] 2026-12-06 — Clean `gtk4::Overlay` Rebuild of `WindowMenuPopup` (`/claude`) (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Rebuild `WindowMenuPopup` from scratch via `/claude` to fix 4 live GTK4/Wayland bugs from Kimi's `gtk4::Fixed` implementation: stretched whitish backdrop toward bottom/right, stale/clipped 4-vs-2 submenu height, submenu overlapping main card, and inconsistent click-outside dismissal.
+- **Solution summary:** Escalated directly to Claude Master (`--coder claude`, `71f25df`). Replaced `gtk4::Fixed` with `gtk4::Overlay` (100% transparent full-monitor `backdrop` base child with `GestureClick` `set_button(0)` + 3 independent `Align::Start`, `hexpand=false`, `vexpand=false` overlay cards: `main_card`, static 4-item `snap_card`, and static 2-item `workspace_card`, each claiming clicks with `EventSequenceState::Claimed`). Implemented margin-aware real width/row-Y measurement in `show_submenu` with an exact `8px` gap and zero overlap, and made `overlay.orion-menu-overlay` and `.orion-menu-backdrop` explicitly transparent in `assets/styles/window_menu.css`.
+- **Files touched:** `src/ui/window_menu/mod.rs`, `src/ui/window_menu/items.rs`, `assets/styles/window_menu.css`, `docs/plans/040-claude-rebuild-window-menu.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Eliminates `gtk4::Fixed` allocation caching and hardcoded submenu widths permanently, providing a rock-solid `gtk4::Overlay` + backdrop popover template for all upcoming Orion bar tray popovers.
+- **Traceability:** `docs/ai-trace.md#t-031` | Plan: `docs/plans/040-claude-rebuild-window-menu.md` | Linked: `[T-030]` (`338ef71`, `9bc1010`) | Commits: `71f25df` (`refactor(window-menu): rebuild popup with gtk4 Overlay, separate submenus, and exact positioning`)
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests, `mod.rs` 160 lines, `items.rs` 179 lines); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update` and `~/.local/bin/orion &` to verify all 4 bugs are resolved, then merges `feat/window-menu-and-3zone-bars` into `main` and configures DeepSeek.
+
 ## [T-030] 2026-12-06 — Dynamic State-Aware Window Menu, Click-Outside Dismiss, Side Submenus & Real Adwaita Icons (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Close `WindowMenuPopup` reliably on clicking outside, make labels/icons/visibility dynamic based on live window state (`Pasar a mosaico`/`Hacer flotante`, `Fijar ventana`/`Desfijar ventana`, `Pantalla completa`/`Restaurar tamaño`, `Ocultar`/`Mostrar`, hide `Centrar en pantalla` when tiled), group Snap (`Arriba/Abajo/Izquierda/Derecha`) and Move-Desktop (`Izquierda/Derecha`) into floating side submenus, and replace missing fallback square icons with verified Adwaita `-symbolic` icons.
 - **Solution summary:**

@@ -2,6 +2,21 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-031] 2026-12-06 — Clean `gtk4::Overlay` Rebuild of `WindowMenuPopup` (`/claude`) (`feat/window-menu-and-3zone-bars`) {#t-031}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-031]`) | **Plan:** `docs/plans/040-claude-rebuild-window-menu.md`
+- **Commits (immutable):** `71f25df` — `refactor(window-menu): rebuild popup with gtk4 Overlay, separate submenus, and exact positioning` (replaces `gtk4::Fixed` design from `[T-030]` `338ef71`, `9bc1010`)
+- **Execution:** `Claude (/claude direct — user-requested escalation)`
+- **Technical reasoning & mental model:**
+  - `gtk4::Fixed` caused stretched allocations, stale submenu heights when swapping 4 vs 2 items, and fragile bounds-checking.
+  - Rebuilt around `gtk4::Overlay`: transparent full-monitor `backdrop` (`GestureClick` `set_button(0)`) + 3 separate `Align::Start` non-expanding cards (`main_card`, `snap_card`, `workspace_card`) each claiming clicks via `EventSequenceState::Claimed`.
+  - Crucial GTK4 measurement nuance handled cleanly: GTK4 returns `0` for `preferred_size()` on hidden widgets and includes margins in measured sizes, so `show_submenu` resets target margins to `0` and shows `target` before measuring `target.preferred_size().1.width()`, and subtracts `main_x` when computing `main_card` width, yielding an exact `8px` gap with zero overlap.
+- **Attempt log:**
+  - Prior Kimi `[T-030]` (`338ef71`, `9bc1010`): Used `gtk4::Fixed` + single mutated `sub_card` + hardcoded `-168`/`+228` offsets, causing 4 visual/interaction bugs on Arch.
+  - Claude direct (`71f25df`): Clean `gtk4::Overlay` rebuild in 1m37s (`mod.rs` 160 lines, `items.rs` 179 lines), passed `./tools/check-gates.sh` (0 warnings, 20/20 tests).
+  - Architect audit: Read full contents of `mod.rs`, `items.rs`, and `window_menu.css`; verified `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Use `gtk4::Overlay` (transparent `backdrop` + `Align::Start` non-expanding overlay cards + `EventSequenceState::Claimed`) — NEVER `gtk4::Fixed` — for future Orion floating popovers and menus.
+
 ## [T-030] 2026-12-06 — Dynamic State-Aware Window Menu, Click-Outside Dismiss, Side Submenus & Real Adwaita Icons (`feat/window-menu-and-3zone-bars`) {#t-030}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-030]`) | **Plans:** `docs/plans/037-dynamic-window-state-and-i18n.md`, `docs/plans/038-dynamic-window-menu-submenus-ui.md`, `docs/plans/039-fix-submenu-labels-and-hover.md`
 - **Commits (immutable):**
