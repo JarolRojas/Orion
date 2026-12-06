@@ -109,6 +109,7 @@ impl WindowMenuPopup {
             self.language,
             action,
             state,
+            true,
         ));
     }
 

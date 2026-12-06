@@ -1,5 +1,5 @@
 use crate::core::events::{ActiveWindowState, ShellAction, WindowAction};
-use crate::core::i18n::{window_action_label, Language};
+use crate::core::i18n::{window_action_label, window_submenu_label, Language, WindowSubmenu};
 use async_channel::Sender;
 use gtk4::prelude::*;
 use gtk4::{glib, Box, Button, EventControllerMotion, Fixed, Image, Label, Orientation, Window};
@@ -20,6 +20,7 @@ pub(super) fn action_button(
     language: Language,
     action: WindowAction,
     state: ActiveWindowState,
+    hide_sub_on_enter: bool,
 ) -> Button {
     let button = Button::new();
     button.add_css_class("orion-menu-item");
@@ -34,10 +35,12 @@ pub(super) fn action_button(
         action_icon(action, state),
         false,
     )));
-    let motion = EventControllerMotion::new();
-    let submenu = sub_card.clone();
-    motion.connect_enter(move |_, _, _| submenu.set_visible(false));
-    button.add_controller(motion);
+    if hide_sub_on_enter {
+        let motion = EventControllerMotion::new();
+        let submenu = sub_card.clone();
+        motion.connect_enter(move |_, _, _| submenu.set_visible(false));
+        button.add_controller(motion);
+    }
     let window = window.clone();
     let sub_card = sub_card.clone();
     let actions = actions.clone();
@@ -64,11 +67,7 @@ pub(super) fn submenu_button(
 ) -> Button {
     let (label, icon, entries): (&str, &str, Vec<WindowAction>) = if options.workspace {
         (
-            window_action_label(
-                options.language,
-                WindowAction::MoveNextWorkspace,
-                options.state,
-            ),
+            window_submenu_label(options.language, WindowSubmenu::MoveWorkspace),
             "user-desktop-symbolic",
             vec![
                 WindowAction::MovePrevWorkspace,
@@ -77,7 +76,7 @@ pub(super) fn submenu_button(
         )
     } else {
         (
-            window_action_label(options.language, WindowAction::SnapRight, options.state),
+            window_submenu_label(options.language, WindowSubmenu::Snap),
             "view-dual-symbolic",
             vec![
                 WindowAction::SnapUp,
@@ -107,6 +106,7 @@ pub(super) fn submenu_button(
                 options.language,
                 action,
                 options.state,
+                false,
             ));
         }
         if let Some(pos) = main_card.compute_bounds(&fixed) {
