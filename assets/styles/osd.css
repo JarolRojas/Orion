@@ -1,0 +1,23 @@
+.orion-osd-window {
+    background-color: transparent;
+}
+
+.orion-osd-pill {
+    background-color: @orion_surface_elevated;
+    border: 1px solid @orion_border;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px @orion_bg;
+    color: @orion_text_primary;
+    font-family: "Inter", sans-serif;
+    padding: 12px 20px;
+}
+
+.orion-osd-icon {
+    color: @orion_accent;
+}
+
+.orion-osd-label {
+    color: @orion_text_primary;
+    font-size: 14px;
+    font-weight: 500;
+}

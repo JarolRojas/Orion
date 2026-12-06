@@ -1,0 +1,12 @@
+@define-color orion_bg rgba(12, 14, 20, 0.72);
+@define-color orion_surface rgba(23, 26, 34, 0.78);
+@define-color orion_surface_elevated rgba(32, 36, 47, 0.86);
+@define-color orion_border rgba(197, 205, 224, 0.20);
+@define-color orion_text_primary #f5f7fa;
+@define-color orion_text_secondary #c4cad6;
+@define-color orion_text_muted #8b93a7;
+@define-color orion_accent #8aa2ff;
+@define-color orion_accent_soft rgba(138, 162, 255, 0.20);
+@define-color orion_success #7bd88f;
+@define-color orion_warning #e5c07b;
+@define-color orion_danger #e06c75;
