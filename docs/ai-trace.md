@@ -2,6 +2,24 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-030] 2026-12-06 — Dynamic State-Aware Window Menu, Click-Outside Dismiss, Side Submenus & Real Adwaita Icons (`feat/window-menu-and-3zone-bars`) {#t-030}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-030]`) | **Plans:** `docs/plans/037-dynamic-window-state-and-i18n.md`, `docs/plans/038-dynamic-window-menu-submenus-ui.md`, `docs/plans/039-fix-submenu-labels-and-hover.md`
+- **Commits (immutable):**
+  - `05dad8f` — `feat(window-menu): add live window state, snap/unhide actions, and dynamic i18n`
+  - `338ef71` — `feat(window-menu): click-outside dismiss, side submenus, and dynamic icons`
+  - `9bc1010` — `fix(window-menu): use submenu labels and keep submenu open on item hover`
+- **Execution:** `Kimi (kimi-k3.1-pro)` across all 3 plans — **0 Claude tokens used** (Plan 037: 2/5; Plan 038: 5/5; Plan 039: 2/5).
+- **Technical reasoning & mental model:**
+  - Verified all symbolic icon names directly against `/usr/share/icons/Adwaita/symbolic/` (`view-grid-symbolic`, `focus-windows-symbolic`, `view-dual-symbolic`, `format-justify-center-symbolic`, `view-fullscreen-symbolic`, `view-restore-symbolic`, `view-pin-symbolic`, `view-conceal-symbolic`, `view-reveal-symbolic`, `user-desktop-symbolic`, `go-{up,down,previous,next}-symbolic`, `pan-end-symbolic`, `window-close-symbolic`) to eliminate missing-icon fallback squares.
+  - Anchoring `WindowMenuPopup` to all 4 edges (`Top/Bottom/Left/Right`) with a transparent `Fixed` container enables bounds-checked `GestureClick` outside-dismiss AND floating side submenus (`sub_card`) inside the same `orion-popover-window-menu` surface (Hyprland `ignore_alpha = 0.04` blurs only the two cards).
+- **Attempt log:**
+  - Plan 037: Attempt 1 hit `max_turns (12)`; Attempt 2 passed (`05dad8f`).
+  - Plan 038: Attempts 1–4 hit `max_turns (12)` while splitting `items.rs` and keeping `mod.rs <= 210` lines; Attempt 5 succeeded at 198 lines (`338ef71`).
+  - Architect audit of `338ef71` caught wrong submenu trigger labels (`SnapRight`/`MoveNextWorkspace`) and `connect_enter` hiding `sub_card` when hovering submenu child buttons; Plan 039 fixed both on Kimi Attempt 2/5 (`9bc1010`).
+- **Handoff notes for next AI:**
+  - Always verify `-symbolic` icon names exist in `/usr/share/icons/Adwaita/symbolic/` before putting them in `src/ui/`.
+  - For any future popover needing click-outside dismissal on Wayland/Hyprland, reuse the 4-edge transparent `Fixed` + bounds-checked `GestureClick` pattern from `src/ui/window_menu/mod.rs`.
+
 ## [T-029] 2026-12-06 — Larger `···` Button & Top-Right Window Menu Anchor (`feat/window-menu-and-3zone-bars`) {#t-029}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-029]`) | **Plan:** `docs/plans/036-dots-size-and-window-menu-anchor.md`
 - **Commits (immutable):** `32b804f` — `feat(window-menu): anchor menu at active window top-right and enlarge dots`

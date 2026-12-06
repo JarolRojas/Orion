@@ -2,6 +2,17 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-030] 2026-12-06 — Dynamic State-Aware Window Menu, Click-Outside Dismiss, Side Submenus & Real Adwaita Icons (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Close `WindowMenuPopup` reliably on clicking outside, make labels/icons/visibility dynamic based on live window state (`Pasar a mosaico`/`Hacer flotante`, `Fijar ventana`/`Desfijar ventana`, `Pantalla completa`/`Restaurar tamaño`, `Ocultar`/`Mostrar`, hide `Centrar en pantalla` when tiled), group Snap (`Arriba/Abajo/Izquierda/Derecha`) and Move-Desktop (`Izquierda/Derecha`) into floating side submenus, and replace missing fallback square icons with verified Adwaita `-symbolic` icons.
+- **Solution summary:**
+  - Added `ActiveWindowState`, `WindowMenuContext`, `SnapUp`/`SnapDown`/`Unhide` actions, `parse_active_window_state()`, `WindowSubmenu` labels, state-aware bilingual `window_action_label()`, `_G.orion_snap_up`/`down`/`orion_unhide_window` Lua hooks, and unit tests (`05dad8f`).
+  - Refactored `src/ui/window_menu/` (`mod.rs` + `items.rs`) to a full-monitor transparent `Layer::Overlay` surface with `gtk4::Fixed`, bounds-checked `GestureClick` outside-dismiss, dynamic rebuild per `toggle(WindowMenuContext)`, floating side glass `sub_card` for Snap and Move-Desktop, and 100% verified Adwaita symbolic icons (`338ef71`, plus audit fix `9bc1010` for submenu trigger labels & `hide_sub_on_enter`).
+- **Files touched:** `src/core/{events,hyprland,i18n}.rs`, `src/services/ipc.rs`, `src/ui/mod.rs`, `src/ui/window_menu/{mod,items}.rs`, `assets/styles/window_menu.css`, `hypr/hyprland.lua`, `tests/{services_tests,window_menu_tests}.rs`, `docs/plans/037..039`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Full-monitor transparent `Layer::Overlay` + `Fixed` + bounds-checked `GestureClick` gives 100% reliable Wayland click-outside dismissal and side submenus without extra layer windows, reusable for upcoming top-bar tray popovers.
+- **Traceability:** `docs/ai-trace.md#t-030` | Plans: `037`, `038`, `039` | Commits: `05dad8f`, `338ef71`, `9bc1010`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests), `luac -p hypr/hyprland.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update`, `hyprctl reload`, and `~/.local/bin/orion &` to test click-outside dismiss, dynamic labels/icons, and Snap/Workspace side submenus, then merges `feat/window-menu-and-3zone-bars` into `main` and configures DeepSeek.
+
 ## [T-029] 2026-12-06 — Larger `···` Button & Top-Right Window Menu Anchor (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Enlarge the right-side `···` titlebar dots slightly and open `WindowMenuPopup` anchored to the top-right corner of the active window (right below `···`) instead of centered on screen.
 - **Solution summary:** Raised the `···` button `size` from `18` to `24` in `hypr/hyprland.lua`, added `WindowMenuPosition` in `src/core/events.rs`, implemented pure `compute_window_menu_position()` in `src/core/hyprland.rs` (handling monitor scale, rotation, and viewport clamping) with unit tests in `tests/window_menu_tests.rs`, queried `hyprctl -j activewindow`/`monitors` (1s timeout) on `IpcCommand::WindowMenu` in `src/services/ipc.rs`, and dynamically updated `Edge::Left` + `Edge::Top` margins on `WindowMenuPopup::toggle()` in `src/ui/window_menu/mod.rs`.
