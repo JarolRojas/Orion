@@ -8,7 +8,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `src/main.rs`, `src/ui/mod.rs`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `hypr/hyprland.lua`, `docs/plans/020-claude-crystal-glass-single-instance-tildes.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Guarantees only a single `orion` daemon runs at any time, establishes pure luminous crystal glass styling for all future surfaces, and ensures Spanish/international dead keys work out of the box in Ghostty and all GTK4 apps on Hyprland.
 - **Traceability:** `docs/ai-trace.md#t-018` | Plan: `docs/plans/020-claude-crystal-glass-single-instance-tildes.md` | Linked: `[T-017]` (`c660753`) | Commits: `aeb5ce1` (`fix(osd): pure crystal glass toast, single-instance daemon, and Ghostty dead keys`)
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User kills old stray `orion` processes (`pkill -x orion`), runs `./install.sh --update`, runs `hyprctl reload` + `~/.local/bin/orion &`, tests a fresh Ghostty window for tildes (`áéíóú`) and workspace switching for crystal glass toast, then merges `feat/orion-core-and-toasts` into `main`.
 
 ## [T-017] 2026-12-06 — Authentic macOS Frosted Glassmorphism for Toast & Blur Optics (`feat/orion-core-and-toasts`)
@@ -17,7 +17,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `docs/plans/019-claude-authentic-glassmorphism.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Establishes Orion's shared reusable macOS frosted glass tokens (`@orion_glass_top`, `@orion_glass_bottom`, `@orion_glass_rim`, `@orion_text_shadow`) ready for all upcoming surfaces (popovers, Dynamic Island, launcher, dock).
 - **Traceability:** `docs/ai-trace.md#t-017` | Plan: `docs/plans/019-claude-authentic-glassmorphism.md` | Linked: `[T-016]` (`9f2f8d6`) | Commits: `c660753` (`style(osd): authentic macOS frosted glassmorphism with specular highlight and vibrant blur`)
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User hot-reloads CSS & Hyprland (`cp assets/styles/*.css ~/.local/share/orion/assets/styles/ && ~/.local/bin/orion reload-css && hyprctl reload`) and confirms merge of `feat/orion-core-and-toasts` into `main`.
 
 ## [T-016] 2026-12-06 — Stronger Frosted Glass Blur & Toast Text Legibility (`feat/orion-core-and-toasts`)
@@ -26,7 +26,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_vars.lua`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `docs/plans/018-stronger-glass-blur.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Delivers creamier macOS-style frosted glass with instant hot-reload (`orion reload-css` + `hyprctl reload`) and high text readability.
 - **Traceability:** `docs/ai-trace.md#t-016` | Plan: `docs/plans/018-stronger-glass-blur.md` | Commits: `9f2f8d6` (`style(osd): increase frosted glass blur and text contrast`)
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User hot-reloads CSS & Hyprland (`cp assets/styles/*.css ~/.local/share/orion/assets/styles/ && ~/.local/bin/orion reload-css && hyprctl reload`) and confirms merge of `feat/orion-core-and-toasts` into `main`.
 
 ## [T-015] 2026-12-06 — Glassmorphism Toast Fix, `settings.json` Path Fix, Zero Warnings, Hidden Drawer Toast & `docs/TODO.md` (`feat/orion-core-and-toasts`)
@@ -35,7 +35,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `Cargo.toml`, `Cargo.lock`, `src/core/settings.rs`, `tests/core_tests.rs`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `hypr/hyprland.lua`, `GEMINI.md`, `.agents/rules/documentation.md`, `docs/TODO.md`, `docs/plans/017-claude-toast-glass-i18n-and-hidden.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Ensures zero-warning builds, true Hyprland Kawase glassmorphism on all future `orion-osd` toasts, unified toast UX for `special:hidden`, and clean tracking of postponed ideas in `docs/TODO.md`.
 - **Traceability:** `docs/ai-trace.md#t-015` | Plan: `docs/plans/017-claude-toast-glass-i18n-and-hidden.md` | Linked: `[T-014]` (`83bfb9c`, `d619da6`) | Commits: `a6ccf55` (`fix(osd): true glassmorphism toast, settings.json path, and hidden drawer toast`)
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User runs `./install.sh --update`, restarts `orion` (`~/.local/bin/orion quit; ~/.local/bin/orion &`) + `hyprctl reload`, verifies Spanish `"Escritorio N"`, glassmorphism toast, and `Super+Shift+H` toast, then merges `feat/orion-core-and-toasts` into `main`.
 
 ## [T-014] 2026-12-06 — Orion Rust Core, Unified GTK4 Toasts, Workspace Toast & Router Improvements (`feat/orion-core-and-toasts`)
@@ -49,7 +49,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `Cargo.toml`, `Cargo.lock`, `src/lib.rs`, `src/main.rs`, `src/core/*`, `src/services/*`, `src/ui/*`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `tests/core_tests.rs`, `tests/services_tests.rs`, `install.sh`, `tools/run-coder.sh`, `GEMINI.md`, `.agents/rules/agent-roles-and-tokens.md`, `docs/plans/013..016`, `docs/*`.
 - **Why / Future hooks:** Establishes the complete layered Rust + GTK4 + `gtk4-layer-shell` runtime, typed `ShellEvent`/`IpcCommand` channels, and `orion-osd` surface ready to reuse for volume/brightness OSD and future top bar/island/launcher surfaces.
 - **Traceability:** `docs/ai-trace.md#t-014` | Plans: `013`–`016` | Commits: `83bfb9c`, `4dbb6b9`, `d619da6`, `5b86ac3`
-- **Verification:** `./tools/check-gates.sh` (pass: 11/11 tests, fmt, clippy, zero panics, <=210 lines, clean layers, tokenized CSS), `bash -n install.sh` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 11/11 tests, fmt, clippy, zero panics, <=210 lines, clean layers, tokenized CSS), `bash -n install.sh` (pass); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User runs `./install.sh --update`, starts `orion &` (or reloads Hyprland), tests switching workspaces (`Escritorio 4`) and `orion toast "Hola Orion"`, then merges `feat/orion-core-and-toasts` into `main`.
 
 ## [T-013] 2026-12-06 — Fix Invalid Notification Icon in Hidden Drawer Notice (`fix/hyprland-popup-blur`)
