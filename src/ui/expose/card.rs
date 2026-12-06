@@ -37,6 +37,8 @@ pub fn build_card(
 
     let picture = Picture::new();
     picture.set_content_fit(ContentFit::Contain);
+    picture.set_hexpand(true);
+    picture.set_vexpand(true);
     picture.set_visible(false);
     preview.append(&picture);
 
@@ -44,7 +46,9 @@ pub fn build_card(
     fallback.add_css_class("orion-expose-fallback");
     fallback.set_valign(gtk4::Align::Center);
     fallback.set_halign(gtk4::Align::Center);
-    let icon = Image::from_icon_name("application-x-executable-symbolic");
+    fallback.set_hexpand(true);
+    fallback.set_vexpand(true);
+    let icon = Image::from_icon_name(&resolve_icon_name(&win.class));
     icon.set_pixel_size(48);
     fallback.append(&icon);
     preview.append(&fallback);
@@ -95,5 +99,18 @@ impl CardWidget {
         self.picture.set_paintable(Some(&texture));
         self.picture.set_visible(true);
         self.fallback.set_visible(false);
+    }
+}
+
+fn resolve_icon_name(class: &str) -> String {
+    const FALLBACK: &str = "application-x-executable-symbolic";
+    let Some(display) = gdk::Display::default() else {
+        return FALLBACK.to_string();
+    };
+    let name = class.to_lowercase();
+    if !name.is_empty() && gtk4::IconTheme::for_display(&display).has_icon(&name) {
+        name
+    } else {
+        FALLBACK.to_string()
     }
 }

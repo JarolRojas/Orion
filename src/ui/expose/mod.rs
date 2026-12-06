@@ -47,19 +47,22 @@ impl ExposeOverlay {
         let window = ApplicationWindow::builder()
             .application(application)
             .build();
-        window.init_layer_shell();
-        window.set_namespace(Some("orion-expose"));
-        window.set_layer(Layer::Overlay);
-        window.set_keyboard_mode(KeyboardMode::Exclusive);
-        for (edge, anchor) in [
-            (gtk4_layer_shell::Edge::Left, true),
-            (gtk4_layer_shell::Edge::Right, true),
-            (gtk4_layer_shell::Edge::Top, true),
-            (gtk4_layer_shell::Edge::Bottom, true),
-        ] {
-            window.set_anchor(edge, anchor);
-        }
-        if windowed {
+        window.add_css_class("orion-expose");
+        window.add_css_class("background");
+        if !windowed {
+            window.init_layer_shell();
+            window.set_namespace(Some("orion-expose"));
+            window.set_layer(Layer::Overlay);
+            window.set_keyboard_mode(KeyboardMode::Exclusive);
+            for (edge, anchor) in [
+                (gtk4_layer_shell::Edge::Left, true),
+                (gtk4_layer_shell::Edge::Right, true),
+                (gtk4_layer_shell::Edge::Top, true),
+                (gtk4_layer_shell::Edge::Bottom, true),
+            ] {
+                window.set_anchor(edge, anchor);
+            }
+        } else {
             window.set_default_size(1080, 680);
         }
 
@@ -88,10 +91,15 @@ impl ExposeOverlay {
         let scroll = ScrolledWindow::new();
         scroll.add_css_class("orion-expose-scroll");
         scroll.set_vexpand(true);
-        scroll.set_size_request(920, 520);
+        scroll.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
+        scroll.set_propagate_natural_width(true);
+        scroll.set_propagate_natural_height(true);
+        scroll.set_max_content_height(720);
         let grid = Grid::new();
         grid.add_css_class("orion-expose-grid");
         grid.set_halign(gtk4::Align::Center);
+        grid.set_column_spacing(18);
+        grid.set_row_spacing(18);
         scroll.set_child(Some(&grid));
         panel.append(&scroll);
 
@@ -110,7 +118,7 @@ impl ExposeOverlay {
         });
         let overlay = Self { inner };
         overlay.wire(backdrop);
-        overlay.render();
+        render_inner(&overlay.inner);
         overlay
     }
 
@@ -125,7 +133,7 @@ impl ExposeOverlay {
         self.inner.selected.set(0);
         self.inner.thumbnails.borrow_mut().clear();
         *self.inner.context.borrow_mut() = context;
-        self.render();
+        render_inner(&self.inner);
         self.inner.window.present();
         let addresses = self
             .inner
@@ -150,8 +158,7 @@ impl ExposeOverlay {
     }
 
     pub fn hide(&self) {
-        self.inner.window.set_visible(false);
-        send(&self.inner.actions, ShellAction::ExposeCapture(Vec::new()));
+        hide_inner(Rc::clone(&self.inner));
     }
 
     fn wire(&self, backdrop: Box) {
@@ -180,10 +187,6 @@ impl ExposeOverlay {
             upgrade(&weak, hide_inner);
             glib::Propagation::Stop
         });
-    }
-
-    fn render(&self) {
-        render_inner(&self.inner);
     }
 }
 
