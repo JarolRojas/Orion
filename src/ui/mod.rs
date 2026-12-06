@@ -1,10 +1,13 @@
 pub mod osd;
 pub mod theme_loader;
+pub mod window_menu;
 
-use crate::core::events::ShellEvent;
+use crate::core::events::{ShellAction, ShellEvent};
+use crate::core::i18n::Language;
 use crate::ui::osd::OsdWindow;
 use crate::ui::theme_loader::ThemeLoader;
-use async_channel::Receiver;
+use crate::ui::window_menu::WindowMenuPopup;
+use async_channel::{Receiver, Sender};
 use gtk4::gdk::Display;
 use gtk4::gio::{self, ApplicationHoldGuard};
 use gtk4::glib;
@@ -13,7 +16,12 @@ use gtk4::{Application, STYLE_PROVIDER_PRIORITY_USER};
 use std::cell::RefCell;
 use std::rc::Rc;
 
-pub fn run_ui(events_rx: Receiver<ShellEvent>, windowed: bool) {
+pub fn run_ui(
+    events_rx: Receiver<ShellEvent>,
+    actions_tx: Sender<ShellAction>,
+    language: Language,
+    windowed: bool,
+) {
     let application = Application::builder()
         .application_id("com.orion.Shell")
         .flags(gio::ApplicationFlags::NON_UNIQUE)
@@ -41,6 +49,7 @@ pub fn run_ui(events_rx: Receiver<ShellEvent>, windowed: bool) {
         }
 
         let osd = Rc::new(OsdWindow::new(application, windowed));
+        let menu = WindowMenuPopup::new(application, actions_tx.clone(), language, windowed);
         *hold_guard.borrow_mut() = Some(application.hold());
         let receiver = events_rx.clone();
         let application = application.clone();
@@ -48,7 +57,7 @@ pub fn run_ui(events_rx: Receiver<ShellEvent>, windowed: bool) {
             while let Ok(event) = receiver.recv().await {
                 match event {
                     ShellEvent::Toast(toast) => osd.show_toast(&toast),
-                    ShellEvent::ToggleWindowMenu => {}
+                    ShellEvent::ToggleWindowMenu => menu.toggle(),
                     ShellEvent::ReloadCss => {
                         if let Err(error) = theme.reload() {
                             tracing::error!(%error, "Could not reload Orion styles");

@@ -1,4 +1,4 @@
-use orion::core::events::{ShellEvent, ToastMessage};
+use orion::core::events::{ShellAction, ShellEvent, ToastMessage};
 use orion::core::i18n::{tr, I18nKey};
 use orion::core::ipc::{default_socket_path, IpcCommand, IpcResponse};
 use orion::core::settings::{default_config_path, load_from_path, Settings};
@@ -37,6 +37,7 @@ fn main() -> ExitCode {
         }
         "toggle" => IpcCommand::Toggle,
         "launcher" => IpcCommand::Launcher,
+        "window-menu" => IpcCommand::WindowMenu,
         "settings" => IpcCommand::Settings,
         "reload-css" => IpcCommand::ReloadCss,
         "quit" => IpcCommand::Quit,
@@ -102,6 +103,7 @@ fn run_daemon(windowed: bool) -> ExitCode {
     stop_previous_daemon();
     let (settings, recovered) = load_settings();
     let (events_tx, events_rx) = async_channel::unbounded();
+    let (actions_tx, actions_rx) = async_channel::unbounded();
     if recovered {
         let message = tr(settings.language, I18nKey::SettingsRecovered).to_owned();
         tracing::warn!("{message}");
@@ -128,21 +130,32 @@ fn run_daemon(windowed: bool) -> ExitCode {
                     return;
                 }
             };
-            runtime.block_on(run_services(service_events, language));
+            runtime.block_on(run_services(service_events, language, actions_rx));
         });
     if let Err(error) = spawn_result {
         tracing::error!(%error, "Could not start service thread");
         return ExitCode::FAILURE;
     }
 
-    orion::ui::run_ui(events_rx, windowed);
+    orion::ui::run_ui(events_rx, actions_tx, settings.language, windowed);
     ExitCode::SUCCESS
 }
 
 async fn run_services(
     events: async_channel::Sender<ShellEvent>,
     language: orion::core::i18n::Language,
+    actions: async_channel::Receiver<ShellAction>,
 ) {
+    tokio::spawn(async move {
+        while let Ok(action) = actions.recv().await {
+            match action {
+                ShellAction::Window(action) => {
+                    orion::services::window_actions::execute_window_action(action).await;
+                }
+                ShellAction::Noop => {}
+            }
+        }
+    });
     if let Some(socket) = hyprland::default_event_socket_path().filter(|path| path.exists()) {
         tokio::spawn(hyprland::watch_workspaces(socket, language, events.clone()));
     }

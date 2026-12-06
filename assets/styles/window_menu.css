@@ -1,0 +1,41 @@
+window.orion-window-menu-window.background {
+    background: transparent;
+}
+
+.orion-window-menu-card {
+    margin: 8px;
+    padding: 8px;
+    border: 1px solid @orion_glass_rim;
+    border-radius: 18px;
+    background: linear-gradient(180deg, @orion_glass_top, @orion_glass_bottom);
+    box-shadow: inset 0 1px 1px @orion_glass_rim;
+    font-family: "Inter", sans-serif;
+}
+
+.orion-menu-item {
+    min-width: 224px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: transparent;
+    transition: background 160ms ease;
+}
+
+.orion-menu-item:hover,
+.orion-menu-item:focus-visible {
+    background: alpha(@orion_glass_top, 0.65);
+}
+
+.orion-menu-sep {
+    min-height: 1px;
+    margin: 4px 8px;
+    background: @orion_glass_rim;
+}
+
+.orion-menu-item-danger {
+    color: @orion_danger;
+}
+
+.orion-menu-item-danger:hover,
+.orion-menu-item-danger:focus-visible {
+    background: alpha(@orion_danger, 0.16);
+}

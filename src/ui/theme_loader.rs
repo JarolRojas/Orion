@@ -25,7 +25,9 @@ impl ThemeLoader {
     pub fn reload(&self) -> Result<(), String> {
         let tokens = read_stylesheet(&self.directory, "tokens.css")?;
         let osd = read_stylesheet(&self.directory, "osd.css")?;
-        self.provider.load_from_string(&format!("{tokens}\n{osd}"));
+        let window_menu = read_stylesheet(&self.directory, "window_menu.css")?;
+        self.provider
+            .load_from_string(&format!("{tokens}\n{osd}\n{window_menu}"));
         Ok(())
     }
 }
@@ -41,7 +43,10 @@ fn styles_directory() -> PathBuf {
         .map(PathBuf::from)
         .map(|home| home.join(".local/share/orion/assets/styles"));
     if let Some(directory) = user_directory {
-        if directory.join("tokens.css").is_file() && directory.join("osd.css").is_file() {
+        if directory.join("tokens.css").is_file()
+            && directory.join("osd.css").is_file()
+            && directory.join("window_menu.css").is_file()
+        {
             return directory;
         }
     }
