@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Minimalist `hyprlock` lock screen (`hypr/hyprlock.conf`, `Super+L`) with blurred default wallpaper and `Inter` clock.
+- Floating-only macOS-style window titlebars via `hyprbars` (left-side traffic lights: close, minimize to `special:hidden`, maximize; hidden on tiled windows), GTK3/GTK4 left-side button layout, and terminal-scoped translucent glass rule (`orion-terminal-glass`).
 - Minimalist default Orion wallpaper (`assets/wallpapers/orion-default.jpg`) managed via `hyprpaper` 0.8 (`hypr/hyprpaper.conf`, autostart in `hypr/hyprland.lua`, automatic install & cleanup in `install.sh`).
 - Orion Rust binary (`orion`) with unified GTK4 + `gtk4-layer-shell` macOS-glassmorphism Toast overlay (`orion-osd`), Unix socket IPC (`orion ping`, `orion toast <msg>`, `orion reload-css`, `orion quit`), bilingual `en`/`es` i18n, JSON settings with corrupt-file recovery, and live Hyprland workspace change toasts (`Desktop N` / `Escritorio N`).
 - Automatic release build and installation of `~/.local/bin/orion` and `~/.local/share/orion/assets/styles/*.css` in `install.sh` (with clean removal on `--uninstall`).

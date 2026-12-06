@@ -7,7 +7,7 @@ local function pair(value)
     return value[1] or value.x or 0, value[2] or value.y or 0
 end
 
-local function usable_area(mon, gaps_out)
+local function usable_area(mon, gaps_out, bar_h)
     local scale = mon.scale or 1
     local width = (mon.width or 0) / scale
     local height = (mon.height or 0) / scale
@@ -24,9 +24,9 @@ local function usable_area(mon, gaps_out)
 
     return {
         x = (mon.x or 0) + left + gaps_out,
-        y = (mon.y or 0) + top + gaps_out,
+        y = (mon.y or 0) + top + gaps_out + bar_h,
         w = width - left - right - (2 * gaps_out),
-        h = height - top - bottom - (2 * gaps_out),
+        h = height - top - bottom - (2 * gaps_out) - bar_h,
     }
 end
 
@@ -71,7 +71,8 @@ local function on_press(dir, vars)
     if not mon then
         return
     end
-    local area = usable_area(mon, vars.gaps_out or 0)
+    local bar_h = (hl.plugin and hl.plugin.hyprbars) and (vars.bar_height or 28) or 0
+    local area = usable_area(mon, vars.gaps_out or 0, bar_h)
     local x, y, w, h = target_geometry(area, dir, vars.gaps_in or 0)
     if not x then
         local previous = saved[win.address]
@@ -86,6 +87,33 @@ local function on_press(dir, vars)
 
     save_geometry(win)
     apply_geometry(x, y, w, h)
+end
+
+function M.toggle_maximize(vars)
+    local win = hl.get_active_window()
+    if not win then
+        return
+    end
+    if not win.floating then
+        hl.dispatch(hl.dsp.window.fullscreen(1))
+        return
+    end
+
+    local previous = saved[win.address]
+    if previous then
+        apply_geometry(previous.x, previous.y, previous.w, previous.h)
+        saved[win.address] = nil
+        return
+    end
+
+    local mon = win.monitor or hl.get_active_monitor()
+    if not mon then
+        return
+    end
+    local bar_h = (hl.plugin and hl.plugin.hyprbars) and (vars.bar_height or 28) or 0
+    local area = usable_area(mon, vars.gaps_out or 0, bar_h)
+    save_geometry(win)
+    apply_geometry(area.x, area.y, area.w, area.h)
 end
 
 function M.setup(mainMod, vars)

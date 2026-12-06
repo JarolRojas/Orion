@@ -9,6 +9,7 @@ local vars = {
     blur_size = 12,
     blur_passes = 4,
     border_size = 1,
+    bar_height = 28,
     active_border = "rgba(d4d8e066)",
     inactive_border = "rgba(7a808c33)",
 }

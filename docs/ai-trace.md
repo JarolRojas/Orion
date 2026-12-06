@@ -2,6 +2,76 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-025] 2026-12-06 — Green Button & Double-Click Floating Maximize Toggle (`feat/lockscreen-and-window-bars`) {#t-025}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-025]`) | **Plan:** `docs/plans/029-green-button-toggle-maximize.md`
+- **Commits (immutable):** `2775673` — `feat(hyprland): toggle floating maximize on green button and double-click`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `orion_snap.toggle_maximize(vars)` shares `saved` geometry with `Super+Arrows`, toggling between full usable area (with `bar_height` offset) and previous size/position while keeping `hyprbars` visible.
+  - Exposing `_G.orion_toggle_maximize` and calling `hyprctl dispatch 'orion_toggle_maximize'` passes the Lua function directly to `hl.dispatch(...)`.
+- **Attempt log:**
+  - Attempt 1/5: Added `toggle_maximize`, exposed `_G.orion_toggle_maximize`, wired button + double-click, passed `./tools/check-gates.sh`, committed `2775673` in 1m8s.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Both `Super+Up`/`Super+Down` and the green `hyprbars` button/double-click share the same `orion_snap` saved-geometry state.
+
+## [T-024] 2026-12-06 — Fix `hyprbars` Button Actions to Use Hyprland Lua Dispatchers (`feat/lockscreen-and-window-bars`) {#t-024}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-024]`) | **Plan:** `docs/plans/028-fix-hyprbars-lua-dispatchers.md`
+- **Commits (immutable):** `4ad580c` — `fix(hyprland): use Lua dispatchers in hyprbars button actions` (fixes `[T-022]` `eeeef82`)
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `hyprctl configerrors` reported `hl.dispatch: expected a dispatcher (e.g. hl.dsp.window.close()) or a lua function` when `hyprbars` ran `hyprctl dispatch killactive`.
+  - Updated all 3 `add_button` `action` strings and `on_double_click` to pass quoted Lua dispatchers (`hyprctl dispatch 'hl.dsp.window.close()'`, `hl.dsp.window.move(...)`, `hl.dsp.window.fullscreen(1)`).
+- **Attempt log:**
+  - Attempt 1/5: Updated all 4 action strings in `hypr/hyprland.lua`, passed `./tools/check-gates.sh`, committed `4ad580c`.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Whenever shell commands call `hyprctl dispatch` under Hyprland 0.57.2 Lua config, ALWAYS pass quoted Lua dispatcher expressions (`'hl.dsp.*'`), never legacy `.conf` dispatcher names.
+
+## [T-023] 2026-12-06 — Terminal Opacity Tuning & `hyprbars` Floating Snap Offset (`feat/lockscreen-and-window-bars`) {#t-023}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-023]`) | **Plan:** `docs/plans/027-terminal-opacity-and-snap-bar-offset.md`
+- **Commits (immutable):** `1cc9e93` — `fix(hyprland): raise terminal opacity and offset floating snap for hyprbars`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `hyprbars` renders `bar_height` (`28px`) above the client rect positioned by `hl.dsp.window.move`/`resize`.
+  - Offsetting `usable_area.y` by `+bar_h` and reducing `usable_area.h` by `-bar_h` when `hl.plugin and hl.plugin.hyprbars` is active keeps the titlebar completely inside the monitor with symmetrical `gaps_out` margins.
+  - Raised `orion-terminal-glass` from `0.86/0.80` to `0.93/0.89` for cleaner visual separation.
+- **Attempt log:**
+  - Attempt 1/5: Updated `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `hypr/orion_snap.lua`, passed `./tools/check-gates.sh`, committed `1cc9e93` in 55s.
+  - Architect audit: Verified full diff, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Keep `bar_height` single-sourced in `hypr/orion_vars.lua` so both `hyprbars` and `orion_snap.lua` stay synchronized.
+
+## [T-022] 2026-12-06 — Fix `hyprbars.add_button` Named Table Signature (`feat/lockscreen-and-window-bars`) {#t-022}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-022]`) | **Plan:** `docs/plans/026-fix-hyprbars-add-button-table.md`
+- **Commits (immutable):** `eeeef82` — `fix(hyprland): pass named table to hyprbars add_button` (fixes `[T-021]` `cc0248d`)
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Live Hyprland 0.57.2 `hyprbars` plugin C binding requires `hl.plugin.hyprbars.add_button({ bg_color, fg_color, size, icon, action })` rather than positional arguments.
+- **Attempt log:**
+  - Attempt 1/5: Replaced positional calls with named tables, passed `./tools/check-gates.sh`, committed `eeeef82`.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Always pass `{ bg_color, fg_color, size, icon, action }` table to `hl.plugin.hyprbars.add_button` in Hyprland 0.57.2 Lua.
+
+## [T-021] 2026-12-06 — Minimalist Lock Screen (`Super+L`), Floating-Only macOS `hyprbars` & Terminal Glass (`feat/lockscreen-and-window-bars`) {#t-021}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-021]`) | **Plans:** `docs/plans/023-hyprlock-super-l.md`, `docs/plans/024-hyprbars-floating-and-terminal-glass.md`, `docs/plans/025-fix-hyprbars-string-cmds.md`
+- **Commits (immutable):**
+  - `a00802d` — `feat(lock): add minimalist hyprlock config and Super+L keybind`
+  - `75728cc` — `feat(hyprland): add floating-only macOS hyprbars and terminal glass opacity`
+  - `cc0248d` — `fix(hyprland): pass command strings to hyprbars plugin actions`
+- **Execution:** `Kimi (kimi-k3.1-pro, attempt 1/5 on all 3 plans — 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `hyprlock` (`0.9.7-4`) provides GPU-accelerated native Wayland lock screen bound to `SUPER + L` with double-launch guard.
+  - `orion-terminal-glass` scopes translucent opacity (`0.86 override 0.80 override 1.0 override`) solely to terminal classes so normal apps/XWayland popups stay 100% opaque and sharp.
+  - `hyprbars` C++ plugin requires string commands (`"hyprctl dispatch ..."`) for `on_double_click` and `add_button` (caught during Architect diff audit of `75728cc` and fixed in `cc0248d`).
+  - `orion-no-bar-tiled` hides `hyprbars` whenever `float = false`; `configure_gtk_buttons()` sets `gtk-decoration-layout=close,minimize,maximize:` for GTK3/GTK4 + `gsettings` to align app CSD controls on the left.
+- **Attempt log:**
+  - Plan 023 (`a00802d`), Plan 024 (`75728cc`), Plan 025 (`cc0248d`): all passed on Kimi attempt 1/5.
+  - Architect audit: Verified full branch diff, caught C++ plugin closure-vs-string quirk in `75728cc`, verified `cc0248d`, `bash -n install.sh`, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - When `src/ui/dock/` is built, update the yellow `hyprbars` minimize button (`special:hidden`) to dock minimization and delete the corresponding item from `docs/TODO.md`.
+
 ## [T-020] 2026-12-06 — Reduce Tiled Window Inner Gap by 1px (`feat/default-wallpaper`) {#t-020}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-020]`) | **Plan:** `docs/plans/022-reduce-gaps-in.md`
 - **Commits (immutable):** `dbe0d39` — `style(hyprland): reduce gaps_in from 6 to 5`

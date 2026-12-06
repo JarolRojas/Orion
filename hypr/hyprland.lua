@@ -1,4 +1,9 @@
 local vars = require("orion_vars")
+local snap = require("orion_snap")
+
+_G.orion_toggle_maximize = function()
+    snap.toggle_maximize(vars)
+end
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vars.monitor_scale })
 hl.env("XCURSOR_SIZE", "24")
@@ -61,7 +66,47 @@ hl.config({
         disable_hyprland_logo = true,
         force_default_wallpaper = 0,
     },
+    plugin = {
+        hyprbars = {
+            bar_height = vars.bar_height,
+            bar_color = "rgba(181c26dd)",
+            col = { text = "rgba(f5f7faff)" },
+            bar_text_size = 11,
+            bar_text_font = "Inter",
+            bar_text_align = "center",
+            bar_buttons_alignment = "left",
+            bar_button_padding = 8,
+            bar_padding = 12,
+            bar_precedence_over_border = true,
+            bar_part_of_window = true,
+            on_double_click = "hyprctl dispatch 'orion_toggle_maximize'",
+        },
+    },
 })
+
+if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb(ff5f57)",
+        fg_color = "rgb(ff5f57)",
+        size = 12,
+        icon = "",
+        action = "hyprctl dispatch 'hl.dsp.window.close()'",
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb(febc2e)",
+        fg_color = "rgb(febc2e)",
+        size = 12,
+        icon = "",
+        action = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"special:hidden\", follow = false })'",
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgb(28c840)",
+        fg_color = "rgb(28c840)",
+        size = 12,
+        icon = "",
+        action = "hyprctl dispatch 'orion_toggle_maximize'",
+    })
+end
 
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
@@ -79,6 +124,16 @@ hl.window_rule({
     name = "orion-float-all",
     match = { class = ".*" },
     float = true,
+})
+hl.window_rule({
+    name = "orion-terminal-glass",
+    match = { class = "^(com\\.mitchellh\\.ghostty|kitty|Alacritty|foot|org\\.wezfurlong\\.wezterm)$" },
+    opacity = "0.93 override 0.89 override 1.0 override",
+})
+hl.window_rule({
+    name = "orion-no-bar-tiled",
+    match = { float = false },
+    ["hyprbars:no_bar"] = true,
 })
 hl.window_rule({
     name = "fix-xwayland-drags",
@@ -140,6 +195,7 @@ local function terminal_launcher()
 end
 
 local mainMod = "SUPER"
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("command -v hyprlock >/dev/null 2>&1 && ! pgrep -x hyprlock >/dev/null 2>&1 && hyprlock"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal_launcher()))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
@@ -173,7 +229,7 @@ hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.window.resize({ x = -40, y = 0, rel
 hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
-require("orion_snap").setup(mainMod, vars)
+snap.setup(mainMod, vars)
 hl.bind(mainMod .. " + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
 hl.bind(mainMod .. " + CTRL + Right", hl.dsp.focus({ workspace = "r+1" }))
 hl.bind(mainMod .. " + CTRL + SHIFT + Left", hl.dsp.window.move({ workspace = "r-1" }))
@@ -202,6 +258,7 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("orion launcher"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("orion toggle"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()
+    hl.exec_cmd("command -v hyprpm >/dev/null 2>&1 && hyprpm reload -n")
     hl.exec_cmd("command -v hyprpaper >/dev/null 2>&1 && ! pgrep -x hyprpaper >/dev/null 2>&1 && hyprpaper")
     hl.exec_cmd("if [ -x \"$HOME/.local/bin/orion\" ]; then \"$HOME/.local/bin/orion\"; elif command -v orion >/dev/null 2>&1; then orion; fi")
 end)
