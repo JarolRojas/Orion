@@ -1,41 +1,59 @@
+window.orion-window-menu-window,
 window.orion-window-menu-window.background {
-    background: transparent;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
 }
 
 .orion-window-menu-card {
     margin: 8px;
-    padding: 8px;
-    border: 1px solid @orion_glass_rim;
-    border-radius: 18px;
-    background: linear-gradient(180deg, @orion_glass_top, @orion_glass_bottom);
-    box-shadow: inset 0 1px 1px @orion_glass_rim;
+    padding: 6px;
+    border-radius: 14px;
+    background-color: @orion_menu_bg;
+    background-image: linear-gradient(180deg, alpha(@orion_glass_top, 0.55), alpha(@orion_glass_bottom, 0.35));
+    border: 1px solid @orion_border;
+    box-shadow: inset 0 1px 0 @orion_glass_rim;
+    min-width: 210px;
+}
+
+button.orion-menu-item {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-height: 0;
+    color: @orion_text_primary;
     font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 140ms ease;
 }
 
-.orion-menu-item {
-    min-width: 224px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: transparent;
-    transition: background 160ms ease;
+button.orion-menu-item:hover,
+button.orion-menu-item:focus {
+    background-color: @orion_menu_hover;
 }
 
-.orion-menu-item:hover,
-.orion-menu-item:focus-visible {
-    background: alpha(@orion_glass_top, 0.65);
+.orion-menu-icon {
+    color: @orion_text_secondary;
+    -gtk-icon-size: 14px;
 }
 
 .orion-menu-sep {
+    background-color: alpha(@orion_border, 0.45);
     min-height: 1px;
-    margin: 4px 8px;
-    background: @orion_glass_rim;
+    margin: 4px 6px;
 }
 
-.orion-menu-item-danger {
+button.orion-menu-item-danger,
+.orion-menu-item-danger .orion-menu-icon {
     color: @orion_danger;
 }
 
-.orion-menu-item-danger:hover,
-.orion-menu-item-danger:focus-visible {
-    background: alpha(@orion_danger, 0.16);
+button.orion-menu-item-danger:hover,
+button.orion-menu-item-danger:focus {
+    background-color: alpha(@orion_danger, 0.18);
 }

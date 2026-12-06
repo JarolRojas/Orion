@@ -122,8 +122,9 @@ if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
         action = "hyprctl dispatch 'orion_toggle_maximize'",
     })
     hl.plugin.hyprbars.add_button({
-        bg_color = "rgba(ffffff18)",
-        fg_color = "rgba(f5f7facc)",
+        bg_color = "rgba(00000000)",
+        fg_color = "rgba(f5f7fa80)",
+        hover_fg_color = "rgb(ffffff)",
         size = 18,
         icon = "···",
         action = "$HOME/.local/bin/orion window-menu || orion window-menu",

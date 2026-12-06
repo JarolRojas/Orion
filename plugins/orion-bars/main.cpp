@@ -101,6 +101,21 @@ int newLuaButton(lua_State* L) {
     {
         Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
 
+        lua_getfield(L, 1, "hover_fg_color");
+        if (!lua_isnil(L, -1)) {
+            Config::Lua::CLuaConfigColor parser(0);
+            auto                         err = parser.parse(L);
+            if (err.errorCode != Config::Lua::PARSE_ERROR_OK)
+                return Config::Lua::Bindings::Internal::configError(L, "add_button: failed to parse hover_fg_color");
+
+            button.hasHoverFg = true;
+            button.hoverFgCol = parser.parsed();
+        }
+    }
+
+    {
+        Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
+
         lua_getfield(L, 1, "size");
 
         if (!lua_isnumber(L, -1))

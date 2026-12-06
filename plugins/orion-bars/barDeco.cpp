@@ -167,7 +167,7 @@ void CHyprBar::onTouchUp(Event::SCallbackInfo& info, ITouch::SUpEvent e) {
 
 void CHyprBar::onMouseMove(Vector2D coords) {
     // ensure proper redraws of button icons on hover when using hardware cursors
-    if (g_pGlobalState->config.iconOnHover->value())
+    if (g_pGlobalState->config.iconOnHover->value() || std::ranges::any_of(g_pGlobalState->buttons, [](const auto& button) { return button.hasHoverFg; }))
         damageOnButtonHover();
 
     // buttons_on_hover: the buttons only exist while the cursor is over the bar,
@@ -446,7 +446,8 @@ void CHyprBar::renderBarButtons(Render::CRenderContext& ctx, CBox* barBox, const
                           scaledButtonSize};
         buttonBox.round();
 
-        g_pHyprOpenGL->renderRect(ctx, buttonBox, color, {.round = sc<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
+        if (color.a > 0.001F)
+            g_pHyprOpenGL->renderRect(ctx, buttonBox, color, {.round = sc<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
 
         if (buttonRight)
             rightOffset += scaledButtonsPad + scaledButtonSize;
@@ -499,19 +500,26 @@ void CHyprBar::renderBarButtonsText(Render::CRenderContext& ctx, CBox* barBox, c
 
             button.iconTex =
                 g_pHyprRenderer->renderText(button.icon, fgcol, std::round(button.size * 0.62 * scale), false, g_pGlobalState->config.barTextFont->value(), scaledButtonSize);
+            button.hoverIconTex = nullptr;
             button.m_fIconScale = scale;
         }
 
-        if (!button.iconTex || button.iconTex->m_texID == 0)
+        const bool USEHOVERICON = button.hasHoverFg && hovering;
+        if (USEHOVERICON && !button.icon.empty() && (!button.hoverIconTex || button.hoverIconTex->m_texID == 0))
+            button.hoverIconTex = g_pHyprRenderer->renderText(button.icon, button.hoverFgCol, std::round(button.size * 0.62 * scale), false,
+                                                              g_pGlobalState->config.barTextFont->value(), scaledButtonSize);
+
+        const auto& iconTex = USEHOVERICON ? button.hoverIconTex : button.iconTex;
+        if (!iconTex || iconTex->m_texID == 0)
             continue;
 
-        const auto iconX = barBox->x + (buttonRight ? barBox->width - offset - scaledButtonSize / 2.0 : offset + scaledButtonSize / 2.0) - button.iconTex->m_size.x / 2.0;
-        const auto iconY = barBox->y + barBox->height / 2.0 - button.iconTex->m_size.y / 2.0;
-        CBox       pos   = {iconX, iconY, button.iconTex->m_size.x, button.iconTex->m_size.y};
+        const auto iconX = barBox->x + (buttonRight ? barBox->width - offset - scaledButtonSize / 2.0 : offset + scaledButtonSize / 2.0) - iconTex->m_size.x / 2.0;
+        const auto iconY = barBox->y + barBox->height / 2.0 - iconTex->m_size.y / 2.0;
+        CBox       pos   = {iconX, iconY, iconTex->m_size.x, iconTex->m_size.y};
         pos.round(); // snap to whole pixels, otherwise the icon is sampled at a half-pixel offset and blurs
 
         if (!ICONONHOVER || (ICONONHOVER && m_iButtonHoverState > 0))
-            g_pHyprOpenGL->renderTexture(ctx, button.iconTex, pos, {.a = a});
+            g_pHyprOpenGL->renderTexture(ctx, iconTex, pos, {.a = a});
         if (buttonRight)
             rightOffset += scaledButtonsPad + scaledButtonSize;
         else

@@ -14,9 +14,9 @@ const WINDOW_ACTIONS: [WindowAction; 10] = [
     WindowAction::ToggleFloat,
     WindowAction::SnapLeft,
     WindowAction::SnapRight,
+    WindowAction::Center,
     WindowAction::Fullscreen,
     WindowAction::TogglePin,
-    WindowAction::Center,
     WindowAction::Hide,
     WindowAction::MovePrevWorkspace,
     WindowAction::MoveNextWorkspace,
@@ -43,10 +43,13 @@ impl WindowMenuPopup {
         window.add_css_class("background");
         configure_surface(&window, windowed);
 
-        let card = Box::new(Orientation::Vertical, 4);
+        let card = Box::new(Orientation::Vertical, 2);
         card.add_css_class("orion-window-menu-card");
         for action in WINDOW_ACTIONS {
-            if matches!(action, WindowAction::Close) {
+            if matches!(
+                action,
+                WindowAction::Fullscreen | WindowAction::MovePrevWorkspace | WindowAction::Close
+            ) {
                 let separator = Separator::new(Orientation::Horizontal);
                 separator.add_css_class("orion-menu-sep");
                 card.append(&separator);
@@ -104,8 +107,11 @@ fn action_button(
     if matches!(action, WindowAction::Close) {
         button.add_css_class("orion-menu-item-danger");
     }
-    let content = Box::new(Orientation::Horizontal, 12);
-    content.append(&Image::from_icon_name(action_icon(action)));
+    let content = Box::new(Orientation::Horizontal, 10);
+    let icon = Image::from_icon_name(action_icon(action));
+    icon.add_css_class("orion-menu-icon");
+    icon.set_pixel_size(14);
+    content.append(&icon);
     let label = Label::new(Some(window_action_label(language, action)));
     label.set_xalign(0.0);
     label.set_hexpand(true);

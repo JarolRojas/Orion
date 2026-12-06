@@ -21,6 +21,9 @@ struct SHyprButton {
     std::string          icon      = "";
     std::string          alignment = "";
     SP<Render::ITexture> iconTex;
+    bool                 hasHoverFg = false;
+    CHyprColor           hoverFgCol;
+    SP<Render::ITexture> hoverIconTex;
     std::optional<float> m_fIconScale;
 };
 
