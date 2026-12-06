@@ -166,13 +166,15 @@ hl.bind(mainMod .. " + SHIFT + H", function()
         local notice_text = vars.language == "es"
             and "Ventanas ocultas  |  Super+H: restaurar  |  Super+Shift+H: cerrar"
             or "Hidden windows  |  Super+H: restore  |  Super+Shift+H: close"
-        hidden_notice = hl.notification.create({
+        local ok, notice = pcall(hl.notification.create, {
             text = notice_text,
             timeout = 60000,
             color = "rgba(242832dd)",
-            icon = -1,
             font_size = 13,
         })
+        if ok then
+            hidden_notice = notice
+        end
     end
 end)
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
