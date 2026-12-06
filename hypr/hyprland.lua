@@ -27,6 +27,7 @@ hl.config({
         rounding_power = 2,
         active_opacity = 1.0,
         inactive_opacity = 1.0,
+        dim_special = 0.35,
         shadow = {
             enabled = true,
             range = 18,
@@ -39,6 +40,7 @@ hl.config({
             passes = vars.blur_passes,
             vibrancy = 0.12,
             popups = false,
+            special = true,
         },
     },
     animations = { enabled = true },
@@ -145,7 +147,7 @@ hl.bind(mainMod .. " + H", function()
         local mon = hl.get_active_monitor()
         local ws = mon and mon.active_workspace
         if ws and ws.id then
-            hl.dispatch(hl.dsp.window.move({ workspace = ws.id }))
+            hl.dispatch(hl.dsp.window.move({ workspace = ws.id, follow = false }))
         end
     else
         hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
