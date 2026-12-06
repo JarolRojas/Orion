@@ -1,4 +1,4 @@
-use crate::core::events::{WindowAction, WindowMenuPosition};
+use crate::core::events::{ActiveWindowState, WindowAction, WindowMenuPosition};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -48,9 +48,35 @@ pub fn compute_window_menu_position(
     })
 }
 
+pub fn parse_active_window_state(active_window_json: &str) -> ActiveWindowState {
+    let mut state = ActiveWindowState::default();
+    let window: serde_json::Value = match serde_json::from_str(active_window_json) {
+        Ok(window) => window,
+        Err(_) => return state,
+    };
+    state.floating = window
+        .get("floating")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(state.floating);
+    state.fullscreen = window.get("fullscreen").is_some_and(|fullscreen| {
+        fullscreen.as_i64().is_some_and(|value| value != 0) || fullscreen.as_bool().unwrap_or(false)
+    });
+    state.pinned = window
+        .get("pinned")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false);
+    state.hidden = window
+        .pointer("/workspace/name")
+        .and_then(serde_json::Value::as_str)
+        == Some("special:hidden");
+    state
+}
+
 pub fn window_action_dispatcher(action: WindowAction) -> &'static str {
     match action {
         WindowAction::ToggleFloat => "hl.dsp.window.float({ action = \"toggle\" })",
+        WindowAction::SnapUp => "orion_snap_up",
+        WindowAction::SnapDown => "orion_snap_down",
         WindowAction::SnapLeft => "orion_snap_left",
         WindowAction::SnapRight => "orion_snap_right",
         WindowAction::Fullscreen => "hl.dsp.window.fullscreen(1)",
@@ -59,6 +85,7 @@ pub fn window_action_dispatcher(action: WindowAction) -> &'static str {
         WindowAction::Hide => {
             "hl.dsp.window.move({ workspace = \"special:hidden\", follow = false })"
         }
+        WindowAction::Unhide => "orion_unhide_window",
         WindowAction::MovePrevWorkspace => "hl.dsp.window.move({ workspace = \"r-1\" })",
         WindowAction::MoveNextWorkspace => "hl.dsp.window.move({ workspace = \"r+1\" })",
         WindowAction::Close => "hl.dsp.window.close()",

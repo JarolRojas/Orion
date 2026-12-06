@@ -1,45 +1,107 @@
-use orion::core::events::{WindowAction, WindowMenuPosition};
+use orion::core::events::{ActiveWindowState, WindowAction, WindowMenuPosition};
 use orion::core::hyprland::{compute_window_menu_position, window_action_dispatcher};
-use orion::core::i18n::{window_action_label, Language};
+use orion::core::i18n::{window_action_label, window_submenu_label, Language, WindowSubmenu};
 
 #[test]
 fn translates_every_window_action_in_english_and_spanish() {
+    let state = ActiveWindowState::default();
     let cases = [
         (
             WindowAction::ToggleFloat,
-            "Toggle floating",
-            "Alternar modo flotante",
+            "Switch to tiled",
+            "Pasar a mosaico",
         ),
-        (
-            WindowAction::SnapLeft,
-            "Snap left",
-            "Ajustar a la izquierda",
-        ),
-        (
-            WindowAction::SnapRight,
-            "Snap right",
-            "Ajustar a la derecha",
-        ),
+        (WindowAction::SnapUp, "Up", "Arriba"),
+        (WindowAction::SnapDown, "Down", "Abajo"),
+        (WindowAction::SnapLeft, "Left", "Izquierda"),
+        (WindowAction::SnapRight, "Right", "Derecha"),
         (WindowAction::Fullscreen, "Fullscreen", "Pantalla completa"),
-        (WindowAction::TogglePin, "Toggle pin", "Alternar anclado"),
-        (WindowAction::Center, "Center", "Centrar"),
+        (WindowAction::TogglePin, "Pin window", "Fijar ventana"),
+        (
+            WindowAction::Center,
+            "Center on screen",
+            "Centrar en pantalla",
+        ),
         (WindowAction::Hide, "Hide", "Ocultar"),
-        (
-            WindowAction::MovePrevWorkspace,
-            "Move to previous workspace",
-            "Mover al escritorio anterior",
-        ),
-        (
-            WindowAction::MoveNextWorkspace,
-            "Move to next workspace",
-            "Mover al escritorio siguiente",
-        ),
+        (WindowAction::Unhide, "Hide", "Ocultar"),
+        (WindowAction::MovePrevWorkspace, "Left", "Izquierda"),
+        (WindowAction::MoveNextWorkspace, "Right", "Derecha"),
         (WindowAction::Close, "Close", "Cerrar"),
     ];
 
     for (action, english, spanish) in cases {
-        assert_eq!(window_action_label(Language::En, action), english);
-        assert_eq!(window_action_label(Language::Es, action), spanish);
+        assert_eq!(window_action_label(Language::En, action, state), english);
+        assert_eq!(window_action_label(Language::Es, action, state), spanish);
+    }
+}
+
+#[test]
+fn translates_state_dependent_window_actions() {
+    let cases = [
+        (
+            WindowAction::ToggleFloat,
+            ActiveWindowState {
+                floating: false,
+                ..ActiveWindowState::default()
+            },
+            "Switch to floating",
+            "Hacer flotante",
+        ),
+        (
+            WindowAction::Fullscreen,
+            ActiveWindowState {
+                fullscreen: true,
+                ..ActiveWindowState::default()
+            },
+            "Exit fullscreen",
+            "Restaurar tamaño",
+        ),
+        (
+            WindowAction::TogglePin,
+            ActiveWindowState {
+                pinned: true,
+                ..ActiveWindowState::default()
+            },
+            "Unpin window",
+            "Desfijar ventana",
+        ),
+        (
+            WindowAction::Hide,
+            ActiveWindowState {
+                hidden: true,
+                ..ActiveWindowState::default()
+            },
+            "Show",
+            "Mostrar",
+        ),
+        (
+            WindowAction::Unhide,
+            ActiveWindowState {
+                hidden: true,
+                ..ActiveWindowState::default()
+            },
+            "Show",
+            "Mostrar",
+        ),
+    ];
+    for (action, state, english, spanish) in cases {
+        assert_eq!(window_action_label(Language::En, action, state), english);
+        assert_eq!(window_action_label(Language::Es, action, state), spanish);
+    }
+}
+
+#[test]
+fn translates_window_submenu_titles() {
+    for (submenu, english, spanish) in [
+        (WindowSubmenu::Snap, "Snap window", "Ajustar ventana"),
+        (
+            WindowSubmenu::MoveWorkspace,
+            "Move to desktop",
+            "Mover de escritorio",
+        ),
+    ] {
+        assert_eq!(window_submenu_label(Language::En, submenu), english);
+        assert_eq!(window_submenu_label(Language::Es, submenu), spanish);
     }
 }
 
@@ -50,6 +112,8 @@ fn maps_every_window_action_to_its_hyprland_dispatcher() {
             WindowAction::ToggleFloat,
             "hl.dsp.window.float({ action = \"toggle\" })",
         ),
+        (WindowAction::SnapUp, "orion_snap_up"),
+        (WindowAction::SnapDown, "orion_snap_down"),
         (WindowAction::SnapLeft, "orion_snap_left"),
         (WindowAction::SnapRight, "orion_snap_right"),
         (WindowAction::Fullscreen, "hl.dsp.window.fullscreen(1)"),

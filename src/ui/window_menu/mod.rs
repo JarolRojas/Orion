@@ -1,4 +1,4 @@
-use crate::core::events::{ShellAction, WindowAction, WindowMenuPosition};
+use crate::core::events::{ActiveWindowState, ShellAction, WindowAction, WindowMenuContext};
 use crate::core::i18n::{window_action_label, Language};
 use async_channel::Sender;
 use gtk4::gdk;
@@ -26,6 +26,8 @@ const WINDOW_ACTIONS: [WindowAction; 10] = [
 pub struct WindowMenuPopup {
     window: Window,
     windowed: bool,
+    language: Language,
+    labels: Vec<(WindowAction, Label)>,
 }
 
 impl WindowMenuPopup {
@@ -46,6 +48,7 @@ impl WindowMenuPopup {
 
         let card = Box::new(Orientation::Vertical, 2);
         card.add_css_class("orion-window-menu-card");
+        let mut labels = Vec::new();
         for action in WINDOW_ACTIONS {
             if matches!(
                 action,
@@ -55,7 +58,15 @@ impl WindowMenuPopup {
                 separator.add_css_class("orion-menu-sep");
                 card.append(&separator);
             }
-            card.append(&action_button(&window, &actions, language, action));
+            let (button, label) = action_button(
+                &window,
+                &actions,
+                language,
+                action,
+                ActiveWindowState::default(),
+            );
+            card.append(&button);
+            labels.push((action, label));
         }
         window.set_child(Some(&card));
 
@@ -75,15 +86,25 @@ impl WindowMenuPopup {
                 window.set_visible(false);
             }
         });
-        Self { window, windowed }
+        Self {
+            window,
+            windowed,
+            language,
+            labels,
+        }
     }
 
-    pub fn toggle(&self, position: Option<WindowMenuPosition>) {
+    pub fn toggle(&self, context: WindowMenuContext) {
+        for (action, label) in &self.labels {
+            label.set_text(window_action_label(self.language, *action, context.state));
+        }
         if self.window.is_visible() {
             self.window.set_visible(false);
         } else {
             if !self.windowed {
-                let position = position.unwrap_or(WindowMenuPosition { x: 16, y: 48 });
+                let position = context
+                    .position
+                    .unwrap_or(crate::core::events::WindowMenuPosition { x: 16, y: 48 });
                 self.window.set_margin(Edge::Left, position.x);
                 self.window.set_margin(Edge::Top, position.y);
             }
@@ -109,7 +130,8 @@ fn action_button(
     actions: &Sender<ShellAction>,
     language: Language,
     action: WindowAction,
-) -> Button {
+    state: ActiveWindowState,
+) -> (Button, Label) {
     let button = Button::new();
     button.add_css_class("orion-menu-item");
     if matches!(action, WindowAction::Close) {
@@ -120,7 +142,7 @@ fn action_button(
     icon.add_css_class("orion-menu-icon");
     icon.set_pixel_size(14);
     content.append(&icon);
-    let label = Label::new(Some(window_action_label(language, action)));
+    let label = Label::new(Some(window_action_label(language, action, state)));
     label.set_xalign(0.0);
     label.set_hexpand(true);
     content.append(&label);
@@ -137,7 +159,7 @@ fn action_button(
             }
         });
     });
-    button
+    (button, label)
 }
 
 fn action_icon(action: WindowAction) -> &'static str {

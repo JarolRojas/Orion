@@ -1,5 +1,5 @@
-use crate::core::events::{ShellEvent, ToastMessage, WindowMenuPosition};
-use crate::core::hyprland::compute_window_menu_position;
+use crate::core::events::{ActiveWindowState, ShellEvent, ToastMessage, WindowMenuContext};
+use crate::core::hyprland::{compute_window_menu_position, parse_active_window_state};
 use crate::core::ipc::{
     decode_command, decode_response, encode_command, encode_response, IpcCommand, IpcResponse,
 };
@@ -50,15 +50,24 @@ pub async fn send_command(path: &Path, command: &IpcCommand) -> Result<IpcRespon
     .map_err(|_| "IPC request timed out".to_owned())?
 }
 
-async fn query_window_menu_position() -> Option<WindowMenuPosition> {
-    let active_window = query_hyprland_json("activewindow").await?;
-    let monitors = query_hyprland_json("monitors").await?;
-    compute_window_menu_position(
-        &active_window,
-        &monitors,
-        WINDOW_MENU_WIDTH,
-        WINDOW_MENU_HEIGHT,
-    )
+async fn query_window_menu_context() -> WindowMenuContext {
+    let mut context = WindowMenuContext {
+        position: None,
+        state: ActiveWindowState::default(),
+    };
+    let Some(active_window) = query_hyprland_json("activewindow").await else {
+        return context;
+    };
+    context.state = parse_active_window_state(&active_window);
+    if let Some(monitors) = query_hyprland_json("monitors").await {
+        context.position = compute_window_menu_position(
+            &active_window,
+            &monitors,
+            WINDOW_MENU_WIDTH,
+            WINDOW_MENU_HEIGHT,
+        );
+    }
+    context
 }
 
 async fn query_hyprland_json(query: &str) -> Option<String> {
@@ -123,9 +132,9 @@ pub async fn run_server(socket_path: PathBuf, events: Sender<ShellEvent>) -> Res
                 IpcResponse::Ok { message: None }
             }
             Ok(IpcCommand::WindowMenu) => {
-                let position = query_window_menu_position().await;
+                let context = query_window_menu_context().await;
                 events
-                    .send(ShellEvent::ToggleWindowMenu(position))
+                    .send(ShellEvent::ToggleWindowMenu(context))
                     .await
                     .map_err(|error| error.to_string())?;
                 IpcResponse::Ok { message: None }

@@ -13,6 +13,26 @@ _G.orion_snap_right = function()
     snap.snap_direction("right", vars)
 end
 
+_G.orion_snap_up = function()
+    snap.snap_direction("up", vars)
+end
+
+_G.orion_snap_down = function()
+    snap.snap_direction("down", vars)
+end
+
+_G.orion_unhide_window = function()
+    local win = hl.get_active_window()
+    if not win or not win.workspace or win.workspace.name ~= "special:hidden" then
+        return
+    end
+    local mon = hl.get_active_monitor()
+    local ws = mon and mon.active_workspace
+    if ws and ws.id then
+        hl.dispatch(hl.dsp.window.move({ workspace = ws.id, follow = false }))
+    end
+end
+
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vars.monitor_scale })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
