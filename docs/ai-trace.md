@@ -2,6 +2,19 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-025] 2026-12-06 — Green Button & Double-Click Floating Maximize Toggle (`feat/lockscreen-and-window-bars`) {#t-025}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-025]`) | **Plan:** `docs/plans/029-green-button-toggle-maximize.md`
+- **Commits (immutable):** `2775673` — `feat(hyprland): toggle floating maximize on green button and double-click`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `orion_snap.toggle_maximize(vars)` shares `saved` geometry with `Super+Arrows`, toggling between full usable area (with `bar_height` offset) and previous size/position while keeping `hyprbars` visible.
+  - Exposing `_G.orion_toggle_maximize` and calling `hyprctl dispatch 'orion_toggle_maximize'` passes the Lua function directly to `hl.dispatch(...)`.
+- **Attempt log:**
+  - Attempt 1/5: Added `toggle_maximize`, exposed `_G.orion_toggle_maximize`, wired button + double-click, passed `./tools/check-gates.sh`, committed `2775673` in 1m8s.
+  - Architect audit: Verified full diff and `luac -p hypr/*.lua`.
+- **Handoff notes for next AI:**
+  - Both `Super+Up`/`Super+Down` and the green `hyprbars` button/double-click share the same `orion_snap` saved-geometry state.
+
 ## [T-024] 2026-12-06 — Fix `hyprbars` Button Actions to Use Hyprland Lua Dispatchers (`feat/lockscreen-and-window-bars`) {#t-024}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-024]`) | **Plan:** `docs/plans/028-fix-hyprbars-lua-dispatchers.md`
 - **Commits (immutable):** `4ad580c` — `fix(hyprland): use Lua dispatchers in hyprbars button actions` (fixes `[T-022]` `eeeef82`)

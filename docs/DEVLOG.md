@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-025] 2026-12-06 — Green Button & Double-Click Floating Maximize Toggle (`feat/lockscreen-and-window-bars`)
+- **Requested task:** Change the green `hyprbars` button (and titlebar double-click) to maximize/restore floating windows like `Super+Up` / `Super+Down` while keeping the `hyprbars` titlebar and macOS buttons visible instead of entering fullscreen.
+- **Solution summary:** Added `orion_snap.toggle_maximize(vars)` in `hypr/orion_snap.lua` (toggling between full usable area with `bar_height` offset and saved geometry, falling back to `fullscreen(1)` if tiled), exposed `_G.orion_toggle_maximize` in `hypr/hyprland.lua`, and wired `on_double_click` and the green `add_button` to `"hyprctl dispatch 'orion_toggle_maximize'"`.
+- **Files touched:** `hypr/orion_snap.lua`, `hypr/hyprland.lua`, `docs/plans/029-green-button-toggle-maximize.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Keeps floating maximize behavior identical between keyboard (`Super+Up`) and mouse (green button / titlebar double-click), sharing the same `saved` geometry table so keyboard and mouse restore interoperate seamlessly.
+- **Traceability:** `docs/ai-trace.md#t-025` | Plan: `docs/plans/029-green-button-toggle-maximize.md` | Commits: `2775673` (`feat(hyprland): toggle floating maximize on green button and double-click`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload`, verifies green button + double-click toggle maximize keeping titlebar visible, then merges `feat/lockscreen-and-window-bars` into `main` and configures DeepSeek comparison tier.
+
 ## [T-024] 2026-12-06 — Fix `hyprbars` Button Actions to Use Hyprland Lua Dispatchers (`feat/lockscreen-and-window-bars`)
 - **Requested task:** Fix the 3 macOS `hyprbars` buttons (close, minimize, maximize) not executing when clicked.
 - **Solution summary:** Diagnosed via `hyprctl configerrors` that Hyprland 0.57.2's `hyprctl dispatch` evaluates Lua dispatcher expressions (`'hl.dsp.window.close()'`), not legacy `.conf` names (`killactive`, `fullscreen 1`). Updated `on_double_click` and all 3 `add_button` `action` strings in `hypr/hyprland.lua`.
