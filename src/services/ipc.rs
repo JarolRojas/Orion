@@ -92,6 +92,13 @@ pub async fn run_server(socket_path: PathBuf, events: Sender<ShellEvent>) -> Res
                     .map_err(|error| error.to_string())?;
                 IpcResponse::Ok { message: None }
             }
+            Ok(IpcCommand::WindowMenu) => {
+                events
+                    .send(ShellEvent::ToggleWindowMenu)
+                    .await
+                    .map_err(|error| error.to_string())?;
+                IpcResponse::Ok { message: None }
+            }
             Ok(IpcCommand::ReloadCss) => {
                 events
                     .send(ShellEvent::ReloadCss)

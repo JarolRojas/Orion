@@ -5,6 +5,14 @@ _G.orion_toggle_maximize = function()
     snap.toggle_maximize(vars)
 end
 
+_G.orion_snap_left = function()
+    snap.snap_direction("left", vars)
+end
+
+_G.orion_snap_right = function()
+    snap.snap_direction("right", vars)
+end
+
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vars.monitor_scale })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")

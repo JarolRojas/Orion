@@ -48,6 +48,7 @@ pub fn run_ui(events_rx: Receiver<ShellEvent>, windowed: bool) {
             while let Ok(event) = receiver.recv().await {
                 match event {
                     ShellEvent::Toast(toast) => osd.show_toast(&toast),
+                    ShellEvent::ToggleWindowMenu => {}
                     ShellEvent::ReloadCss => {
                         if let Err(error) = theme.reload() {
                             tracing::error!(%error, "Could not reload Orion styles");

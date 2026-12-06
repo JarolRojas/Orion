@@ -113,6 +113,7 @@ fn ipc_commands_and_responses_roundtrip() {
         IpcCommand::Toggle,
         IpcCommand::Launcher,
         IpcCommand::Settings,
+        IpcCommand::WindowMenu,
         IpcCommand::ReloadCss,
         IpcCommand::Quit,
         IpcCommand::Toast {
