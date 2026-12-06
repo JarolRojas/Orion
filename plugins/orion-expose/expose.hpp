@@ -12,6 +12,7 @@
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/render/Texture.hpp>
 
+#include <chrono>
 #include <vector>
 
 enum class EExposeState {
@@ -26,6 +27,12 @@ struct SExposeItem {
     CBox origBox;
     CBox targetBox;
     SP<Render::IFramebuffer> fb;
+    Vector2D fullSize;
+    double padLeft = 0;
+    double padTop = 0;
+    double padRight = 0;
+    double padBottom = 0;
+    double origRounding = 12.0;
 };
 
 class COrionExpose {
@@ -66,7 +73,7 @@ class COrionExpose {
     PHLWINDOWREF m_prevActive;
     std::vector<SExposeItem> m_items;
     decltype(Time::steadyNow()) m_animationStart;
-    decltype(Time::steadyNow()) m_lastToggle;
+    decltype(Time::steadyNow()) m_lastToggle = Time::steadyNow() - std::chrono::seconds(1);
     double m_progress = 0.0;
     int m_hoveredIdx = -1;
     int m_selectedIdx = -1;

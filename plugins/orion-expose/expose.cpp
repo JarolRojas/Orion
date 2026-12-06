@@ -4,6 +4,7 @@
 
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/desktop/state/WindowState.hpp>
+#include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
 #include <hyprland/src/managers/input/InputManager.hpp>
 #include <hyprland/src/render/pass/BorderPassElement.hpp>
 #include <hyprland/src/render/pass/RectPassElement.hpp>
@@ -22,7 +23,7 @@
 
 namespace {
 constexpr double ANIMATION_MS = 200.0;
-constexpr double DEBOUNCE_MS = 150.0;
+constexpr double DEBOUNCE_MS = 220.0;
 
 double elapsedMs(const decltype(Time::steadyNow())& since) {
     return std::chrono::duration<double, std::milli>(Time::steadyNow() - since).count();
@@ -61,11 +62,13 @@ bool COrionExpose::shouldOverride(PHLMONITOR monitor) const {
 }
 
 void COrionExpose::toggle() {
+    if (elapsedMs(m_lastToggle) < DEBOUNCE_MS)
+        return;
     if (m_state == EExposeState::CLOSED) {
         beginOpen();
         return;
     }
-    if (m_state == EExposeState::CLOSING || elapsedMs(m_lastToggle) < DEBOUNCE_MS)
+    if (m_state == EExposeState::CLOSING)
         return;
     beginClose(m_prevActive);
 }
@@ -85,7 +88,7 @@ void COrionExpose::beginOpen() {
     m_lastToggle = m_animationStart;
     m_progress = 0.0;
     m_hoveredIdx = -1;
-    m_selectedIdx = 0;
+    m_selectedIdx = -1;
     m_hoveredClose = false;
     updateHover();
 }
@@ -97,6 +100,7 @@ void COrionExpose::beginClose(PHLWINDOWREF window) {
         m_prevActive = window;
     m_state = EExposeState::CLOSING;
     m_animationStart = Time::steadyNow();
+    m_lastToggle = m_animationStart;
     m_hoveredClose = false;
     if (m_monitor)
         g_pHyprRenderer->damageMonitor(m_monitor);
@@ -128,10 +132,25 @@ void COrionExpose::collectWindows() {
     for (const auto& window : Desktop::windowState()->windows()) {
         if (!window || !window->mapped() || window->isHidden() || window->m_workspace != m_monitor->m_activeWorkspace)
             continue;
-        CBox box = window->getFullWindowBoundingBox();
-        box.x -= m_monitor->m_position.x;
-        box.y -= m_monitor->m_position.y;
-        m_items.push_back({window, box, box, nullptr});
+        const CBox fullBox = window->getFullWindowBoundingBox();
+        const CBox mainBox = window->getWindowMainSurfaceBox();
+        const auto reserved = window->getFullWindowReservedArea();
+        const CBox visibleBox = {mainBox.x - reserved.topLeft.x - m_monitor->m_position.x,
+                                 mainBox.y - reserved.topLeft.y - m_monitor->m_position.y,
+                                 mainBox.width + reserved.topLeft.x + reserved.bottomRight.x,
+                                 mainBox.height + reserved.topLeft.y + reserved.bottomRight.y};
+        SExposeItem item;
+        item.window = window;
+        item.origBox = visibleBox;
+        item.targetBox = visibleBox;
+        item.fb = nullptr;
+        item.fullSize = {fullBox.width, fullBox.height};
+        item.padLeft = std::max(0.0, (mainBox.x - reserved.topLeft.x) - fullBox.x);
+        item.padTop = std::max(0.0, (mainBox.y - reserved.topLeft.y) - fullBox.y);
+        item.padRight = std::max(0.0, (fullBox.x + fullBox.width) - (mainBox.x + mainBox.width + reserved.bottomRight.x));
+        item.padBottom = std::max(0.0, (fullBox.y + fullBox.height) - (mainBox.y + mainBox.height + reserved.bottomRight.y));
+        item.origRounding = std::max(0.0, static_cast<double>(window->presentation().rounding()));
+        m_items.push_back(std::move(item));
     }
     relayout();
 }
@@ -146,7 +165,8 @@ void COrionExpose::relayout() {
     const auto boxes = computeLayout(sizes, m_monitor->m_size.x, m_monitor->m_size.y);
     for (size_t i = 0; i < m_items.size(); ++i)
         m_items[i].targetBox = boxes[i];
-    m_selectedIdx = std::clamp(m_selectedIdx, 0, static_cast<int>(m_items.size()) - 1);
+    if (m_selectedIdx >= 0)
+        m_selectedIdx = std::min(m_selectedIdx, static_cast<int>(m_items.size()) - 1);
     updateHover();
 }
 
@@ -199,35 +219,35 @@ void COrionExpose::renderOverride(Render::CRenderContext& ctx, PHLMONITOR monito
         if (item.window.expired() || !item.fb || !item.fb->getTexture())
             continue;
         const CBox current = lerpBox(item.origBox, item.targetBox, m_progress);
+        const double ratioX = current.width / std::max(1.0, item.origBox.width);
+        const double ratioY = current.height / std::max(1.0, item.origBox.height);
         const CBox box = scaledBox(current, scale);
-        CBox shadow = box;
-        shadow.x -= 7.0 * scale;
-        shadow.y -= 3.0 * scale;
-        shadow.width += 14.0 * scale;
-        shadow.height += 16.0 * scale;
-        CRectPassElement::SRectData shadowData;
-        shadowData.box = shadow;
-        shadowData.color = CHyprColor(0.0, 0.0, 0.0, 0.28F * m_progress);
-        shadowData.round = static_cast<int>(16.0 * scale);
-        Render::IHyprRenderer::addPassElement(ctx, makeUnique<CRectPassElement>(shadowData));
 
         CTexPassElement::SRenderData textureData;
         textureData.tex = item.fb->getTexture();
-        textureData.box = box;
+        const Vector2D texSize = textureData.tex->m_size / scale;
+        if (std::abs(texSize.x - item.fullSize.x) <= 6.0 && std::abs(texSize.y - item.fullSize.y) <= 6.0) {
+            const CBox drawBox = {current.x - item.padLeft * ratioX, current.y - item.padTop * ratioY,
+                                  current.width + (item.padLeft + item.padRight) * ratioX,
+                                  current.height + (item.padTop + item.padBottom) * ratioY};
+            textureData.box = scaledBox(drawBox, scale);
+        } else {
+            textureData.box = box;
+        }
         textureData.a = 1.0F;
-        textureData.round = static_cast<int>(12.0 * scale);
+        textureData.round = 0;
         Render::IHyprRenderer::addPassElement(ctx, makeUnique<CTexPassElement>(textureData));
 
         if (priority(index)) {
             CBorderPassElement::SBorderData borderData;
             borderData.box = box;
             borderData.grad1 = Config::CGradientValueData(CHyprColor(0x8aa2ffff));
-            borderData.round = static_cast<int>(12.0 * scale);
-            borderData.borderSize = std::max(1, static_cast<int>(2.0 * scale));
+            borderData.round = static_cast<int>(std::round(item.origRounding * ratioX * scale));
+            borderData.borderSize = std::max(2, static_cast<int>(std::round(2.0 * scale)));
             Render::IHyprRenderer::addPassElement(ctx, makeUnique<CBorderPassElement>(borderData));
         }
 
-        if (index == m_hoveredIdx && m_progress > 0.8) {
+        if (index == m_hoveredIdx && m_progress > 0.7) {
             const auto texture = m_hoveredClose ? m_closeDangerTexture : m_closeTexture;
             if (texture) {
                 CTexPassElement::SRenderData closeData;
@@ -305,8 +325,11 @@ void COrionExpose::onKeyboardKey(const IKeyboard::SKeyEvent& event, Event::SCall
     if (m_state == EExposeState::CLOSING || event.state != WL_KEYBOARD_KEY_STATE_PRESSED)
         return;
     const auto mods = g_pInputManager->getModsFromAllKBs();
-    if (event.keycode == KEY_ESC || (event.keycode == KEY_TAB && (mods & Input::HL_MODIFIER_META))) {
+    if (event.keycode == KEY_ESC) {
         beginClose(m_prevActive);
+    } else if (event.keycode == KEY_TAB && (mods & Input::HL_MODIFIER_META)) {
+        if (elapsedMs(m_lastToggle) >= DEBOUNCE_MS)
+            beginClose(m_prevActive);
     } else if (event.keycode == KEY_LEFT || event.keycode == KEY_RIGHT || event.keycode == KEY_UP || event.keycode == KEY_DOWN) {
         const int dx = event.keycode == KEY_LEFT ? -1 : (event.keycode == KEY_RIGHT ? 1 : 0);
         const int dy = event.keycode == KEY_UP ? -1 : (event.keycode == KEY_DOWN ? 1 : 0);
