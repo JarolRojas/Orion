@@ -1,7 +1,11 @@
 @define-color orion_bg rgba(12, 14, 20, 0.72);
-@define-color orion_surface rgba(20, 23, 31, 0.44);
-@define-color orion_surface_elevated rgba(18, 21, 30, 0.62);
-@define-color orion_border rgba(255, 255, 255, 0.20);
+@define-color orion_surface rgba(255, 255, 255, 0.10);
+@define-color orion_surface_elevated rgba(22, 26, 36, 0.34);
+@define-color orion_glass_top rgba(255, 255, 255, 0.22);
+@define-color orion_glass_bottom rgba(20, 24, 34, 0.32);
+@define-color orion_glass_rim rgba(255, 255, 255, 0.34);
+@define-color orion_border rgba(255, 255, 255, 0.26);
+@define-color orion_text_shadow rgba(0, 0, 0, 0.55);
 @define-color orion_text_primary #f5f7fa;
 @define-color orion_text_secondary #c4cad6;
 @define-color orion_text_muted #8b93a7;

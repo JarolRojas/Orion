@@ -38,7 +38,12 @@ hl.config({
             enabled = true,
             size = vars.blur_size,
             passes = vars.blur_passes,
-            vibrancy = 0.12,
+            vibrancy = 0.35,
+            vibrancy_darkness = 0.2,
+            contrast = 1.12,
+            brightness = 1.08,
+            noise = 0.018,
+            new_optimizations = true,
             popups = false,
             special = true,
         },
@@ -108,7 +113,7 @@ hl.layer_rule({
     name = "orion-overlay-blur",
     match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
     blur = true,
-    ignore_alpha = 0.25,
+    ignore_alpha = 0.15,
 })
 
 local function shell_quote(value)
