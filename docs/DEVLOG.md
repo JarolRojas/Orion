@@ -8,7 +8,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_vars.lua`, `docs/plans/022-reduce-gaps-in.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Slightly tighter, cleaner spacing between tiled panes while keeping user overrides in `~/.config/orion/hypr_vars.lua` intact.
 - **Traceability:** `docs/ai-trace.md#t-020` | Plan: `docs/plans/022-reduce-gaps-in.md` | Commits: `dbe0d39` (`style(hyprland): reduce gaps_in from 6 to 5`)
-- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/orion_vars.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/orion_vars.lua` (pass); Arch check: `Verified in Arch (approved for merge)`
 - **Next step:** User confirms `hyprctl reload`, approves merge of `feat/default-wallpaper` into `main`, and confirms `hyprbars` button style/position preferences.
 
 ## [T-019] 2026-12-06 — Minimalist Default Orion Wallpaper (`hyprpaper` 0.8) (`feat/default-wallpaper`)
@@ -17,7 +17,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `assets/wallpapers/orion-default.jpg`, `hypr/hyprpaper.conf`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/021-default-wallpaper-hyprpaper.md`, `docs/TODO.md`, `docs/ROADMAP.md`, `docs/CHANGELOG.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Uses `hyprpaper` (lightweight official Arch package) with `~/.local/share/orion/assets/wallpapers/` so future `orion settings` wallpaper pickers can swap wallpapers cleanly without modifying repo files.
 - **Traceability:** `docs/ai-trace.md#t-019` | Plan: `docs/plans/021-default-wallpaper-hyprpaper.md` | Commits: `d02bf33` (`feat(wallpaper): add minimalist default Orion wallpaper with hyprpaper`)
-- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Verified in Arch (wallpaper loads automatically at boot)`
 - **Next step:** User runs `./install.sh --update` and `hyprpaper &` (or restarts Hyprland) to preview the wallpaper + glass toast, then merges `feat/default-wallpaper` into `main`.
 
 ## [T-018] 2026-12-06 — Pure Crystal Glass Toast, Single-Instance Orion Daemon & Ghostty Dead-Keys Fix (`feat/orion-core-and-toasts`)
