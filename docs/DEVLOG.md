@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-016] 2026-12-06 — Stronger Frosted Glass Blur & Toast Text Legibility (`feat/orion-core-and-toasts`)
+- **Requested task:** Increase background blur behind the toast so text stands out cleanly over any window.
+- **Solution summary:** Raised Hyprland Kawase blur defaults to `blur_size = 10` and `blur_passes = 4` in `hypr/orion_vars.lua`, tuned `@orion_surface_elevated` (`0.62` alpha) and `@orion_border` (`0.20` alpha) in `assets/styles/tokens.css`, and bumped `.orion-osd-label` to `font-weight: 600` in `assets/styles/osd.css`.
+- **Files touched:** `hypr/orion_vars.lua`, `assets/styles/tokens.css`, `assets/styles/osd.css`, `docs/plans/018-stronger-glass-blur.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Delivers creamier macOS-style frosted glass with instant hot-reload (`orion reload-css` + `hyprctl reload`) and high text readability.
+- **Traceability:** `docs/ai-trace.md#t-016` | Plan: `docs/plans/018-stronger-glass-blur.md` | Commits: `9f2f8d6` (`style(osd): increase frosted glass blur and text contrast`)
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User hot-reloads CSS & Hyprland (`cp assets/styles/*.css ~/.local/share/orion/assets/styles/ && ~/.local/bin/orion reload-css && hyprctl reload`) and confirms merge of `feat/orion-core-and-toasts` into `main`.
+
 ## [T-015] 2026-12-06 — Glassmorphism Toast Fix, `settings.json` Path Fix, Zero Warnings, Hidden Drawer Toast & `docs/TODO.md` (`feat/orion-core-and-toasts`)
 - **Requested task:** Remove unused `thiserror` warning, add a `docs/TODO.md` rule + file for deferred ideas, fix Spanish language not loading (`Desktop` instead of `Escritorio`), upgrade Toast CSS to true macOS glassmorphism without opaque window backdrop, and replace the `special:hidden` native Hyprland notice with an Orion Toast.
 - **Solution summary:** Escalated visual/runtime bugs directly to Claude Master (`a6ccf55`). Removed unused `thiserror` from `Cargo.toml` (0 compiler warnings), fixed `default_config_path()` from `config.json` to `settings.json` (plus default terminal `ghostty` and regression test), overrode GTK4's `window.orion-osd-window.background` to transparent with translucent `0.48` glass tokens and `999px` pill styling, and replaced `hl.notification.create` on `Super+Shift+H` with `orion toast`. Added `docs/TODO.md` rule to `.agents/rules/documentation.md` & `GEMINI.md` and created `docs/TODO.md`.

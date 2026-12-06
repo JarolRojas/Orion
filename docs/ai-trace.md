@@ -2,6 +2,18 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-016] 2026-12-06 — Stronger Frosted Glass Blur & Toast Text Legibility (`feat/orion-core-and-toasts`) {#t-016}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-016]`) | **Plan:** `docs/plans/018-stronger-glass-blur.md`
+- **Commits (immutable):** `9f2f8d6` — `style(osd): increase frosted glass blur and text contrast`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Increased `blur_size` (6 -> 10) and `blur_passes` (3 -> 4) in `hypr/orion_vars.lua`, tuned `@orion_surface_elevated` (0.48 -> 0.62) and `@orion_border` (0.16 -> 0.20) in `assets/styles/tokens.css`, and set `.orion-osd-label` `font-weight: 600` in `assets/styles/osd.css`.
+- **Attempt log:**
+  - Attempt 1/5: Applied exact 3-file style update, passed `./tools/check-gates.sh`, committed `9f2f8d6` in 55s.
+  - Architect audit: Verified full diff, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - CSS/Hyprland style tweaks can be tested instantaneously via `cp assets/styles/*.css ~/.local/share/orion/assets/styles/ && ~/.local/bin/orion reload-css && hyprctl reload` without recompiling Rust.
+
 ## [T-015] 2026-12-06 — Glassmorphism Toast Fix, `settings.json` Path Fix, Zero Warnings, Hidden Drawer Toast & `docs/TODO.md` (`feat/orion-core-and-toasts`) {#t-015}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-015]`) | **Plan:** `docs/plans/017-claude-toast-glass-i18n-and-hidden.md`
 - **Commits (immutable):** `a6ccf55` — `fix(osd): true glassmorphism toast, settings.json path, and hidden drawer toast` (fixes `[T-014]` Kimi commits `83bfb9c`, `d619da6`)
