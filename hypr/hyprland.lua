@@ -61,7 +61,37 @@ hl.config({
         disable_hyprland_logo = true,
         force_default_wallpaper = 0,
     },
+    plugin = {
+        hyprbars = {
+            bar_height = 28,
+            bar_color = "rgba(181c26dd)",
+            col = { text = "rgba(f5f7faff)" },
+            bar_text_size = 11,
+            bar_text_font = "Inter",
+            bar_text_align = "center",
+            bar_buttons_alignment = "left",
+            bar_button_padding = 8,
+            bar_padding = 12,
+            bar_precedence_over_border = true,
+            bar_part_of_window = true,
+            on_double_click = function()
+                hl.dispatch(hl.dsp.window.fullscreen(1))
+            end,
+        },
+    },
 })
+
+if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
+    pcall(hl.plugin.hyprbars.add_button, "rgb(ff5f57)", 12, "", function()
+        hl.dispatch(hl.dsp.window.close())
+    end)
+    pcall(hl.plugin.hyprbars.add_button, "rgb(febc2e)", 12, "", function()
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
+    end)
+    pcall(hl.plugin.hyprbars.add_button, "rgb(28c840)", 12, "", function()
+        hl.dispatch(hl.dsp.window.fullscreen(1))
+    end)
+end
 
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
@@ -79,6 +109,16 @@ hl.window_rule({
     name = "orion-float-all",
     match = { class = ".*" },
     float = true,
+})
+hl.window_rule({
+    name = "orion-terminal-glass",
+    match = { class = "^(com\\.mitchellh\\.ghostty|kitty|Alacritty|foot|org\\.wezfurlong\\.wezterm)$" },
+    opacity = "0.86 override 0.80 override 1.0 override",
+})
+hl.window_rule({
+    name = "orion-no-bar-tiled",
+    match = { float = false },
+    ["hyprbars:no_bar"] = true,
 })
 hl.window_rule({
     name = "fix-xwayland-drags",
@@ -203,6 +243,7 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("orion launcher"))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("orion toggle"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()
+    hl.exec_cmd("command -v hyprpm >/dev/null 2>&1 && hyprpm reload -n")
     hl.exec_cmd("command -v hyprpaper >/dev/null 2>&1 && ! pgrep -x hyprpaper >/dev/null 2>&1 && hyprpaper")
     hl.exec_cmd("if [ -x \"$HOME/.local/bin/orion\" ]; then \"$HOME/.local/bin/orion\"; elif command -v orion >/dev/null 2>&1; then orion; fi")
 end)

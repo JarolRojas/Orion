@@ -261,7 +261,7 @@ install_dependencies() {
         hyprland hyprpaper hyprlock gtk4 gtk4-layer-shell inter-font adwaita-icon-theme
         pipewire wireplumber networkmanager bluez bluez-utils playerctl
         brightnessctl polkit-gnome xdg-desktop-portal-hyprland wl-clipboard
-        pkgconf
+        pkgconf cmake meson cpio
     )
     local pacman_options=(-S --needed)
     local sudo_command=(sudo)
@@ -295,6 +295,84 @@ install_dependencies() {
         msg_ok "SDDM is enabled for graphical login on the next reboot." \
             "SDDM está habilitado para el inicio de sesión gráfico en el próximo reinicio."
     fi
+}
+
+configure_gtk_buttons() {
+    local gtk_version settings_file temp_file
+    for gtk_version in 3.0 4.0; do
+        settings_file="$CONFIG_DIR/gtk-$gtk_version/settings.ini"
+        if ! mkdir -p -- "${settings_file%/*}" || ! touch -- "$settings_file"; then
+            msg_warn "Could not prepare GTK $gtk_version settings." \
+                "No se pudo preparar la configuración de GTK $gtk_version."
+            continue
+        fi
+        if ! temp_file="$(mktemp "$settings_file.tmp.XXXXXX")"; then
+            msg_warn "Could not create a temporary GTK settings file." \
+                "No se pudo crear un archivo temporal de configuración GTK."
+            continue
+        fi
+        if ! awk '
+            function write_layout() {
+                if (in_settings && !layout_written) {
+                    print "gtk-decoration-layout=close,minimize,maximize:"
+                    layout_written = 1
+                }
+            }
+            /^[[:space:]]*\[/ {
+                write_layout()
+                in_settings = ($0 ~ /^[[:space:]]*\[Settings\][[:space:]]*$/)
+                if (in_settings) settings_found = 1
+            }
+            in_settings && /^[[:space:]]*gtk-decoration-layout[[:space:]]*=/ {
+                if (!layout_written) print "gtk-decoration-layout=close,minimize,maximize:"
+                layout_written = 1
+                next
+            }
+            { print }
+            END {
+                write_layout()
+                if (!settings_found) {
+                    if (NR > 0) print ""
+                    print "[Settings]"
+                    print "gtk-decoration-layout=close,minimize,maximize:"
+                }
+            }
+        ' "$settings_file" > "$temp_file"; then
+            rm -f -- "$temp_file"
+            msg_warn "Could not update GTK $gtk_version button layout." \
+                "No se pudo actualizar la disposición de botones de GTK $gtk_version."
+            continue
+        fi
+        if ! mv -- "$temp_file" "$settings_file"; then
+            rm -f -- "$temp_file"
+            msg_warn "Could not save GTK $gtk_version button layout." \
+                "No se pudo guardar la disposición de botones de GTK $gtk_version."
+        fi
+    done
+    if command -v gsettings >/dev/null 2>&1; then
+        gsettings set org.gnome.desktop.wm.preferences button-layout 'close,minimize,maximize:' 2>/dev/null || true
+    fi
+}
+
+setup_hyprbars() {
+    local plugin_list
+    if ! command -v hyprpm >/dev/null 2>&1; then
+        msg_warn "hyprpm is unavailable; skipping hyprbars setup." \
+            "hyprpm no está disponible; se omitirá la configuración de hyprbars."
+        return 0
+    fi
+    if ! {
+        hyprpm update &&
+            plugin_list="$(hyprpm list)" &&
+            { [[ "$plugin_list" == *"hyprbars"* ]] || hyprpm add https://github.com/hyprwm/hyprland-plugins; } &&
+            hyprpm enable hyprbars
+    }; then
+        msg_warn "Could not set up hyprbars; continuing without it." \
+            "No se pudo configurar hyprbars; la instalación continuará sin él."
+        return 0
+    fi
+    hyprpm reload -n || true
+    msg_ok "hyprbars is enabled." "hyprbars está habilitado."
 }
 
 is_orion_link() {
@@ -416,6 +494,8 @@ check_install_environment
 write_preferences
 install_dependencies
 link_configuration
+configure_gtk_buttons
+setup_hyprbars
 build_and_install_orion
 if [[ "$ACTION" == "update" ]]; then
     msg_info "Orion update completed." "Actualización de Orion completada."
