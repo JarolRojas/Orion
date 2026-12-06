@@ -305,7 +305,7 @@ function M.setup(mainMod, vars)
         hl.bind("Q", close_active)
         hl.bind(mainMod .. " + Q", close_active)
     end)
-    hl.on("workspace.focused", function()
+    hl.on("workspace.active", function()
         if active then
             exit_expose(nil)
         end
