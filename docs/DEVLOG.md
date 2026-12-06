@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-032] 2026-12-06 — Fix `WindowMenuPopup` Not Mapping on Wayland (`resizable(true)`) (`feat/window-menu-and-3zone-bars`)
+- **Requested task:** Fix `···` titlebar button and `Super + .` failing to open `WindowMenuPopup` after the `gtk4::Overlay` rebuild (`[T-031]`).
+- **Solution summary:** Live Arch diagnostics confirmed `orion` was running and receiving `window-menu` IPC, but `orion-popover-window-menu` never appeared in `hyprctl layers`. Root cause: `.resizable(false)` combined with a 0×0 empty `backdrop` inside `gtk4::Overlay` prevented GTK4 from accepting the 4-edge layer-shell monitor size on Wayland. Delegated to Kimi (attempt 1/5, `a40451f`): switched to `.resizable(true)` and added `backdrop.set_size_request(1, 1)` in `src/ui/window_menu/mod.rs`.
+- **Files touched:** `src/ui/window_menu/mod.rs`, `docs/plans/041-fix-overlay-window-resizable.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Documents the mandatory Wayland rule that any 4-edge anchored `gtk4-layer-shell` overlay window must use `.resizable(true)` and a non-zero backdrop minimum size so the compositor maps it reliably.
+- **Traceability:** `docs/ai-trace.md#t-032` | Plan: `docs/plans/041-fix-overlay-window-resizable.md` | Linked: `[T-031]` (`71f25df`) | Commits: `a40451f` (`fix(window-menu): enable resizable window so 4-edge layer-shell maps on Wayland`)
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 20/20 tests, `mod.rs` 161 lines); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update` and `~/.local/bin/orion &` to verify `···` and `Super + .` open the rebuilt menu cleanly, and clarifies desired toast diffusion style before Plan 042.
+
 ## [T-031] 2026-12-06 — Clean `gtk4::Overlay` Rebuild of `WindowMenuPopup` (`/claude`) (`feat/window-menu-and-3zone-bars`)
 - **Requested task:** Rebuild `WindowMenuPopup` from scratch via `/claude` to fix 4 live GTK4/Wayland bugs from Kimi's `gtk4::Fixed` implementation: stretched whitish backdrop toward bottom/right, stale/clipped 4-vs-2 submenu height, submenu overlapping main card, and inconsistent click-outside dismissal.
 - **Solution summary:** Escalated directly to Claude Master (`--coder claude`, `71f25df`). Replaced `gtk4::Fixed` with `gtk4::Overlay` (100% transparent full-monitor `backdrop` base child with `GestureClick` `set_button(0)` + 3 independent `Align::Start`, `hexpand=false`, `vexpand=false` overlay cards: `main_card`, static 4-item `snap_card`, and static 2-item `workspace_card`, each claiming clicks with `EventSequenceState::Claimed`). Implemented margin-aware real width/row-Y measurement in `show_submenu` with an exact `8px` gap and zero overlap, and made `overlay.orion-menu-overlay` and `.orion-menu-backdrop` explicitly transparent in `assets/styles/window_menu.css`.

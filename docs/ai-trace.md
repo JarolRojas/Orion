@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-032] 2026-12-06 — Fix `WindowMenuPopup` Not Mapping on Wayland (`resizable(true)`) (`feat/window-menu-and-3zone-bars`) {#t-032}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-032]`) | **Plan:** `docs/plans/041-fix-overlay-window-resizable.md`
+- **Commits (immutable):** `a40451f` — `fix(window-menu): enable resizable window so 4-edge layer-shell maps on Wayland`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - Under Wayland `gtk4-layer-shell`, anchoring all 4 edges (`Top`, `Bottom`, `Left`, `Right`) asks the compositor to configure the surface to full monitor dimensions (`1920x1080`).
+  - When `Window::builder().resizable(false)` is paired with an empty `gtk4::Overlay` base child (`backdrop` measuring `0x0`), GTK4 refuses to commit a valid non-zero buffer, so Hyprland never maps the layer surface (`hyprctl layers` showed nothing in `Layer level 3`).
+  - Setting `.resizable(true)` and `backdrop.set_size_request(1, 1)` guarantees a valid initial geometry and lets GTK4 adopt the full-monitor compositor configure size cleanly.
+- **Attempt log:**
+  - Attempt 1/5: Applied exact 2-line fix in `src/ui/window_menu/mod.rs`, passed `cargo fmt` and `./tools/check-gates.sh` (0 warnings, 20/20 tests), committed `a40451f` in 52s.
+  - Architect audit: Inspected full `git show a40451f`, full `src/ui/window_menu/{mod,items}.rs`, `src/ui/mod.rs`, `src/main.rs`, and re-verified `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Every 4-edge anchored `gtk4-layer-shell` `Overlay` window in Orion MUST set `.resizable(true)` and `backdrop.set_size_request(1, 1)`.
+
 ## [T-031] 2026-12-06 — Clean `gtk4::Overlay` Rebuild of `WindowMenuPopup` (`/claude`) (`feat/window-menu-and-3zone-bars`) {#t-031}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-031]`) | **Plan:** `docs/plans/040-claude-rebuild-window-menu.md`
 - **Commits (immutable):** `71f25df` — `refactor(window-menu): rebuild popup with gtk4 Overlay, separate submenus, and exact positioning` (replaces `gtk4::Fixed` design from `[T-030]` `338ef71`, `9bc1010`)
