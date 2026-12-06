@@ -6,6 +6,7 @@
 #include <hyprland/src/desktop/state/WindowState.hpp>
 #include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
 #include <hyprland/src/managers/input/InputManager.hpp>
+#include <hyprland/src/managers/SeatManager.hpp>
 #include <hyprland/src/render/pass/BorderPassElement.hpp>
 #include <hyprland/src/render/pass/RectPassElement.hpp>
 #include <hyprland/src/render/pass/TexPassElement.hpp>
@@ -19,6 +20,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <numeric>
 
 namespace {
@@ -46,6 +48,23 @@ CBox scaledBox(const CBox& box, double scale) {
 
 bool contains(const CBox& box, const Vector2D& point) {
     return point.x >= box.x && point.y >= box.y && point.x < box.x + box.width && point.y < box.y + box.height;
+}
+
+bool isModifierKey(uint32_t keycode) {
+    switch (keycode) {
+    case KEY_LEFTMETA:
+    case KEY_RIGHTMETA:
+    case KEY_LEFTSHIFT:
+    case KEY_RIGHTSHIFT:
+    case KEY_LEFTCTRL:
+    case KEY_RIGHTCTRL:
+    case KEY_LEFTALT:
+    case KEY_RIGHTALT:
+    case KEY_CAPSLOCK:
+        return true;
+    default:
+        return false;
+    }
 }
 }
 
@@ -84,6 +103,8 @@ void COrionExpose::beginOpen() {
         m_monitor.reset();
         return;
     }
+    g_pSeatManager->setKeyboardFocus(nullptr);
+    g_pSeatManager->setPointerFocus(nullptr, {});
     m_state = EExposeState::OPENING;
     m_animationStart = Time::steadyNow();
     m_lastToggle = m_animationStart;
@@ -125,6 +146,7 @@ void COrionExpose::finishClose() {
         Desktop::focusState()->fullWindowFocus(window, Desktop::FOCUS_REASON_DISPATCH_FOCUSWINDOW);
         Desktop::windowState()->raise(window);
     }
+    g_pInputManager->simulateMouseMovement();
 }
 
 void COrionExpose::collectWindows() {
@@ -154,6 +176,19 @@ void COrionExpose::collectWindows() {
         item.origRounding = std::max(0.0, static_cast<double>(window->presentation().rounding()));
         m_items.push_back(std::move(item));
     }
+    std::sort(m_items.begin(), m_items.end(), [](const SExposeItem& lhs, const SExposeItem& rhs) {
+        const auto& a = lhs.origBox;
+        const auto& b = rhs.origBox;
+        const int rowA = static_cast<int>(std::floor((a.y + a.height * 0.5) / 200.0));
+        const int rowB = static_cast<int>(std::floor((b.y + b.height * 0.5) / 200.0));
+        if (rowA != rowB)
+            return rowA < rowB;
+        const double centerA = a.x + a.width * 0.5;
+        const double centerB = b.x + b.width * 0.5;
+        if (centerA != centerB)
+            return centerA < centerB;
+        return reinterpret_cast<uintptr_t>(lhs.window.get()) < reinterpret_cast<uintptr_t>(rhs.window.get());
+    });
     relayout();
 }
 
@@ -333,6 +368,8 @@ void COrionExpose::onMouseAxis(Event::SCallbackInfo& info) {
 
 void COrionExpose::onKeyboardKey(const IKeyboard::SKeyEvent& event, Event::SCallbackInfo& info) {
     if (m_state == EExposeState::CLOSED)
+        return;
+    if (event.state == WL_KEYBOARD_KEY_STATE_RELEASED || isModifierKey(event.keycode))
         return;
     info.cancelled = true;
     if (m_state == EExposeState::CLOSING || event.state != WL_KEYBOARD_KEY_STATE_PRESSED)
