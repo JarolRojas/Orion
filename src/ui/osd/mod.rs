@@ -33,7 +33,7 @@ impl OsdWindow {
             window.set_layer(Layer::Overlay);
             window.set_keyboard_mode(KeyboardMode::None);
             window.set_anchor(Edge::Bottom, true);
-            window.set_margin(Edge::Bottom, 64);
+            window.set_margin(Edge::Bottom, 40);
         }
 
         let icon = Image::from_icon_name(DEFAULT_ICON);

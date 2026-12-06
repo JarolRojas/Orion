@@ -168,7 +168,11 @@ hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" }
 hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 87%" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "almostLinear", style = "popin 87%" })
 hl.animation({ leaf = "fade", enabled = true, speed = 3.03, bezier = "quick" })
-hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint" })
+hl.animation({ leaf = "layers", enabled = true, speed = 3.81, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersIn", enabled = true, speed = 3.0, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersOut", enabled = true, speed = 2.4, bezier = "almostLinear", style = "fade" })
+hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 2.8, bezier = "easeOutQuint" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 2.4, bezier = "almostLinear" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
 
 hl.window_rule({
@@ -215,7 +219,8 @@ hl.layer_rule({
     name = "orion-overlay-blur",
     match = { namespace = "^orion-(island|launcher|osd|notifications|popover).*$" },
     blur = true,
-    ignore_alpha = 0.04,
+    ignore_alpha = 0.28,
+    animation = "fade",
 })
 
 local function shell_quote(value)

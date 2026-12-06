@@ -2,6 +2,7 @@
 @define-color orion_surface rgba(255, 255, 255, 0.10);
 @define-color orion_surface_elevated rgba(22, 26, 36, 0.34);
 @define-color orion_menu_bg rgba(18, 22, 32, 0.62);
+@define-color orion_osd_bg rgba(18, 22, 32, 0.40);
 @define-color orion_menu_hover rgba(255, 255, 255, 0.14);
 @define-color orion_glass_top rgba(255, 255, 255, 0.24);
 @define-color orion_glass_bottom rgba(255, 255, 255, 0.08);
