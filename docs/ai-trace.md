@@ -2,6 +2,24 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-021] 2026-12-06 — Minimalist Lock Screen (`Super+L`), Floating-Only macOS `hyprbars` & Terminal Glass (`feat/lockscreen-and-window-bars`) {#t-021}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-021]`) | **Plans:** `docs/plans/023-hyprlock-super-l.md`, `docs/plans/024-hyprbars-floating-and-terminal-glass.md`, `docs/plans/025-fix-hyprbars-string-cmds.md`
+- **Commits (immutable):**
+  - `a00802d` — `feat(lock): add minimalist hyprlock config and Super+L keybind`
+  - `75728cc` — `feat(hyprland): add floating-only macOS hyprbars and terminal glass opacity`
+  - `cc0248d` — `fix(hyprland): pass command strings to hyprbars plugin actions`
+- **Execution:** `Kimi (kimi-k3.1-pro, attempt 1/5 on all 3 plans — 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `hyprlock` (`0.9.7-4`) provides GPU-accelerated native Wayland lock screen bound to `SUPER + L` with double-launch guard.
+  - `orion-terminal-glass` scopes translucent opacity (`0.86 override 0.80 override 1.0 override`) solely to terminal classes so normal apps/XWayland popups stay 100% opaque and sharp.
+  - `hyprbars` C++ plugin requires string commands (`"hyprctl dispatch ..."`) for `on_double_click` and `add_button` (caught during Architect diff audit of `75728cc` and fixed in `cc0248d`).
+  - `orion-no-bar-tiled` hides `hyprbars` whenever `float = false`; `configure_gtk_buttons()` sets `gtk-decoration-layout=close,minimize,maximize:` for GTK3/GTK4 + `gsettings` to align app CSD controls on the left.
+- **Attempt log:**
+  - Plan 023 (`a00802d`), Plan 024 (`75728cc`), Plan 025 (`cc0248d`): all passed on Kimi attempt 1/5.
+  - Architect audit: Verified full branch diff, caught C++ plugin closure-vs-string quirk in `75728cc`, verified `cc0248d`, `bash -n install.sh`, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - When `src/ui/dock/` is built, update the yellow `hyprbars` minimize button (`special:hidden`) to dock minimization and delete the corresponding item from `docs/TODO.md`.
+
 ## [T-020] 2026-12-06 — Reduce Tiled Window Inner Gap by 1px (`feat/default-wallpaper`) {#t-020}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-020]`) | **Plan:** `docs/plans/022-reduce-gaps-in.md`
 - **Commits (immutable):** `dbe0d39` — `style(hyprland): reduce gaps_in from 6 to 5`

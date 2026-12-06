@@ -2,6 +2,18 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-021] 2026-12-06 — Minimalist Lock Screen (`Super+L`), Floating-Only macOS `hyprbars` & Terminal Glass (`feat/lockscreen-and-window-bars`)
+- **Requested task:** Add a lock screen bound to `Super+L` (`hyprlock`), macOS-style left-aligned window titlebars (`hyprbars`) ONLY on floating windows (hidden in tiled mode) with minimize sending to `special:hidden` until the Dock exists, left-side GTK3/GTK4 button layout, and restore translucent frosted glass opacity for terminals (`Ghostty`, etc.) without affecting Spotify/popups.
+- **Solution summary:**
+  - Added minimalist `hypr/hyprlock.conf` (blurred `orion-default.jpg`, `Inter` clock, frosted password pill), bound `SUPER + L` to `hyprlock` in `hypr/hyprland.lua`, and added `hyprlock` to `install.sh` (`a00802d`).
+  - Added `orion-terminal-glass` window rule (`0.86`/`0.80`/`1.0` override for Ghostty/Kitty/Alacritty/Foot/WezTerm), `orion-no-bar-tiled` (`float = false` -> `["hyprbars:no_bar"] = true`), `plugin.hyprbars` macOS traffic-light titlebar config with guarded `add_button` calls and `hyprpm reload -n` autostart, plus `cmake`/`meson`/`cpio`, `configure_gtk_buttons()` (GTK3/GTK4 + `gsettings`), and guarded `setup_hyprbars()` in `install.sh` (`75728cc`, refined string plugin callbacks in `cc0248d`).
+  - Recorded future Dock-minimize switch and wallpaper picker in `docs/TODO.md`.
+- **Files touched:** `hypr/hyprlock.conf`, `hypr/hyprland.lua`, `install.sh`, `docs/plans/023..025`, `docs/TODO.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`, `docs/CHANGELOG.md`.
+- **Why / Future hooks:** Keeps floating windows cohesive with macOS left-side controls across both `hyprbars` and GTK/Firefox/Chromium apps, preserves crisp tiled panes without titlebars, and scopes translucency strictly to terminals so XWayland popups stay sharp.
+- **Traceability:** `docs/ai-trace.md#t-021` | Plans: `023`, `024`, `025` | Commits: `a00802d`, `75728cc`, `cc0248d`
+- **Verification:** `./tools/check-gates.sh` (pass: 0 warnings, 12/12 tests), `bash -n install.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `./install.sh --update` and `hyprctl reload` to test `Super+L` lock screen, floating-only macOS `hyprbars`, and translucent Ghostty, then merges `feat/lockscreen-and-window-bars` into `main`.
+
 ## [T-020] 2026-12-06 — Reduce Tiled Window Inner Gap by 1px (`feat/default-wallpaper`)
 - **Requested task:** Reduce the inner gap between tiled windows by 1px.
 - **Solution summary:** Changed `gaps_in = 6` to `gaps_in = 5` in `hypr/orion_vars.lua`.
