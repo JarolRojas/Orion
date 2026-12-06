@@ -2,6 +2,20 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-023] 2026-12-06 — Terminal Opacity Tuning & `hyprbars` Floating Snap Offset (`feat/lockscreen-and-window-bars`) {#t-023}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-023]`) | **Plan:** `docs/plans/027-terminal-opacity-and-snap-bar-offset.md`
+- **Commits (immutable):** `1cc9e93` — `fix(hyprland): raise terminal opacity and offset floating snap for hyprbars`
+- **Execution:** `Kimi (attempt 1/5, 0 Claude tokens used)`
+- **Technical reasoning & mental model:**
+  - `hyprbars` renders `bar_height` (`28px`) above the client rect positioned by `hl.dsp.window.move`/`resize`.
+  - Offsetting `usable_area.y` by `+bar_h` and reducing `usable_area.h` by `-bar_h` when `hl.plugin and hl.plugin.hyprbars` is active keeps the titlebar completely inside the monitor with symmetrical `gaps_out` margins.
+  - Raised `orion-terminal-glass` from `0.86/0.80` to `0.93/0.89` for cleaner visual separation.
+- **Attempt log:**
+  - Attempt 1/5: Updated `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `hypr/orion_snap.lua`, passed `./tools/check-gates.sh`, committed `1cc9e93` in 55s.
+  - Architect audit: Verified full diff, `luac -p hypr/*.lua`, and `./tools/check-gates.sh`.
+- **Handoff notes for next AI:**
+  - Keep `bar_height` single-sourced in `hypr/orion_vars.lua` so both `hyprbars` and `orion_snap.lua` stay synchronized.
+
 ## [T-022] 2026-12-06 — Fix `hyprbars.add_button` Named Table Signature (`feat/lockscreen-and-window-bars`) {#t-022}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-022]`) | **Plan:** `docs/plans/026-fix-hyprbars-add-button-table.md`
 - **Commits (immutable):** `eeeef82` — `fix(hyprland): pass named table to hyprbars add_button` (fixes `[T-021]` `cc0248d`)

@@ -2,6 +2,15 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-023] 2026-12-06 — Terminal Opacity Tuning & `hyprbars` Floating Snap Offset (`feat/lockscreen-and-window-bars`)
+- **Requested task:** Make terminals slightly more opaque for better visual separation and prevent `Super+Left/Right/Up` floating snaps from cutting off the `hyprbars` titlebar at the top of the screen.
+- **Solution summary:** Centralized `bar_height = 28` in `hypr/orion_vars.lua`, raised `orion-terminal-glass` opacity to `0.93` active / `0.89` inactive in `hypr/hyprland.lua`, and updated `hypr/orion_snap.lua` to offset `y` by `+bar_h` and shrink `h` by `-bar_h` whenever `hl.plugin.hyprbars` is loaded.
+- **Files touched:** `hypr/orion_vars.lua`, `hypr/hyprland.lua`, `hypr/orion_snap.lua`, `docs/plans/027-terminal-opacity-and-snap-bar-offset.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Ensures floating snapped/maximized windows preserve symmetrical `gaps_out` margins around the full `hyprbars` titlebar and degrades automatically to `0` offset if `hyprbars` is not loaded.
+- **Traceability:** `docs/ai-trace.md#t-023` | Plan: `docs/plans/027-terminal-opacity-and-snap-bar-offset.md` | Commits: `1cc9e93` (`fix(hyprland): raise terminal opacity and offset floating snap for hyprbars`)
+- **Verification:** `./tools/check-gates.sh` (pass), `luac -p hypr/*.lua` (pass); Arch check: `Pending Arch check`
+- **Next step:** User runs `hyprctl reload` to confirm terminal readability and full-titlebar floating snap alignment, then merges `feat/lockscreen-and-window-bars` into `main` and configures DeepSeek tier.
+
 ## [T-022] 2026-12-06 — Fix `hyprbars.add_button` Named Table Signature (`feat/lockscreen-and-window-bars`)
 - **Requested task:** Fix the 3 `[C]:-1: add_button: expected a table (bg_color, fg_color, size, icon, action)` errors when reloading Hyprland with `hyprbars`.
 - **Solution summary:** Updated the 3 `hl.plugin.hyprbars.add_button(...)` calls in `hypr/hyprland.lua` to pass the named Lua table `{ bg_color, fg_color, size, icon, action }`.
