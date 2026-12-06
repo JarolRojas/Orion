@@ -22,11 +22,11 @@ Follow this workflow for every coding, styling, or Hyprland configuration reques
   - **Tests Required:** exact test file and cases in `tests/`.
 
 ## 3. Select Coder & Execute
-- Default (`--coder auto`): runs **Kimi** up to 3 attempts against `./tools/check-gates.sh`, then auto-escalates to **Claude**:
+- Default (`--coder auto`): **always start with Kimi** (up to 5 real attempts against `./tools/check-gates.sh`, including design/CSS/runtime fixes), then auto-escalates to **Claude** only after 5 failures:
   ```bash
   ./tools/run-coder.sh docs/plans/NNN-short-name.md
   ```
-- Direct `--coder claude`: use when user invokes `/claude`, reports a **runtime/visual bug**, or for subtle GTK4/`gtk4-layer-shell` FFI lifetimes, Wayland/D-Bus quirks, or deep multi-module debugging.
+- Direct `--coder claude`: **ONLY** when the user explicitly invokes `/claude` or asks for Claude.
 
 ## 4. Audit Code & Diffs (Catch Runtime / Visual Bugs Early)
 1. Inspect `git status --short` and `git log -1 --stat`.
@@ -34,7 +34,7 @@ Follow this workflow for every coding, styling, or Hyprland configuration reques
    - UI buttons/controls have real signal handlers (`connect_*`) wired to `ShellAction`.
    - `main.rs` routes those `ShellAction`s to the right service.
    - New CSS files are registered in `ThemeLoader` and CSS class names match Rust code.
-3. If a silent wiring/visual defect is spotted, escalate immediately via `/claude` (`--coder claude`) rather than letting Kimi guess.
+3. If a silent wiring/visual defect is spotted, write a surgical follow-up plan for **Kimi (`--coder auto`)** first; only use `--coder claude` if the user explicitly asks for Claude or Kimi fails 5 times.
 
 ## 5. Update Living Docs & Traceability (`docs/`)
 1. Prepend a new `[T-NNN]` entry to **`docs/DEVLOG.md`** (requested task, solution summary, files touched, why / future hooks, linked commits, verification).
