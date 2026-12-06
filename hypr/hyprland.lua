@@ -1,4 +1,9 @@
 local vars = require("orion_vars")
+local snap = require("orion_snap")
+
+_G.orion_toggle_maximize = function()
+    snap.toggle_maximize(vars)
+end
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vars.monitor_scale })
 hl.env("XCURSOR_SIZE", "24")
@@ -74,7 +79,7 @@ hl.config({
             bar_padding = 12,
             bar_precedence_over_border = true,
             bar_part_of_window = true,
-            on_double_click = "hyprctl dispatch 'hl.dsp.window.fullscreen(1)'",
+            on_double_click = "hyprctl dispatch 'orion_toggle_maximize'",
         },
     },
 })
@@ -99,7 +104,7 @@ if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
         fg_color = "rgb(28c840)",
         size = 12,
         icon = "",
-        action = "hyprctl dispatch 'hl.dsp.window.fullscreen(1)'",
+        action = "hyprctl dispatch 'orion_toggle_maximize'",
     })
 end
 
@@ -224,7 +229,7 @@ hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.window.resize({ x = -40, y = 0, rel
 hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
-require("orion_snap").setup(mainMod, vars)
+snap.setup(mainMod, vars)
 hl.bind(mainMod .. " + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
 hl.bind(mainMod .. " + CTRL + Right", hl.dsp.focus({ workspace = "r+1" }))
 hl.bind(mainMod .. " + CTRL + SHIFT + Left", hl.dsp.window.move({ workspace = "r-1" }))
