@@ -18,6 +18,13 @@ hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("GTK_IM_MODULE", "simple")
 
+local orion_bars_path = os.getenv("HOME") .. "/.local/share/orion/plugins/orion-bars.so"
+local orion_bars_file = io.open(orion_bars_path, "r")
+if orion_bars_file then
+    orion_bars_file:close()
+    pcall(hl.plugin.load, orion_bars_path)
+end
+
 hl.config({
     general = {
         gaps_in = vars.gaps_in,
@@ -113,6 +120,14 @@ if hl.plugin and hl.plugin.hyprbars and hl.plugin.hyprbars.add_button then
         size = 12,
         icon = "",
         action = "hyprctl dispatch 'orion_toggle_maximize'",
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgba(ffffff18)",
+        fg_color = "rgba(f5f7facc)",
+        size = 18,
+        icon = "···",
+        action = "$HOME/.local/bin/orion window-menu || orion window-menu",
+        alignment = "right",
     })
 end
 
@@ -267,7 +282,6 @@ hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("$HOME/.local/bin/orion window-m
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("orion toggle"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()
-    hl.exec_cmd("command -v hyprpm >/dev/null 2>&1 && hyprpm reload -n")
     hl.exec_cmd("command -v hyprpaper >/dev/null 2>&1 && ! pgrep -x hyprpaper >/dev/null 2>&1 && hyprpaper")
     hl.exec_cmd("if [ -x \"$HOME/.local/bin/orion\" ]; then \"$HOME/.local/bin/orion\"; elif command -v orion >/dev/null 2>&1; then orion; fi")
 end)

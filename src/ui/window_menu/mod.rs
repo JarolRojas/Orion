@@ -7,7 +7,7 @@ use gtk4::prelude::*;
 use gtk4::{
     Application, Box, Button, EventControllerKey, Image, Label, Orientation, Separator, Window,
 };
-use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+use gtk4_layer_shell::{KeyboardMode, Layer, LayerShell};
 use std::time::Duration;
 
 const WINDOW_ACTIONS: [WindowAction; 10] = [
@@ -91,10 +91,6 @@ fn configure_surface(window: &Window, windowed: bool) {
     window.set_namespace(Some("orion-popover-window-menu"));
     window.set_layer(Layer::Overlay);
     window.set_keyboard_mode(KeyboardMode::Exclusive);
-    window.set_anchor(Edge::Top, true);
-    window.set_anchor(Edge::Left, true);
-    window.set_margin(Edge::Top, 40);
-    window.set_margin(Edge::Left, 8);
 }
 
 fn action_button(
@@ -146,6 +142,12 @@ fn action_icon(action: WindowAction) -> &'static str {
         "pin-symbolic"
     } else if name.contains("Center") {
         "align-horizontal-center-symbolic"
+    } else if name.contains("Hide") {
+        "view-conceal-symbolic"
+    } else if name.contains("MovePrevWorkspace") {
+        "go-first-symbolic"
+    } else if name.contains("MoveNextWorkspace") {
+        "go-last-symbolic"
     } else if name.contains("Left") {
         "go-previous-symbolic"
     } else if name.contains("Right") {
