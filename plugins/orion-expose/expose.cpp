@@ -337,11 +337,22 @@ void COrionExpose::onKeyboardKey(const IKeyboard::SKeyEvent& event, Event::SCall
         slots.reserve(m_items.size());
         for (const auto& item : m_items)
             slots.push_back(item.targetBox);
-        m_selectedIdx = nextSlotIndex(slots, m_selectedIdx, dx, dy);
+        if (m_selectedIdx < 0) {
+            m_selectedIdx = (m_hoveredIdx >= 0 && m_hoveredIdx < static_cast<int>(m_items.size()))
+                ? m_hoveredIdx
+                : (m_items.empty() ? -1 : 0);
+        } else {
+            m_selectedIdx = nextSlotIndex(slots, m_selectedIdx, dx, dy);
+        }
         if (m_monitor)
             g_pHyprRenderer->damageMonitor(m_monitor);
     } else if (event.keycode == KEY_ENTER || event.keycode == KEY_KPENTER) {
-        beginClose(selectedWindow());
+        if (selectedWindow())
+            beginClose(selectedWindow());
+        else if (m_hoveredIdx >= 0 && m_hoveredIdx < static_cast<int>(m_items.size()))
+            beginClose(m_items[m_hoveredIdx].window);
+        else
+            beginClose(m_prevActive);
     } else if (event.keycode == KEY_Q) {
         const int index = m_hoveredIdx >= 0 ? m_hoveredIdx : m_selectedIdx;
         if (index >= 0 && index < static_cast<int>(m_items.size())) {
