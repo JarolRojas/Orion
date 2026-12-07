@@ -82,7 +82,7 @@ STabBarRects computeTabBarRects(double monW) {
 }
 
 SP<Render::ITexture> makeTabBarTexture(const STabBarRects& rects, double scale, bool spanish, bool allMode, bool hiddenActive,
-                                       int mainCount, int hiddenCount, int hoveredTab) {
+                                       int mainCount, int hiddenCount, int hoveredTab, const std::string& workspaceName) {
     const double width = std::max(1.0, rects.container.width);
     const double height = std::max(1.0, rects.container.height);
     auto* surface = surfaceFor(width, height, scale);
@@ -123,7 +123,9 @@ SP<Render::ITexture> makeTabBarTexture(const STabBarRects& rects, double scale, 
     cairo_set_source_rgba(cairo, 1.0, 1.0, 1.0, 0.09);
     cairo_stroke(cairo);
 
-    const std::string mainLabel = spanish ? (allMode ? "Todos los escritorios (" : "Ventanas (") : (allMode ? "All desktops (" : "Windows (");
+    const std::string mainLabel = allMode ? std::string(spanish ? "Todos los escritorios (" : "All desktops (")
+        : (!workspaceName.empty() ? std::string(spanish ? "Escritorio " : "Desktop ") + workspaceName + " ("
+                                  : std::string(spanish ? "Ventanas (" : "Windows ("));
     const std::string mainText = mainLabel + std::to_string(std::max(0, mainCount)) + ")";
     const std::string hiddenText = std::string(spanish ? "Ocultas (" : "Hidden (") + std::to_string(std::max(0, hiddenCount)) + ")";
     selectFont(cairo, 13.0, true);

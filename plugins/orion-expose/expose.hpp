@@ -85,6 +85,7 @@ class COrionExpose {
     void finishClose();
     void finishCloseWithAction(std::function<void()> action);
     void activateWindow(PHLWINDOWREF window);
+    void switchWorkspace(const std::string& selector);
     void collectWindows();
     void relayout();
     void removeWindow(const PHLWINDOW& window);
@@ -107,6 +108,7 @@ class COrionExpose {
     int m_selectedIdx = -1;
     bool m_hoveredClose = false;
     bool m_inSnapshot = false;
+    bool m_switchingWorkspace = false;
     SP<Render::ITexture> m_closeTexture;
     SP<Render::ITexture> m_closeDangerTexture;
     CExposeIconCache m_icons;

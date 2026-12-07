@@ -14,7 +14,7 @@ struct STabBarRects {
 
 STabBarRects computeTabBarRects(double monW);
 SP<Render::ITexture> makeTabBarTexture(const STabBarRects& rects, double scale, bool spanish, bool allMode, bool hiddenActive,
-                                       int mainCount, int hiddenCount, int hoveredTab);
+                                       int mainCount, int hiddenCount, int hoveredTab, const std::string& workspaceName);
 SP<Render::ITexture> makeWorkspaceBadgeTexture(const std::string& workspaceName, bool spanish, double scale);
 SP<Render::ITexture> makeFallbackCardTexture(const std::string& title, const std::string& appID, int widthPx, int heightPx);
 SP<Render::ITexture> makeEmptyStateTexture(bool hiddenTab, bool spanish, double scale);

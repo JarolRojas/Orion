@@ -14,7 +14,6 @@
 #include <hyprland/src/render/pass/RectPassElement.hpp>
 #include <hyprland/src/render/pass/TexPassElement.hpp>
 #include <hyprland/src/render/OpenGL.hpp>
-#include <hyprland/src/render/scene/SceneSelection.hpp>
 #include <hyprland/src/workspace/HLWorkspace.hpp>
 
 #include <cairo/cairo.h>
@@ -217,6 +216,28 @@ void COrionExpose::activateWindow(PHLWINDOWREF reference) {
     }
 }
 
+void COrionExpose::switchWorkspace(const std::string& selector) {
+    m_switchingWorkspace = true;
+    static_cast<void>(Config::Actions::changeWorkspace(selector));
+    m_switchingWorkspace = false;
+    g_pSeatManager->setKeyboardFocus(nullptr);
+    g_pSeatManager->setPointerFocus(nullptr, {});
+    m_mode = EExposeMode::CURRENT_WORKSPACE;
+    m_tab = EExposeTab::MAIN;
+    if (m_monitor && m_monitor->m_activeWorkspace)
+        m_prevActive = m_monitor->m_activeWorkspace->getLastFocusedWindow();
+    else
+        m_prevActive.reset();
+    m_hoveredIdx = -1;
+    m_selectedIdx = -1;
+    m_hoveredClose = false;
+    m_hoveredTab = -1;
+    m_lastSnapshot = Time::steadyNow() - std::chrono::seconds(1);
+    collectWindows();
+    if (m_monitor)
+        g_pHyprRenderer->damageMonitor(m_monitor);
+}
+
 void COrionExpose::collectWindows() {
     m_items.clear();
     m_mainCount = 0;
@@ -338,26 +359,40 @@ void COrionExpose::onRenderPre(PHLMONITOR monitor) {
                 item.fb.reset();
                 continue;
             }
+            auto windowMonitor = window->m_monitor.lock();
+            if (!windowMonitor)
+                windowMonitor = m_monitor;
             const auto workspace = window->m_workspace;
-            const bool offWorkspace = workspace && workspace != m_monitor->m_activeWorkspace;
-            const bool prevForce = workspace ? workspace->m_forceRendering : false;
+            const bool isSpecial = workspace && workspace->type() == Workspace::eWorkspaceType::SPECIAL;
+            const bool offWorkspace = workspace &&
+                (isSpecial ? windowMonitor->m_activeSpecialWorkspace != workspace : windowMonitor->m_activeWorkspace != workspace);
+            auto prevActive = windowMonitor->m_activeWorkspace;
+            auto prevSpecial = windowMonitor->m_activeSpecialWorkspace;
+            bool prevVisible = false;
+            bool prevForce = false;
             float prevAlpha = 1.0F;
             Vector2D prevOffset{};
             if (offWorkspace) {
-                if (workspace->m_alpha)
-                    prevAlpha = workspace->m_alpha->value();
-                if (workspace->m_renderOffset)
-                    prevOffset = workspace->m_renderOffset->value();
+                prevVisible = workspace->visible();
+                prevForce = workspace->m_forceRendering;
+                prevAlpha = workspace->m_alpha ? workspace->m_alpha->value() : 1.0F;
+                prevOffset = workspace->m_renderOffset ? workspace->m_renderOffset->value() : Vector2D{};
+                if (isSpecial)
+                    windowMonitor->m_activeSpecialWorkspace = workspace;
+                else
+                    windowMonitor->m_activeWorkspace = workspace;
+                workspace->setVisible(true);
                 workspace->m_forceRendering = true;
                 if (workspace->m_alpha)
                     workspace->m_alpha->value() = 1.0F;
                 if (workspace->m_renderOffset)
                     workspace->m_renderOffset->value() = {0.0, 0.0};
             }
-            const auto snapshot = offWorkspace
-                ? g_pHyprRenderer->makeSnapshotFB(window, Render::eSceneMode::WORKSPACE_WINDOWS)
-                : g_pHyprRenderer->makeSnapshotFB(window);
+            const auto snapshot = g_pHyprRenderer->makeSnapshotFB(window);
             if (offWorkspace) {
+                windowMonitor->m_activeWorkspace = prevActive;
+                windowMonitor->m_activeSpecialWorkspace = prevSpecial;
+                workspace->setVisible(prevVisible);
                 workspace->m_forceRendering = prevForce;
                 if (workspace->m_alpha)
                     workspace->m_alpha->value() = prevAlpha;
@@ -381,12 +416,13 @@ void COrionExpose::renderOverride(Render::CRenderContext& ctx, PHLMONITOR monito
     Render::IHyprRenderer::addPassElement(ctx, makeUnique<CRectPassElement>(dim));
 
     const auto tabRects = computeTabBarRects(monitor->m_size.x);
+    const std::string activeWsName = (m_monitor && m_monitor->m_activeWorkspace) ? m_monitor->m_activeWorkspace->displayName() : "";
     const std::string tabKey = m_language + ':' + std::to_string(static_cast<int>(m_mode)) + ':' +
         std::to_string(static_cast<int>(m_tab)) + ':' + std::to_string(m_mainCount) + ':' + std::to_string(m_hiddenCount) + ':' +
-        std::to_string(m_hoveredTab) + ':' + std::to_string(scale);
+        std::to_string(m_hoveredTab) + ':' + std::to_string(scale) + ':' + activeWsName;
     if (!m_tabBarTex || tabKey != m_tabBarCacheKey) {
         m_tabBarTex = makeTabBarTexture(tabRects, scale, m_language == "es", m_mode == EExposeMode::ALL_WORKSPACES,
-                                        m_tab == EExposeTab::HIDDEN, m_mainCount, m_hiddenCount, m_hoveredTab);
+                                        m_tab == EExposeTab::HIDDEN, m_mainCount, m_hiddenCount, m_hoveredTab, activeWsName);
         m_tabBarCacheKey = tabKey;
     }
     if (m_tabBarTex) {
@@ -594,6 +630,12 @@ void COrionExpose::onKeyboardKey(const IKeyboard::SKeyEvent& event, Event::SCall
         m_tab = m_tab == EExposeTab::MAIN ? EExposeTab::HIDDEN : EExposeTab::MAIN;
         m_selectedIdx = -1;
         collectWindows();
+    } else if ((mods & Input::HL_MODIFIER_META) && (mods & Input::HL_MODIFIER_CTRL) &&
+               (event.keycode == KEY_LEFT || event.keycode == KEY_RIGHT)) {
+        switchWorkspace(event.keycode == KEY_LEFT ? "r-1" : "r+1");
+    } else if ((mods & Input::HL_MODIFIER_META) && !(mods & Input::HL_MODIFIER_CTRL) && !(mods & Input::HL_MODIFIER_SHIFT) &&
+               ((event.keycode >= KEY_1 && event.keycode <= KEY_9) || event.keycode == KEY_0)) {
+        switchWorkspace(event.keycode == KEY_0 ? "10" : std::to_string(event.keycode - KEY_1 + 1));
     } else if (event.keycode == KEY_LEFT || event.keycode == KEY_RIGHT || event.keycode == KEY_UP || event.keycode == KEY_DOWN) {
         const int dx = event.keycode == KEY_LEFT ? -1 : (event.keycode == KEY_RIGHT ? 1 : 0);
         const int dy = event.keycode == KEY_UP ? -1 : (event.keycode == KEY_DOWN ? 1 : 0);
@@ -659,6 +701,8 @@ void COrionExpose::onWindowRemoved(const PHLWINDOW& window) {
 }
 
 void COrionExpose::onWorkspaceActive() {
+    if (m_inSnapshot || m_switchingWorkspace)
+        return;
     if (m_state == EExposeState::OPEN || m_state == EExposeState::OPENING)
         beginClose(m_prevActive);
 }
@@ -717,4 +761,5 @@ void COrionExpose::reset() {
     m_mainCount = 0;
     m_hiddenCount = 0;
     m_inSnapshot = false;
+    m_switchingWorkspace = false;
 }
