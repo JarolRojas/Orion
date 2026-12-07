@@ -2,6 +2,18 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-049] 2026-12-08 — Per-Desktop Hidden Window Drawers (`special:hidden-<id>`, `feat/window-expose`)
+- **Requested task:** Scope hidden windows per desktop instead of sharing one global `special:hidden` drawer, so hiding a window on Desktop 1 does not show up when pressing `Super + Shift + H` (or opening Exposé `Hidden` tab) on Desktop 3.
+- **Solution summary:**
+  - Updated `hypr/hyprland.lua`: added `is_hidden_workspace()` and `_G.orion_hide_window` moving windows to `special:hidden-<ws.id>`, updated `_G.orion_unhide_window`, the yellow `hyprbars` minimize button, `Super + H`, and `Super + Shift + H` (`toggle_special("hidden-" .. ws.id)`), and added a `workspace.active` hook that closes any mismatched `special:hidden*` drawer when switching desktops (`a4ac994`).
+  - Updated `plugins/orion-expose/expose.cpp`: in `Super + Tab` (`CURRENT_WORKSPACE`), the `Hidden` tab shows only the active desktop's `special:hidden-<id>` drawer; in `Super + Shift + Tab` (`ALL_WORKSPACES`), `Hidden` aggregates all desktop drawers sorted by owner desktop with `Escritorio N` / `Desktop N` badges and unhides to the owner desktop (`a4ac994`).
+  - Updated `src/core/hyprland.rs` (`parse_active_window_state` matching `special:hidden` and `special:hidden-*`, `WindowAction::Hide => "orion_hide_window"`), updated `tests/window_menu_tests.rs`, and added `tests/hyprland_tests.rs` (4 new tests, 27/27 total) (`a4ac994`).
+- **Files touched:** `hypr/hyprland.lua`, `plugins/orion-expose/expose.cpp`, `src/core/hyprland.rs`, `tests/window_menu_tests.rs`, `tests/hyprland_tests.rs`, `docs/plans/068-per-desktop-hidden-drawers.md`, `docs/*`.
+- **Why / Future hooks:** Using Hyprland's native named special workspaces (`special:hidden-<id>`) keeps per-desktop isolation 100% compositor-native with zero external state files and clean compatibility with future `ui/dock/` minimized-window indicators.
+- **Traceability:** `docs/ai-trace.md#t-049` | Linked: `[T-046]`, `[T-048]` | Plan: `068` | Commits: `a4ac994`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `luac -p hypr/hyprland.lua` (pass), `cargo build --release` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 27/27 tests); Arch check: `Pending Arch check`
+- **Next step:** User reloads `orion-expose.so`, updates `~/.local/bin/orion` (for window-menu "Ocultar"), runs `hyprctl reload`, verifies per-desktop `Super + H` / `Super + Shift + H` and Exposé `Ocultas` isolation across desktops, and approves merging `feat/window-expose` into `main`.
+
 ## [T-048] 2026-12-07 — Fix Off-Workspace Live Window Snapshots & In-Exposé Workspace Switching (`feat/window-expose`)
 - **Requested task:** Fix off-workspace windows in `Super + Shift + Tab` still showing only fallback text cards instead of real window content, and allow switching desktops while Exposé (`Super + Tab`) is open.
 - **Solution summary:**

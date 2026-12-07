@@ -2,6 +2,17 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-049] 2026-12-08 — Per-Desktop Hidden Window Drawers (`special:hidden-<id>`, `feat/window-expose`) {#t-049}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-049]`) | **Linked Tasks:** `[T-046]`, `[T-048]` | **Plan:** `docs/plans/068-per-desktop-hidden-drawers.md`
+- **Commits (immutable):** `a4ac994` — `feat(hidden): scope hidden window drawers per desktop`
+- **Execution:** `Kimi (kimi-k3.1-pro, --coder auto, attempt 2/5, 399s, 0 Claude tokens)` — attempt 1 implemented all 5 files and committed `a4ac994` before hitting `max_turns (18)`; attempt 2 verified clean plugin build, `luac -p`, and `./tools/check-gates.sh` without duplicating the commit.
+- **Technical reasoning & mental model:**
+  - Hyprland special workspaces are monitor-global if a single `special:hidden` name is reused; naming them `special:hidden-<ws.id>` plus auto-closing any mismatched `special:hidden*` drawer on `workspace.active` isolates hidden windows strictly per desktop.
+  - Routing all hide triggers (`Super+H`, `hyprbars` yellow button, and Rust `WindowAction::Hide`) through `_G.orion_hide_window` keeps a single source of truth for the `special:hidden-<ws.id>` naming scheme.
+  - In `plugins/orion-expose/expose.cpp`, `CURRENT_WORKSPACE` filters `Ocultas` to `special:hidden-<active_id>`, while `ALL_WORKSPACES` aggregates all `special:hidden-*` drawers ordered by parsed owner ID and restores clicked hidden windows directly onto their owner desktop.
+- **Handoff notes for next AI:**
+  - Keep `special:hidden` legacy matching in `is_hidden_workspace` / `parse_active_window_state` so any window moved manually to `special:hidden` remains unhideable.
+
 ## [T-048] 2026-12-07 — Fix Off-Workspace Live Window Snapshots & In-Exposé Workspace Switching (`feat/window-expose`) {#t-048}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-048]`) | **Linked Tasks:** `[T-046]`, `[T-047]` | **Plan:** `docs/plans/067-fix-offworkspace-snapshots-and-workspace-switching.md`
 - **Commits (immutable):** `fd935a6` — `fix(expose): capture off-workspace live snapshots and allow workspace switching`
