@@ -22,6 +22,7 @@
 #include <wayland-server-protocol.h>
 
 #include <algorithm>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -69,6 +70,21 @@ bool isModifierKey(uint32_t keycode) {
     default:
         return false;
     }
+}
+
+bool isHiddenWorkspace(const std::string& name) {
+    return name == "special:hidden" || name.rfind("special:hidden-", 0) == 0;
+}
+
+std::string hiddenWorkspaceOwner(const std::string& name) {
+    const std::string prefix = "special:hidden-";
+    return name.rfind(prefix, 0) == 0 ? name.substr(prefix.size()) : "";
+}
+
+int parsePositiveInt(const std::string& value) {
+    int result = 0;
+    const auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), result);
+    return error == std::errc{} && end == value.data() + value.size() && result > 0 ? result : 0;
 }
 }
 
@@ -198,13 +214,23 @@ void COrionExpose::activateWindow(PHLWINDOWREF reference) {
         return;
     }
     const auto workspace = window->m_workspace;
-    if (workspace->addressableName() == "special:hidden") {
-        const auto activeWorkspace = m_monitor->m_activeWorkspace;
-        finishCloseWithAction([window, activeWorkspace] {
-            static_cast<void>(Config::Actions::moveToWorkspace(activeWorkspace, false, window));
-            Desktop::focusState()->fullWindowFocus(window, Desktop::FOCUS_REASON_DISPATCH_FOCUSWINDOW);
-            Desktop::windowState()->raise(window);
-        });
+    const auto workspaceName = workspace->addressableName();
+    if (isHiddenWorkspace(workspaceName)) {
+        const auto owner = hiddenWorkspaceOwner(workspaceName);
+        if (m_mode == EExposeMode::ALL_WORKSPACES && !owner.empty()) {
+            finishCloseWithAction([window, owner] {
+                static_cast<void>(Config::Actions::moveToWorkspace(owner, false, window));
+                Desktop::focusState()->fullWindowFocus(window, Desktop::FOCUS_REASON_DISPATCH_FOCUSWINDOW);
+                Desktop::windowState()->raise(window);
+            });
+        } else {
+            const auto activeWorkspace = m_monitor->m_activeWorkspace;
+            finishCloseWithAction([window, activeWorkspace] {
+                static_cast<void>(Config::Actions::moveToWorkspace(activeWorkspace, false, window));
+                Desktop::focusState()->fullWindowFocus(window, Desktop::FOCUS_REASON_DISPATCH_FOCUSWINDOW);
+                Desktop::windowState()->raise(window);
+            });
+        }
     } else if (workspace != m_monitor->m_activeWorkspace) {
         finishCloseWithAction([window, workspace] {
             static_cast<void>(Config::Actions::changeWorkspace(workspace));
@@ -245,11 +271,18 @@ void COrionExpose::collectWindows() {
     m_emptyTex.reset();
     if (!m_monitor)
         return;
+    const auto activeWorkspace = m_monitor->m_activeWorkspace;
+    const std::string activeHiddenName = activeWorkspace && activeWorkspace->numberedID()
+        ? "special:hidden-" + std::to_string(*activeWorkspace->numberedID())
+        : "";
     for (const auto& window : Desktop::windowState()->windows()) {
         if (!window || !window->mapped() || window->isHidden() || !window->m_workspace)
             continue;
         const auto workspace = window->m_workspace;
-        const bool hidden = workspace->addressableName() == "special:hidden";
+        const auto workspaceAddress = workspace->addressableName();
+        const bool hidden = m_mode == EExposeMode::ALL_WORKSPACES
+            ? isHiddenWorkspace(workspaceAddress)
+            : workspaceAddress == activeHiddenName;
         const bool main = m_mode == EExposeMode::ALL_WORKSPACES
             ? workspace->type() == Workspace::eWorkspaceType::NORMAL
             : workspace == m_monitor->m_activeWorkspace;
@@ -287,6 +320,10 @@ void COrionExpose::collectWindows() {
         item.stableID = window->metadata().stableID();
         item.workspaceSortKey = static_cast<int>(workspace->numberedID().value_or(0));
         item.workspaceName = workspace->displayName();
+        if (m_mode == EExposeMode::ALL_WORKSPACES && hidden) {
+            item.workspaceName = hiddenWorkspaceOwner(workspaceAddress);
+            item.workspaceSortKey = parsePositiveInt(item.workspaceName);
+        }
         item.sourceMonSize = windowMonitor->m_size;
         m_items.push_back(std::move(item));
     }
@@ -503,7 +540,7 @@ void COrionExpose::renderOverride(Render::CRenderContext& ctx, PHLMONITOR monito
             Render::IHyprRenderer::addPassElement(ctx, makeUnique<CBorderPassElement>(borderData));
         }
 
-        if (m_mode == EExposeMode::ALL_WORKSPACES && m_tab == EExposeTab::MAIN) {
+        if (m_mode == EExposeMode::ALL_WORKSPACES && !item.workspaceName.empty()) {
             if (!item.wsBadgeTex)
                 item.wsBadgeTex = makeWorkspaceBadgeTexture(item.workspaceName, m_language == "es", scale);
             if (item.wsBadgeTex) {

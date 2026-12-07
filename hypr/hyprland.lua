@@ -22,9 +22,22 @@ _G.orion_snap_down = function()
     snap.snap_direction("down", vars)
 end
 
+local function is_hidden_workspace(name)
+    return name == "special:hidden" or name:sub(1, 15) == "special:hidden-"
+end
+
+_G.orion_hide_window = function()
+    local win = hl.get_active_window()
+    local mon = hl.get_active_monitor()
+    local ws = mon and mon.active_workspace
+    if win and ws and ws.id and not (win.workspace and is_hidden_workspace(win.workspace.name)) then
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden-" .. tostring(ws.id), follow = false }))
+    end
+end
+
 _G.orion_unhide_window = function()
     local win = hl.get_active_window()
-    if not win or not win.workspace or win.workspace.name ~= "special:hidden" then
+    if not win or not win.workspace or not is_hidden_workspace(win.workspace.name) then
         return
     end
     local mon = hl.get_active_monitor()
@@ -146,7 +159,7 @@ if hl.plugin and hl.plugin.hyprbars then
         fg_color = "rgb(febc2e)",
         size = 12,
         icon = "",
-        action = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"special:hidden\", follow = false })'",
+        action = "hyprctl dispatch 'orion_hide_window'",
     })
     hl.plugin.hyprbars.add_button({
         bg_color = "rgb(28c840)",
@@ -268,23 +281,34 @@ hl.bind(mainMod .. " + H", function()
     if not win then
         return
     end
-    if win.workspace and win.workspace.name == "special:hidden" then
-        local mon = hl.get_active_monitor()
-        local ws = mon and mon.active_workspace
-        if ws and ws.id then
-            hl.dispatch(hl.dsp.window.move({ workspace = ws.id, follow = false }))
-        end
+    if win.workspace and is_hidden_workspace(win.workspace.name) then
+        _G.orion_unhide_window()
     else
-        hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
+        _G.orion_hide_window()
     end
 end)
 hl.bind(mainMod .. " + SHIFT + H", function()
     local mon = hl.get_active_monitor()
-    local was_open = mon and mon.active_special_workspace and mon.active_special_workspace.name == "special:hidden"
-    hl.dispatch(hl.dsp.workspace.toggle_special("hidden"))
+    local ws = mon and mon.active_workspace
+    if not ws or not ws.id then
+        return
+    end
+    local drawer = "hidden-" .. tostring(ws.id)
+    local special = "special:" .. drawer
+    local was_open = mon.active_special_workspace and mon.active_special_workspace.name == special
+    hl.dispatch(hl.dsp.workspace.toggle_special(drawer))
     if not was_open then
         local label = vars.language == "es" and "Ventanas ocultas" or "Hidden windows"
         hl.exec_cmd("$HOME/.local/bin/orion toast '" .. label .. "' || orion toast '" .. label .. "'")
+    end
+end)
+hl.on("workspace.active", function()
+    local mon = hl.get_active_monitor()
+    local ws = mon and mon.active_workspace
+    local drawer = mon and mon.active_special_workspace
+    if ws and ws.id and drawer and is_hidden_workspace(drawer.name) and
+        drawer.name ~= "special:hidden-" .. tostring(ws.id) then
+        hl.dispatch(hl.dsp.workspace.toggle_special(drawer.name:sub(9)))
     end
 end)
 hl.bind("ALT + Tab", function()

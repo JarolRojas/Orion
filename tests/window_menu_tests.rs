@@ -122,10 +122,7 @@ fn maps_every_window_action_to_its_hyprland_dispatcher() {
         (WindowAction::Fullscreen, "hl.dsp.window.fullscreen(1)"),
         (WindowAction::TogglePin, "hl.dsp.window.pin()"),
         (WindowAction::Center, "hl.dsp.window.center()"),
-        (
-            WindowAction::Hide,
-            "hl.dsp.window.move({ workspace = \"special:hidden\", follow = false })",
-        ),
+        (WindowAction::Hide, "orion_hide_window"),
         (
             WindowAction::MovePrevWorkspace,
             "hl.dsp.window.move({ workspace = \"r-1\" })",
