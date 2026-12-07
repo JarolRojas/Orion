@@ -14,6 +14,7 @@
 #include <hyprland/src/render/pass/RectPassElement.hpp>
 #include <hyprland/src/render/pass/TexPassElement.hpp>
 #include <hyprland/src/render/OpenGL.hpp>
+#include <hyprland/src/render/scene/SceneSelection.hpp>
 #include <hyprland/src/workspace/HLWorkspace.hpp>
 
 #include <cairo/cairo.h>
@@ -353,7 +354,9 @@ void COrionExpose::onRenderPre(PHLMONITOR monitor) {
                 if (workspace->m_renderOffset)
                     workspace->m_renderOffset->value() = {0.0, 0.0};
             }
-            const auto snapshot = g_pHyprRenderer->makeSnapshotFB(window);
+            const auto snapshot = offWorkspace
+                ? g_pHyprRenderer->makeSnapshotFB(window, Render::eSceneMode::WORKSPACE_WINDOWS)
+                : g_pHyprRenderer->makeSnapshotFB(window);
             if (offWorkspace) {
                 workspace->m_forceRendering = prevForce;
                 if (workspace->m_alpha)

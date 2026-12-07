@@ -40,18 +40,22 @@ std::string stripImageExt(const std::string& value) {
 }
 
 int iconResolution(const fs::path& path) {
-    const std::string dir = lower(path.parent_path().filename().string());
-    const std::size_t separator = dir.find('x');
-    if (separator == std::string::npos || separator == 0)
-        return 0;
-    const std::string width = dir.substr(0, separator);
-    int resolution = 0;
-    const auto [end, error] = std::from_chars(width.data(), width.data() + width.size(), resolution);
-    if (error != std::errc{} || end != width.data() + width.size())
-        return 0;
-    if (dir.find("@2", separator) != std::string::npos)
-        resolution *= 2;
-    return resolution;
+    for (auto current = path.parent_path(); !current.empty() && current != current.root_path();
+         current = current.parent_path()) {
+        const std::string dir = lower(current.filename().string());
+        const std::size_t separator = dir.find('x');
+        if (separator == std::string::npos || separator == 0)
+            continue;
+        const std::string width = dir.substr(0, separator);
+        int resolution = 0;
+        const auto [end, error] = std::from_chars(width.data(), width.data() + width.size(), resolution);
+        if (error != std::errc{} || end != width.data() + width.size() || resolution <= 0)
+            continue;
+        if (dir.find("@2", separator) != std::string::npos)
+            resolution *= 2;
+        return resolution;
+    }
+    return 0;
 }
 
 GPtr<GDesktopAppInfo> desktopInfo(const std::string& appID, const std::string& initialAppID) {
