@@ -2,6 +2,21 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-047] 2026-12-07 — Fix Off-Workspace Transparent Previews & Reverse-DNS App Icons (Ghostty) (`feat/window-expose`) {#t-047}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-047]`) | **Linked Task:** `[T-046]` | **Plans:** `docs/plans/065-fix-expose-offworkspace-alpha-and-rdns-icons.md`, `docs/plans/066-fix-expose-scene-mode-and-icon-parent-res.md`
+- **Commits (immutable):**
+  - `3aaee2d` — `fix(expose): render off-workspace alpha and reverse-DNS icons`
+  - `6a17c75` — `fix(expose): use WORKSPACE_WINDOWS snapshot mode and full icon resolution`
+- **Execution:** **0 Kimi / 0 Claude tokens used**:
+  - Plan 065: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 67s)` — attempt 1 left helper functions unused (`-Wunused-function`); attempt 2 wired them, compiled cleanly, and committed `3aaee2d`.
+  - Plan 066: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 71s)` — attempt 1 edited both files and hit `max_turns (12)` during final check; attempt 2 verified clean build + `./tools/check-gates.sh` and committed `6a17c75`.
+- **Technical reasoning & mental model:**
+  - `fs::path("com.mitchellh.ghostty").stem()` treated `.ghostty` as a file extension and returned `"com.mitchellh"`; stripping only `.svg`/`.png`/`.xpm` preserves all reverse-DNS Wayland/Flatpak icon names (`com.mitchellh.ghostty`, `org.wezfurlong.wezterm`, etc.).
+  - Walking ancestor directories in `iconResolution()` handles standard XDG `<theme>/<NxN>/apps/<icon>.png` layouts so high-res `256x256`/`512x512` PNGs beat `16x16`.
+  - Because `hypr/hyprland.lua` animates workspaces with `style = "fade"`, inactive workspaces keep `workspace->m_alpha->value() == 0.0f` and `workspaceVisible == false`; combining `Render::eSceneMode::WORKSPACE_WINDOWS` with direct non-signalling save/restore of `m_alpha->value()` and `m_renderOffset->value()` produces opaque off-workspace snapshots without disturbing Hyprland's animation manager.
+- **Handoff notes for next AI:**
+  - Always use `Render::eSceneMode::WORKSPACE_WINDOWS` when taking Hyprland 0.57.2 snapshots of windows on inactive or special workspaces.
+
 ## [T-046] 2026-12-07 — Exposé Hidden Tab, `Super+Shift+Tab` All-Desktops Mode, Floating App Icons & Corner Close Button (`feat/window-expose`) {#t-046}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-046]`) | **Linked Tasks:** `[T-042]`, `[T-043]`, `[T-044]`, `[T-045]` | **Plans:** `docs/plans/062-expose-ui-icons-and-geometry.md`, `docs/plans/063-expose-tabs-all-workspaces-and-icons-wiring.md`, `docs/plans/064-wire-expose-all-language-and-polish.md`
 - **Commits (immutable):**

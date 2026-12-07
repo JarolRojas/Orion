@@ -2,6 +2,17 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-047] 2026-12-07 — Fix Off-Workspace Transparent Previews & Reverse-DNS App Icons (Ghostty) (`feat/window-expose`)
+- **Requested task:** Fix two bugs reported on Arch + Hyprland: Ghostty showing a fallback `"C"` instead of its icon, and off-workspace windows appearing transparent (borders only) in `Super + Shift + Tab`.
+- **Solution summary:**
+  - Fixed `plugins/orion-expose/icons.cpp`: added `stripImageExt()` so reverse-DNS icon names (`com.mitchellh.ghostty`) are no longer truncated by `fs::path::stem()`, and added ancestor-walking `iconResolution()` so PNG lookup selects the highest-resolution directory (`256x256`/`512x512` inside `.../NxN/apps/`) instead of `16x16` (`3aaee2d`, `6a17c75`).
+  - Fixed `plugins/orion-expose/expose.cpp::onRenderPre`: for off-workspace / `special:hidden` windows, temporarily forced `workspace->m_forceRendering = true`, `workspace->m_alpha->value() = 1.0F`, and `workspace->m_renderOffset->value() = {0, 0}` (restored immediately after capture) and invoked `makeSnapshotFB(window, Render::eSceneMode::WORKSPACE_WINDOWS)` so inactive faded workspaces render opaque live snapshots (`3aaee2d`, `6a17c75`).
+- **Files touched:** `plugins/orion-expose/{expose.cpp,icons.cpp}`, `docs/plans/065..066`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Orion uses `workspaces` `fade` animation (`m_alpha = 0.0` on inactive desktops); `WORKSPACE_WINDOWS` scene mode plus temporary non-mutating `m_alpha`/`m_renderOffset` override renders off-workspace and `special:hidden` windows opaquely without disturbing Hyprland's animation manager.
+- **Traceability:** `docs/ai-trace.md#t-047` | Linked: `[T-046]` | Plans: `065`, `066` | Commits: `3aaee2d`, `6a17c75`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Next step:** User reloads `orion-expose.so` on Arch + Hyprland, verifies Ghostty's crisp icon and opaque off-workspace previews in `Super + Shift + Tab`, then approves merging `feat/window-expose` into `main`.
+
 ## [T-046] 2026-12-07 — Exposé Hidden Tab, `Super+Shift+Tab` All-Desktops Mode, Floating App Icons & Corner Close Button (`feat/window-expose`)
 - **Requested task:** Add a segmented `Windows`/`Hidden` (`special:hidden`) top tab bar back to Exposé, add `Super + Shift + Tab` to display all windows across all desktops ordered by workspace number with full-text workspace badges (`Escritorio N` / `Desktop N`), render each app's pure floating icon half-in/half-out at bottom-center (no border/circle), and move the hover `×` close button onto the top-right corner (1/4 inside, 3/4 outside).
 - **Solution summary:**
