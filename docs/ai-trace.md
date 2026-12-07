@@ -2,6 +2,17 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-048] 2026-12-07 — Fix Off-Workspace Live Window Snapshots & In-Exposé Workspace Switching (`feat/window-expose`) {#t-048}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-048]`) | **Linked Tasks:** `[T-046]`, `[T-047]` | **Plan:** `docs/plans/067-fix-offworkspace-snapshots-and-workspace-switching.md`
+- **Commits (immutable):** `fd935a6` — `fix(expose): capture off-workspace live snapshots and allow workspace switching`
+- **Execution:** `Kimi (kimi-k3.1-pro, --coder auto, attempt 1/5, 186s, 0 Claude tokens)`
+- **Technical reasoning & mental model:**
+  - `makeSnapshotFB(window, Render::eSceneMode::WORKSPACE_WINDOWS)` returned `nullptr` for inactive workspaces, causing `renderOverride` to draw `makeFallbackCardTexture` (window title text only). Meanwhile the default `makeSnapshotFB(window)` requires the window's workspace to be both `visible()` and bound as the monitor's `m_activeWorkspace` (or `m_activeSpecialWorkspace` for `SPECIAL` workspaces) with `m_alpha = 1.0F` and `m_renderOffset = {0, 0}` so `resolveWindowPresentation` sets `workspaceVisible = true, alphaVisible = true`.
+  - Temporarily saving & swapping all 6 fields around `makeSnapshotFB(window)` and guarding `onWorkspaceActive()` with `m_inSnapshot || m_switchingWorkspace` reproduces the exact active-workspace render context without emitting workspace-change events.
+  - Intercepting `Super + Ctrl + Left/Right` and `Super + 1..0` BEFORE plain arrow-key navigation in `onKeyboardKey()` lets users browse across desktops (including empty ones) inside `Super + Tab` while keeping keyboard/pointer seat focus cleared.
+- **Handoff notes for next AI:**
+  - `onWorkspaceActive()` must remain guarded by `m_inSnapshot || m_switchingWorkspace` so internal workspace switches or snapshot swaps never auto-close Exposé.
+
 ## [T-047] 2026-12-07 — Fix Off-Workspace Transparent Previews & Reverse-DNS App Icons (Ghostty) (`feat/window-expose`) {#t-047}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-047]`) | **Linked Task:** `[T-046]` | **Plans:** `docs/plans/065-fix-expose-offworkspace-alpha-and-rdns-icons.md`, `docs/plans/066-fix-expose-scene-mode-and-icon-parent-res.md`
 - **Commits (immutable):**

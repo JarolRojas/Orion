@@ -2,6 +2,17 @@
 
 Reverse-chronological record of every task requested, high-level solution implemented, files touched, and future hooks. Entries and commit links are permanent (`docs/ai-trace.md`).
 
+## [T-048] 2026-12-07 — Fix Off-Workspace Live Window Snapshots & In-Exposé Workspace Switching (`feat/window-expose`)
+- **Requested task:** Fix off-workspace windows in `Super + Shift + Tab` still showing only fallback text cards instead of real window content, and allow switching desktops while Exposé (`Super + Tab`) is open.
+- **Solution summary:**
+  - Replaced `makeSnapshotFB(window, eSceneMode::WORKSPACE_WINDOWS)` (which returned `nullptr` for inactive workspaces) with the standard `makeSnapshotFB(window)` while temporarily swapping `windowMonitor->m_activeWorkspace` / `m_activeSpecialWorkspace`, calling `workspace->setVisible(true)`, and forcing `m_forceRendering = true`, `m_alpha = 1.0F`, `m_renderOffset = {0, 0}` — restoring all 6 values immediately after capture (`fd935a6`).
+  - Added `switchWorkspace()` and `m_switchingWorkspace` guard so pressing `Super + Ctrl + Left/Right` (`r-1`/`r+1`) or `Super + 1..0` (`1`..`10`) while Exposé is open switches the active desktop without closing Exposé, clears seat focus, refreshes `collectWindows()`, and updates the main tab label to `Escritorio N (K)` / `Desktop N (K)` (`fd935a6`).
+- **Files touched:** `plugins/orion-expose/{expose.hpp,expose.cpp,ui.hpp,ui.cpp}`, `docs/plans/067-fix-offworkspace-snapshots-and-workspace-switching.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
+- **Why / Future hooks:** Swapping the monitor's active workspace pointer + `setVisible(true)` around `makeSnapshotFB(window)` matches Hyprland's active-workspace render path 1:1 (identical to `hyprexpo`), producing real live content for both other normal desktops and `special:hidden` windows.
+- **Traceability:** `docs/ai-trace.md#t-048` | Linked: `[T-046]`, `[T-047]` | Plan: `067` | Commits: `fd935a6`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Next step:** User reloads `orion-expose.so` on Arch + Hyprland, validates real live off-workspace previews in `Super + Shift + Tab` and desktop switching (`Super + Ctrl + Left/Right`, `Super + 1..0`) inside `Super + Tab`, then approves merge into `main`.
+
 ## [T-047] 2026-12-07 — Fix Off-Workspace Transparent Previews & Reverse-DNS App Icons (Ghostty) (`feat/window-expose`)
 - **Requested task:** Fix two bugs reported on Arch + Hyprland: Ghostty showing a fallback `"C"` instead of its icon, and off-workspace windows appearing transparent (borders only) in `Super + Shift + Tab`.
 - **Solution summary:**
