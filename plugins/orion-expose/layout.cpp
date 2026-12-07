@@ -7,9 +7,9 @@
 
 namespace {
 constexpr double MARGIN_X = 56.0;
-constexpr double MARGIN_TOP = 76.0;
+constexpr double MARGIN_TOP = 98.0;
 constexpr double MARGIN_BOTTOM = 54.0;
-constexpr double GAP = 24.0;
+constexpr double GAP = 36.0;
 constexpr double MAX_SCALE = 0.85;
 
 struct SRow {

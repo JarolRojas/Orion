@@ -317,6 +317,13 @@ function M.setup(mainMod, vars)
             M.toggle(vars)
         end
     end)
+    hl.bind(mainMod .. " + SHIFT + Tab", function()
+        if hl.plugin and hl.plugin.orion_expose and hl.plugin.orion_expose.toggle_all then
+            hl.plugin.orion_expose.toggle_all()
+        else
+            M.toggle(vars)
+        end
+    end)
 end
 
 return M

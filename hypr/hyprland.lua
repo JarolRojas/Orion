@@ -53,6 +53,10 @@ if orion_expose_file then
     pcall(hl.plugin.load, orion_expose_path)
 end
 
+if hl.plugin and hl.plugin.orion_expose and hl.plugin.orion_expose.set_language then
+    pcall(hl.plugin.orion_expose.set_language, vars.language)
+end
+
 hl.config({
     general = {
         gaps_in = vars.gaps_in,

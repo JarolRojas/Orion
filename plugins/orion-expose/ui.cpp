@@ -78,7 +78,7 @@ STabBarRects computeTabBarRects(double monW) {
     constexpr double width = 360.0;
     constexpr double mainWidth = 224.0;
     const double x = (monW - width) * 0.5;
-    return {{x, 18.0, width, 38.0}, {x, 18.0, mainWidth, 38.0}, {x + mainWidth, 18.0, width - mainWidth, 38.0}};
+    return {{x, 44.0, width, 38.0}, {x, 44.0, mainWidth, 38.0}, {x + mainWidth, 44.0, width - mainWidth, 38.0}};
 }
 
 SP<Render::ITexture> makeTabBarTexture(const STabBarRects& rects, double scale, bool spanish, bool allMode, bool hiddenActive,

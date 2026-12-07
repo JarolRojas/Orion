@@ -373,7 +373,7 @@ void COrionExpose::renderOverride(Render::CRenderContext& ctx, PHLMONITOR monito
         CTexPassElement::SRenderData tabData;
         tabData.tex = m_tabBarTex;
         tabData.box = scaledBox(tabRects.container, scale);
-        tabData.a = 1.0F;
+        tabData.a = static_cast<float>(m_progress);
         Render::IHyprRenderer::addPassElement(ctx, makeUnique<CTexPassElement>(tabData));
     }
     if (m_items.empty()) {
@@ -620,6 +620,10 @@ void COrionExpose::removeWindow(const PHLWINDOW& window) {
     std::erase_if(m_items, [&](const SExposeItem& item) { return item.window.lock() == window; });
     if (m_items.size() == oldSize)
         return;
+    if (m_tab == EExposeTab::MAIN)
+        m_mainCount = std::max(0, m_mainCount - 1);
+    else if (m_tab == EExposeTab::HIDDEN)
+        m_hiddenCount = std::max(0, m_hiddenCount - 1);
     m_hoveredIdx = -1;
     m_hoveredClose = false;
     if (m_items.empty()) {
