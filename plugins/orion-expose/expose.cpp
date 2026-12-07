@@ -338,12 +338,29 @@ void COrionExpose::onRenderPre(PHLMONITOR monitor) {
                 continue;
             }
             const auto workspace = window->m_workspace;
-            const bool forceRendering = workspace && workspace != m_monitor->m_activeWorkspace && !workspace->m_forceRendering;
-            if (forceRendering)
+            const bool offWorkspace = workspace && workspace != m_monitor->m_activeWorkspace;
+            const bool prevForce = workspace ? workspace->m_forceRendering : false;
+            float prevAlpha = 1.0F;
+            Vector2D prevOffset{};
+            if (offWorkspace) {
+                if (workspace->m_alpha)
+                    prevAlpha = workspace->m_alpha->value();
+                if (workspace->m_renderOffset)
+                    prevOffset = workspace->m_renderOffset->value();
                 workspace->m_forceRendering = true;
+                if (workspace->m_alpha)
+                    workspace->m_alpha->value() = 1.0F;
+                if (workspace->m_renderOffset)
+                    workspace->m_renderOffset->value() = {0.0, 0.0};
+            }
             const auto snapshot = g_pHyprRenderer->makeSnapshotFB(window);
-            if (forceRendering)
-                workspace->m_forceRendering = false;
+            if (offWorkspace) {
+                workspace->m_forceRendering = prevForce;
+                if (workspace->m_alpha)
+                    workspace->m_alpha->value() = prevAlpha;
+                if (workspace->m_renderOffset)
+                    workspace->m_renderOffset->value() = prevOffset;
+            }
             if (snapshot && snapshot->getTexture())
                 item.fb = snapshot;
         }

@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
@@ -26,6 +27,31 @@ template <typename T> using GPtr = std::unique_ptr<T, void (*)(gpointer)>;
 std::string lower(std::string value) {
     std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return value;
+}
+
+std::string stripImageExt(const std::string& value) {
+    const std::string lowered = lower(value);
+    for (const auto* extension : {".svg", ".png", ".xpm"}) {
+        const std::string suffix = extension;
+        if (lowered.ends_with(suffix))
+            return value.substr(0, value.size() - suffix.size());
+    }
+    return value;
+}
+
+int iconResolution(const fs::path& path) {
+    const std::string dir = lower(path.parent_path().filename().string());
+    const std::size_t separator = dir.find('x');
+    if (separator == std::string::npos || separator == 0)
+        return 0;
+    const std::string width = dir.substr(0, separator);
+    int resolution = 0;
+    const auto [end, error] = std::from_chars(width.data(), width.data() + width.size(), resolution);
+    if (error != std::errc{} || end != width.data() + width.size())
+        return 0;
+    if (dir.find("@2", separator) != std::string::npos)
+        resolution *= 2;
+    return resolution;
 }
 
 GPtr<GDesktopAppInfo> desktopInfo(const std::string& appID, const std::string& initialAppID) {
@@ -92,13 +118,17 @@ fs::path findInDirectory(const fs::path& dir, const std::string& name) {
     fs::recursive_directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec);
     const fs::recursive_directory_iterator end;
     fs::path png;
+    int pngResolution = -1;
     while (!ec && it != end) {
         const auto extension = lower(it->path().extension().string());
         if ((extension == ".svg" || extension == ".png") && lower(it->path().stem().string()) == lower(name)) {
             if (extension == ".svg")
                 return it->path();
-            if (png.empty())
+            const int resolution = iconResolution(it->path());
+            if (resolution > pngResolution) {
                 png = it->path();
+                pngResolution = resolution;
+            }
         }
         it.increment(ec);
     }
@@ -113,13 +143,13 @@ fs::path findIcon(const std::string& name) {
     if (direct.is_absolute() && fs::is_regular_file(direct, ec))
         return direct;
 
-    std::string stem = direct.stem().string();
+    const std::string targetName = stripImageExt(direct.filename().string());
     const fs::path home = g_get_home_dir();
     const std::vector<fs::path> dirs = {home / ".local/share/icons", "/usr/share/icons/Papirus-Dark", "/usr/share/icons/Papirus",
                                         "/usr/share/icons/Adwaita",       "/usr/share/icons/breeze",       "/usr/share/icons/hicolor",
                                         "/usr/share/pixmaps"};
     for (const auto& dir : dirs) {
-        auto path = findInDirectory(dir, stem);
+        auto path = findInDirectory(dir, targetName);
         if (!path.empty())
             return path;
     }
