@@ -2,6 +2,25 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-046] 2026-12-07 — Exposé Hidden Tab, `Super+Shift+Tab` All-Desktops Mode, Floating App Icons & Corner Close Button (`feat/window-expose`) {#t-046}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-046]`) | **Linked Tasks:** `[T-042]`, `[T-043]`, `[T-044]`, `[T-045]` | **Plans:** `docs/plans/062-expose-ui-icons-and-geometry.md`, `docs/plans/063-expose-tabs-all-workspaces-and-icons-wiring.md`, `docs/plans/064-wire-expose-all-language-and-polish.md`
+- **Commits (immutable):**
+  - `1db3a64` — `feat(expose): add UI helpers, icon cache, and updated geometry`
+  - `1a275ec` — `feat(expose): wire tabs, all workspaces, and icons`
+  - `9e9a080` — `feat(expose): wire Super+Shift+Tab, language sync, and layout polish`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 062: `Kimi (kimi-k3.1-pro, --coder auto, attempt 2/5, 319s)` — attempt 1 hit `max_turns (16)` after creating `icons.*`/`ui.*`; attempt 2 finished `layout.*`/`Makefile`, built with 0 warnings, and committed `1db3a64`.
+  - Plan 063: `Kimi (kimi-k3.1-pro, --coder auto, attempt 3/5, 543s)` — attempts 1–2 hit `max_turns (18)` wiring `expose.{hpp,cpp}`; attempt 3 completed `main.cpp`, compiled with 0 warnings, passed `./tools/check-gates.sh`, and committed `1a275ec`.
+  - Plan 064: `--coder deepseek-auto` cascade (`274s`) — DeepSeek applied all 6 edits and committed `9e9a080`, then hit `max_turns (12)` because `bash -n` is not in `ALLOWED_TOOLS`; Kimi fallback attempt 1/3 verified the clean build, `luac -p`, and `./tools/check-gates.sh` without duplicating the commit.
+- **Technical reasoning & mental model:**
+  - `CExposeIconCache` resolves `.desktop` entries via `gio-unix-2.0` (`GDesktopAppInfo` + `StartupWMClass` fallback) and XDG icon themes, rasterizing SVG via `librsvg-2.0` and PNG via `gdk-pixbuf-2.0` onto transparent `CAIRO_FORMAT_ARGB32` surfaces so icons float cleanly half-in/half-out at bottom-center with zero circle/border.
+  - Because `closeButtonBox` sits centered on the top-right corner (`{ x + w - 14, y - 14, 28, 28 }`, 1/4 in / 3/4 out), `updateHover()` preserves `m_hoveredIdx` via a `stickyClose` check whenever the cursor moves onto the outer 3/4 of the button.
+  - Off-workspace and `special:hidden` windows require temporarily toggling `workspace->m_forceRendering = true` around `makeSnapshotFB(window)` (always restored immediately afterward) and tracking per-item `sourceMonSize` for multi-monitor FBO affine mapping, with `makeFallbackCardTexture` as a clean fallback if a hidden surface has no snapshot yet.
+  - Architect audit of Plans 062–063 caught that `y = 18` overlapped Orion's 32px top bar clock, `GAP = 24` risked row-1 bottom icons touching row-2 tiles, and `removeWindow` did not decrement tab counts — all fixed in Plan 064 (`y = 44`, `MARGIN_TOP = 98`, `GAP = 36`, live counter decrement, smooth tab alpha).
+- **Handoff notes for next AI:**
+  - When `orion settings` later updates the user's language live, call `hl.plugin.orion_expose.set_language(lang)` (or re-run `hyprctl reload`) so Exposé's tab bar and workspace badges switch immediately.
+  - Consider adding `Bash(bash -n:*)` to `ALLOWED_TOOLS` in `tools/run-coder.sh` so DeepSeek can validate `install.sh` directly without spending turns on denied commands.
+
 ## [T-045] 2026-12-07 — Stabilize Exposé Spatial Window Order & Fix `Super` Modifier Desync (`feat/window-expose`) {#t-045}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-045]`) | **Linked Tasks:** `[T-042]`, `[T-043]`, `[T-044]` | **Plan:** `docs/plans/061-fix-expose-stable-order-and-modifier-release.md`
 - **Commits (immutable):** `4a14ea2` — `fix(expose): stabilize ordering and modifier release`
