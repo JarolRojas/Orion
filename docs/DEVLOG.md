@@ -11,7 +11,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/hyprland.lua`, `plugins/orion-expose/expose.cpp`, `src/core/hyprland.rs`, `tests/window_menu_tests.rs`, `tests/hyprland_tests.rs`, `docs/plans/068-per-desktop-hidden-drawers.md`, `docs/*`.
 - **Why / Future hooks:** Using Hyprland's native named special workspaces (`special:hidden-<id>`) keeps per-desktop isolation 100% compositor-native with zero external state files and clean compatibility with future `ui/dock/` minimized-window indicators.
 - **Traceability:** `docs/ai-trace.md#t-049` | Linked: `[T-046]`, `[T-048]` | Plan: `068` | Commits: `a4ac994`
-- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `luac -p hypr/hyprland.lua` (pass), `cargo build --release` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 27/27 tests); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `luac -p hypr/hyprland.lua` (pass), `cargo build --release` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 27/27 tests); Arch check: `Verified in Arch (per-desktop hidden drawers, live Exposé previews, Ghostty icons, and in-Exposé workspace switching confirmed)`
 - **Next step:** User reloads `orion-expose.so`, updates `~/.local/bin/orion` (for window-menu "Ocultar"), runs `hyprctl reload`, verifies per-desktop `Super + H` / `Super + Shift + H` and Exposé `Ocultas` isolation across desktops, and approves merging `feat/window-expose` into `main`.
 
 ## [T-048] 2026-12-07 — Fix Off-Workspace Live Window Snapshots & In-Exposé Workspace Switching (`feat/window-expose`)
@@ -22,7 +22,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `plugins/orion-expose/{expose.hpp,expose.cpp,ui.hpp,ui.cpp}`, `docs/plans/067-fix-offworkspace-snapshots-and-workspace-switching.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Swapping the monitor's active workspace pointer + `setVisible(true)` around `makeSnapshotFB(window)` matches Hyprland's active-workspace render path 1:1 (identical to `hyprexpo`), producing real live content for both other normal desktops and `special:hidden` windows.
 - **Traceability:** `docs/ai-trace.md#t-048` | Linked: `[T-046]`, `[T-047]` | Plan: `067` | Commits: `fd935a6`
-- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch`
 - **Next step:** User reloads `orion-expose.so` on Arch + Hyprland, validates real live off-workspace previews in `Super + Shift + Tab` and desktop switching (`Super + Ctrl + Left/Right`, `Super + 1..0`) inside `Super + Tab`, then approves merge into `main`.
 
 ## [T-047] 2026-12-07 — Fix Off-Workspace Transparent Previews & Reverse-DNS App Icons (Ghostty) (`feat/window-expose`)
@@ -33,7 +33,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `plugins/orion-expose/{expose.cpp,icons.cpp}`, `docs/plans/065..066`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Orion uses `workspaces` `fade` animation (`m_alpha = 0.0` on inactive desktops); `WORKSPACE_WINDOWS` scene mode plus temporary non-mutating `m_alpha`/`m_renderOffset` override renders off-workspace and `special:hidden` windows opaquely without disturbing Hyprland's animation manager.
 - **Traceability:** `docs/ai-trace.md#t-047` | Linked: `[T-046]` | Plans: `065`, `066` | Commits: `3aaee2d`, `6a17c75`
-- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch (Ghostty icon fixed; off-workspace rendering finalized in [T-048])`
 - **Next step:** User reloads `orion-expose.so` on Arch + Hyprland, verifies Ghostty's crisp icon and opaque off-workspace previews in `Super + Shift + Tab`, then approves merging `feat/window-expose` into `main`.
 
 ## [T-046] 2026-12-07 — Exposé Hidden Tab, `Super+Shift+Tab` All-Desktops Mode, Floating App Icons & Corner Close Button (`feat/window-expose`)
@@ -45,7 +45,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `plugins/orion-expose/{Makefile,icons.hpp,icons.cpp,ui.hpp,ui.cpp,layout.hpp,layout.cpp,expose.hpp,expose.cpp,main.cpp}`, `hypr/hyprland.lua`, `hypr/orion_expose.lua`, `install.sh`, `docs/plans/062..064`, `docs/*`.
 - **Why / Future hooks:** Native Cairo/librsvg/gdk-pixbuf caching keeps every frame at 60–144 FPS with zero per-frame disk I/O; `hl.plugin.orion_expose.set_language(lang)` is ready for live updates from `orion settings` later.
 - **Traceability:** `docs/ai-trace.md#t-046` | Linked: `[T-042]`, `[T-043]`, `[T-044]`, `[T-045]` | Plans: `062`, `063`, `064` | Commits: `1db3a64`, `1a275ec`, `9e9a080`
-- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `luac -p hypr/hyprland.lua hypr/orion_expose.lua` (pass), `bash -n install.sh` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `luac -p hypr/hyprland.lua hypr/orion_expose.lua` (pass), `bash -n install.sh` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch (with [T-047]/[T-048] refinements)`
 - **Next step:** User reloads `orion-expose.so` + `hyprctl reload`, validates `Super + Tab` (tabs, pure bottom-center icons, corner `×`, unhide) and `Super + Shift + Tab` (workspace ordering, full-text badges, cross-desktop switch) on Arch + Hyprland, then approves merging `feat/window-expose` into `main`.
 
 ## [T-045] 2026-12-07 — Stabilize Exposé Spatial Window Order & Fix `Super` Modifier Desync (`feat/window-expose`)
@@ -56,7 +56,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `plugins/orion-expose/expose.cpp`, `docs/plans/061-fix-expose-stable-order-and-modifier-release.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Never cancelling modifier/release events in `Event::bus()->m_events.input.keyboard.key` while clearing `g_pSeatManager` focus guarantees both zero app typing and 100% reliable global keybinds.
 - **Traceability:** `docs/ai-trace.md#t-045` | Linked: `[T-042]`, `[T-043]`, `[T-044]` | Plan: `docs/plans/061-fix-expose-stable-order-and-modifier-release.md` | Commits: `4a14ea2` (`fix(expose): stabilize ordering and modifier release`)
-- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch`
 - **Next step:** User unloads/reinstalls/loads `orion-expose.so`, verifies stable cursor-independent order and single-press `Super + Tab` repeatedly, then approves merge of `feat/window-expose` into `main`.
 
 ## [T-044] 2026-12-07 — Map Full-Monitor `makeSnapshotFB` Textures 1:1 to Window Tiles (`feat/window-expose`)
@@ -65,7 +65,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `plugins/orion-expose/{expose.hpp,expose.cpp}`, `docs/plans/060-fix-expose-monitor-fbo-mapping.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Affine projection of the full-monitor snapshot aligns the live window pixels 1:1 with `current` so hover borders and the `×` close button hug the real window edge with zero empty padding and zero jump at animation start/end.
 - **Traceability:** `docs/ai-trace.md#t-044` | Linked: `[T-042]`, `[T-043]` | Plan: `docs/plans/060-fix-expose-monitor-fbo-mapping.md` | Commits: `be02aee`, `6b67f88`
-- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch`
 - **Next step:** User unloads/reinstalls/loads `orion-expose.so` on Arch + Hyprland and verifies pixel-tight live windows on `Super + Tab`.
 
 ## [T-043] 2026-12-06 — Fix Exposé Fake Box Artifacts, Visible Bounds Alignment & Single-Press `Super+Tab` (`feat/window-expose`)
@@ -78,7 +78,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `plugins/orion-expose/{expose.hpp,expose.cpp}`, `docs/plans/058..059`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Separating visible window geometry (`mainBox + reserved`) from snapshot FBO extents (`fullBox`) ensures pixel-tight hover borders and corner controls regardless of Hyprland shadow sizes.
 - **Traceability:** `docs/ai-trace.md#t-043` | Linked: `[T-042]` (`6abc1cc`, `4482b7c`) | Plans: `058`, `059` | Commits: `8ec15ff`, `0e3c0b3`
-- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch`
 - **Next step:** User reinstalls/reloads `orion-expose.so` (`hyprctl plugin unload ~/.local/share/orion/plugins/orion-expose.so; install -Dm755 ~/orion/plugins/orion-expose/orion-expose.so ~/.local/share/orion/plugins/orion-expose.so && hyprctl plugin load ~/.local/share/orion/plugins/orion-expose.so`) and tests single-press `Super + Tab` and borderless live window visuals.
 
 ## [T-042] 2026-12-06 — Native Hyprland 0.57.2 C++ GPU-Scaled Live Exposé Plugin (`plugins/orion-expose/`, `feat/window-expose`)
@@ -93,7 +93,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `plugins/orion-expose/{Makefile,layout.hpp,layout.cpp,expose.hpp,expose.cpp,main.cpp}`, `hypr/hyprland.lua`, `hypr/orion_expose.lua`, `install.sh`, `tools/run-coder.sh`, `docs/plans/056..057`, `docs/*`.
 - **Why / Future hooks:** Native compositor-level GPU rendering delivers true GNOME/macOS Mission Control (live frames, zero reflow, zero duplication, full input isolation) while keeping `hypr/orion_expose.lua` as a graceful fallback if the `.so` is unavailable.
 - **Traceability:** `docs/ai-trace.md#t-042` | Linked: `[T-040]`, `[T-041]` | Plans: `056`, `057` | Commits: `6abc1cc`, `4482b7c`, `731011b`
-- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `luac -p hypr/hyprland.lua hypr/orion_expose.lua` (pass), `bash -n install.sh` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Verification:** `make -C plugins/orion-expose clean && make -C plugins/orion-expose` (0 errors, 0 warnings), `luac -p hypr/hyprland.lua hypr/orion_expose.lua` (pass), `bash -n install.sh` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch`
 - **Next step:** User runs `./install.sh --update` (or installs `orion-expose.so` + `hyprctl plugin load ~/.local/share/orion/plugins/orion-expose.so && hyprctl reload`), tests live GPU `Super + Tab` Exposé on Arch + Hyprland, and approves merge of `feat/window-expose` into `main`.
 
 ## [T-041] 2026-12-06 — Fix Invalid `workspace.focused` Event Name in `hypr/orion_expose.lua` (`feat/window-expose`)
@@ -102,7 +102,7 @@ Reverse-chronological record of every task requested, high-level solution implem
 - **Files touched:** `hypr/orion_expose.lua`, `docs/plans/055-fix-expose-workspace-active-event.md`, `docs/DEVLOG.md`, `docs/ai-trace.md`.
 - **Why / Future hooks:** Always cross-check `hl.on(...)` event names against `/usr/share/hypr/stubs/hl.meta.lua` (`HL.EventName` alias) when adding Hyprland Lua hooks.
 - **Traceability:** `docs/ai-trace.md#t-041` | Linked: `[T-040]` (`1a8cf49`) | Plan: `docs/plans/055-fix-expose-workspace-active-event.md` | Commits: `0d27a55` (`fix(expose): use valid workspace.active event in Lua config`)
-- **Verification:** `luac -p hypr/orion_expose.lua hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Pending Arch check`
+- **Verification:** `luac -p hypr/orion_expose.lua hypr/hyprland.lua` (pass), `./tools/check-gates.sh` (pass: 0 warnings, 23/23 tests); Arch check: `Verified in Arch`
 - **Next step:** User runs `hyprctl reload` to verify zero config errors and tests `Super + Tab` physical Exposé on Arch + Hyprland.
 
 ## [T-040] 2026-12-06 — Native Hyprland Lua Physical Window Exposé (`Super+Tab`) & Cleanup of Superseded GTK4 Overlay (`feat/window-expose`)
