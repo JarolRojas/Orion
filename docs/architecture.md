@@ -25,9 +25,11 @@ Orion is a modular Wayland desktop shell built in **Rust + GTK4 + `gtk4-layer-sh
 - `src/ui/theme_loader.rs` — Hot-reloadable `CssProvider` loading `tokens.css`, `osd.css`, and `window_menu.css`.
 - `src/ui/osd/mod.rs` — `OsdWindow` (`orion-osd`, `Layer::Overlay`, `KeyboardMode::None`, frosted glass + diffused shadow + coalescing auto-dismiss).
 - `src/ui/window_menu/{mod,items}.rs` — `WindowMenuPopup` (`orion-popover-window-menu`, 4-edge `gtk4::Overlay` with transparent click-outside `backdrop`, anchored `main_card`, independent `snap_card` and `workspace_card` side submenus, dynamic Adwaita icons, and `WatchWindowMenu` auto-dismiss).
+- `hypr/orion_expose.lua` — Routes `Super+Tab` (`toggle`) and `Super+Shift+Tab` (`toggle_all`) to `hl.plugin.orion_expose` when loaded, with pure Lua physical Exposé fallback.
 - `src/ui/mod.rs` — GLib main loop UI runner with `ApplicationHoldGuard` and `STYLE_PROVIDER_PRIORITY_USER`.
 - `src/main.rs` — Single binary entrypoint (single-instance guard, daemon + CLI IPC client + `tokio`/GLib wiring + on-demand window-menu watcher).
 - `plugins/orion-bars/` — Vendored Hyprland 0.57.2 C++ titlebar plugin with per-button `alignment = "left" | "right"` and `hover_fg_color` support (`orion-bars.so`).
+- `plugins/orion-expose/` — Native Hyprland 0.57.2 C++ GPU-scaled live Window Exposé plugin (`orion-expose.so`: `Super+Tab` current desktop, `Super+Shift+Tab` all desktops ordered by workspace number, bilingual `Windows`/`Hidden` tab bar, `librsvg`/`gdk-pixbuf` floating bottom-center app icons, full-text workspace badges, corner `×` close button with sticky hover, `makeSnapshotFB` live frames, `renderWorkspaceWindows*` override, full input interception).
 
 ## 4. Planned IPC Contract (`$XDG_RUNTIME_DIR/orion/orion.sock`)
 - `orion ping` — Daemon health check.

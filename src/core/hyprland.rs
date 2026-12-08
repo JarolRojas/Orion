@@ -110,7 +110,7 @@ pub fn parse_active_window_state(active_window_json: &str) -> ActiveWindowState 
     state.hidden = window
         .pointer("/workspace/name")
         .and_then(serde_json::Value::as_str)
-        == Some("special:hidden");
+        .is_some_and(|name| name == "special:hidden" || name.starts_with("special:hidden-"));
     state
 }
 
@@ -124,9 +124,7 @@ pub fn window_action_dispatcher(action: WindowAction) -> &'static str {
         WindowAction::Fullscreen => "hl.dsp.window.fullscreen(1)",
         WindowAction::TogglePin => "hl.dsp.window.pin()",
         WindowAction::Center => "hl.dsp.window.center()",
-        WindowAction::Hide => {
-            "hl.dsp.window.move({ workspace = \"special:hidden\", follow = false })"
-        }
+        WindowAction::Hide => "orion_hide_window",
         WindowAction::Unhide => "orion_unhide_window",
         WindowAction::MovePrevWorkspace => "hl.dsp.window.move({ workspace = \"r-1\" })",
         WindowAction::MoveNextWorkspace => "hl.dsp.window.move({ workspace = \"r+1\" })",

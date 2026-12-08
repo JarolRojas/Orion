@@ -258,7 +258,7 @@ has_active_display_manager() {
 
 install_dependencies() {
     local packages=(
-        hyprland hyprpaper hyprlock gtk4 gtk4-layer-shell inter-font adwaita-icon-theme
+        hyprland hyprpaper hyprlock gtk4 gtk4-layer-shell librsvg inter-font adwaita-icon-theme
         pipewire wireplumber networkmanager bluez bluez-utils playerctl
         brightnessctl polkit-gnome xdg-desktop-portal-hyprland wl-clipboard
         pkgconf cmake meson cpio
@@ -366,6 +366,19 @@ build_and_install_orion_bars() {
         "$DATA_DIR/plugins/orion-bars.so"
     hyprpm disable hyprbars 2>/dev/null || true
     msg_ok "orion-bars is installed." "orion-bars está instalado."
+}
+
+build_and_install_orion_expose() {
+    msg_info "Building the orion-expose plugin..." \
+        "Compilando el complemento orion-expose..."
+    if ! make -C "$REPO_DIR/plugins/orion-expose"; then
+        msg_warn "Could not build orion-expose; continuing without it." \
+            "No se pudo compilar orion-expose; la instalación continuará sin él."
+        return 0
+    fi
+    install -Dm755 "$REPO_DIR/plugins/orion-expose/orion-expose.so" \
+        "$DATA_DIR/plugins/orion-expose.so"
+    msg_ok "orion-expose is installed." "orion-expose está instalado."
 }
 
 is_orion_link() {
@@ -489,6 +502,7 @@ install_dependencies
 link_configuration
 configure_gtk_buttons
 build_and_install_orion_bars
+build_and_install_orion_expose
 build_and_install_orion
 if [[ "$ACTION" == "update" ]]; then
     msg_info "Orion update completed." "Actualización de Orion completada."

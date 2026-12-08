@@ -2,6 +2,191 @@
 
 Immutable reverse-chronological technical log linking every `[T-NNN]` task in `docs/DEVLOG.md`, exact Git commits, AI reasoning, Kimi retry diagnostics, and handoff notes for subsequent agents. Never delete historical entries or commit hashes.
 
+## [T-049] 2026-12-08 — Per-Desktop Hidden Window Drawers (`special:hidden-<id>`, `feat/window-expose`) {#t-049}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-049]`) | **Linked Tasks:** `[T-046]`, `[T-048]` | **Plan:** `docs/plans/068-per-desktop-hidden-drawers.md`
+- **Commits (immutable):** `a4ac994` — `feat(hidden): scope hidden window drawers per desktop`
+- **Execution:** `Kimi (kimi-k3.1-pro, --coder auto, attempt 2/5, 399s, 0 Claude tokens)` — attempt 1 implemented all 5 files and committed `a4ac994` before hitting `max_turns (18)`; attempt 2 verified clean plugin build, `luac -p`, and `./tools/check-gates.sh` without duplicating the commit.
+- **Technical reasoning & mental model:**
+  - Hyprland special workspaces are monitor-global if a single `special:hidden` name is reused; naming them `special:hidden-<ws.id>` plus auto-closing any mismatched `special:hidden*` drawer on `workspace.active` isolates hidden windows strictly per desktop.
+  - Routing all hide triggers (`Super+H`, `hyprbars` yellow button, and Rust `WindowAction::Hide`) through `_G.orion_hide_window` keeps a single source of truth for the `special:hidden-<ws.id>` naming scheme.
+  - In `plugins/orion-expose/expose.cpp`, `CURRENT_WORKSPACE` filters `Ocultas` to `special:hidden-<active_id>`, while `ALL_WORKSPACES` aggregates all `special:hidden-*` drawers ordered by parsed owner ID and restores clicked hidden windows directly onto their owner desktop.
+- **Handoff notes for next AI:**
+  - Keep `special:hidden` legacy matching in `is_hidden_workspace` / `parse_active_window_state` so any window moved manually to `special:hidden` remains unhideable.
+
+## [T-048] 2026-12-07 — Fix Off-Workspace Live Window Snapshots & In-Exposé Workspace Switching (`feat/window-expose`) {#t-048}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-048]`) | **Linked Tasks:** `[T-046]`, `[T-047]` | **Plan:** `docs/plans/067-fix-offworkspace-snapshots-and-workspace-switching.md`
+- **Commits (immutable):** `fd935a6` — `fix(expose): capture off-workspace live snapshots and allow workspace switching`
+- **Execution:** `Kimi (kimi-k3.1-pro, --coder auto, attempt 1/5, 186s, 0 Claude tokens)`
+- **Technical reasoning & mental model:**
+  - `makeSnapshotFB(window, Render::eSceneMode::WORKSPACE_WINDOWS)` returned `nullptr` for inactive workspaces, causing `renderOverride` to draw `makeFallbackCardTexture` (window title text only). Meanwhile the default `makeSnapshotFB(window)` requires the window's workspace to be both `visible()` and bound as the monitor's `m_activeWorkspace` (or `m_activeSpecialWorkspace` for `SPECIAL` workspaces) with `m_alpha = 1.0F` and `m_renderOffset = {0, 0}` so `resolveWindowPresentation` sets `workspaceVisible = true, alphaVisible = true`.
+  - Temporarily saving & swapping all 6 fields around `makeSnapshotFB(window)` and guarding `onWorkspaceActive()` with `m_inSnapshot || m_switchingWorkspace` reproduces the exact active-workspace render context without emitting workspace-change events.
+  - Intercepting `Super + Ctrl + Left/Right` and `Super + 1..0` BEFORE plain arrow-key navigation in `onKeyboardKey()` lets users browse across desktops (including empty ones) inside `Super + Tab` while keeping keyboard/pointer seat focus cleared.
+- **Handoff notes for next AI:**
+  - `onWorkspaceActive()` must remain guarded by `m_inSnapshot || m_switchingWorkspace` so internal workspace switches or snapshot swaps never auto-close Exposé.
+
+## [T-047] 2026-12-07 — Fix Off-Workspace Transparent Previews & Reverse-DNS App Icons (Ghostty) (`feat/window-expose`) {#t-047}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-047]`) | **Linked Task:** `[T-046]` | **Plans:** `docs/plans/065-fix-expose-offworkspace-alpha-and-rdns-icons.md`, `docs/plans/066-fix-expose-scene-mode-and-icon-parent-res.md`
+- **Commits (immutable):**
+  - `3aaee2d` — `fix(expose): render off-workspace alpha and reverse-DNS icons`
+  - `6a17c75` — `fix(expose): use WORKSPACE_WINDOWS snapshot mode and full icon resolution`
+- **Execution:** **0 Kimi / 0 Claude tokens used**:
+  - Plan 065: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 67s)` — attempt 1 left helper functions unused (`-Wunused-function`); attempt 2 wired them, compiled cleanly, and committed `3aaee2d`.
+  - Plan 066: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 2/4, 71s)` — attempt 1 edited both files and hit `max_turns (12)` during final check; attempt 2 verified clean build + `./tools/check-gates.sh` and committed `6a17c75`.
+- **Technical reasoning & mental model:**
+  - `fs::path("com.mitchellh.ghostty").stem()` treated `.ghostty` as a file extension and returned `"com.mitchellh"`; stripping only `.svg`/`.png`/`.xpm` preserves all reverse-DNS Wayland/Flatpak icon names (`com.mitchellh.ghostty`, `org.wezfurlong.wezterm`, etc.).
+  - Walking ancestor directories in `iconResolution()` handles standard XDG `<theme>/<NxN>/apps/<icon>.png` layouts so high-res `256x256`/`512x512` PNGs beat `16x16`.
+  - Because `hypr/hyprland.lua` animates workspaces with `style = "fade"`, inactive workspaces keep `workspace->m_alpha->value() == 0.0f` and `workspaceVisible == false`; combining `Render::eSceneMode::WORKSPACE_WINDOWS` with direct non-signalling save/restore of `m_alpha->value()` and `m_renderOffset->value()` produces opaque off-workspace snapshots without disturbing Hyprland's animation manager.
+- **Handoff notes for next AI:**
+  - Always use `Render::eSceneMode::WORKSPACE_WINDOWS` when taking Hyprland 0.57.2 snapshots of windows on inactive or special workspaces.
+
+## [T-046] 2026-12-07 — Exposé Hidden Tab, `Super+Shift+Tab` All-Desktops Mode, Floating App Icons & Corner Close Button (`feat/window-expose`) {#t-046}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-046]`) | **Linked Tasks:** `[T-042]`, `[T-043]`, `[T-044]`, `[T-045]` | **Plans:** `docs/plans/062-expose-ui-icons-and-geometry.md`, `docs/plans/063-expose-tabs-all-workspaces-and-icons-wiring.md`, `docs/plans/064-wire-expose-all-language-and-polish.md`
+- **Commits (immutable):**
+  - `1db3a64` — `feat(expose): add UI helpers, icon cache, and updated geometry`
+  - `1a275ec` — `feat(expose): wire tabs, all workspaces, and icons`
+  - `9e9a080` — `feat(expose): wire Super+Shift+Tab, language sync, and layout polish`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 062: `Kimi (kimi-k3.1-pro, --coder auto, attempt 2/5, 319s)` — attempt 1 hit `max_turns (16)` after creating `icons.*`/`ui.*`; attempt 2 finished `layout.*`/`Makefile`, built with 0 warnings, and committed `1db3a64`.
+  - Plan 063: `Kimi (kimi-k3.1-pro, --coder auto, attempt 3/5, 543s)` — attempts 1–2 hit `max_turns (18)` wiring `expose.{hpp,cpp}`; attempt 3 completed `main.cpp`, compiled with 0 warnings, passed `./tools/check-gates.sh`, and committed `1a275ec`.
+  - Plan 064: `--coder deepseek-auto` cascade (`274s`) — DeepSeek applied all 6 edits and committed `9e9a080`, then hit `max_turns (12)` because `bash -n` is not in `ALLOWED_TOOLS`; Kimi fallback attempt 1/3 verified the clean build, `luac -p`, and `./tools/check-gates.sh` without duplicating the commit.
+- **Technical reasoning & mental model:**
+  - `CExposeIconCache` resolves `.desktop` entries via `gio-unix-2.0` (`GDesktopAppInfo` + `StartupWMClass` fallback) and XDG icon themes, rasterizing SVG via `librsvg-2.0` and PNG via `gdk-pixbuf-2.0` onto transparent `CAIRO_FORMAT_ARGB32` surfaces so icons float cleanly half-in/half-out at bottom-center with zero circle/border.
+  - Because `closeButtonBox` sits centered on the top-right corner (`{ x + w - 14, y - 14, 28, 28 }`, 1/4 in / 3/4 out), `updateHover()` preserves `m_hoveredIdx` via a `stickyClose` check whenever the cursor moves onto the outer 3/4 of the button.
+  - Off-workspace and `special:hidden` windows require temporarily toggling `workspace->m_forceRendering = true` around `makeSnapshotFB(window)` (always restored immediately afterward) and tracking per-item `sourceMonSize` for multi-monitor FBO affine mapping, with `makeFallbackCardTexture` as a clean fallback if a hidden surface has no snapshot yet.
+  - Architect audit of Plans 062–063 caught that `y = 18` overlapped Orion's 32px top bar clock, `GAP = 24` risked row-1 bottom icons touching row-2 tiles, and `removeWindow` did not decrement tab counts — all fixed in Plan 064 (`y = 44`, `MARGIN_TOP = 98`, `GAP = 36`, live counter decrement, smooth tab alpha).
+- **Handoff notes for next AI:**
+  - When `orion settings` later updates the user's language live, call `hl.plugin.orion_expose.set_language(lang)` (or re-run `hyprctl reload`) so Exposé's tab bar and workspace badges switch immediately.
+  - Consider adding `Bash(bash -n:*)` to `ALLOWED_TOOLS` in `tools/run-coder.sh` so DeepSeek can validate `install.sh` directly without spending turns on denied commands.
+
+## [T-045] 2026-12-07 — Stabilize Exposé Spatial Window Order & Fix `Super` Modifier Desync (`feat/window-expose`) {#t-045}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-045]`) | **Linked Tasks:** `[T-042]`, `[T-043]`, `[T-044]` | **Plan:** `docs/plans/061-fix-expose-stable-order-and-modifier-release.md`
+- **Commits (immutable):** `4a14ea2` — `fix(expose): stabilize ordering and modifier release`
+- **Execution:** `--coder deepseek-auto` cascade → `Kimi (kimi-k3.1-pro, attempt 2/3 after 4 DeepSeek failures, 248s, 0 Claude tokens)`
+- **Technical reasoning & mental model:**
+  - `Desktop::windowState()->windows()` reflects focus Z-order, which mutates as `follow_mouse = 1` focuses hovered windows; sorting `m_items` by `(floor(centerY/200), centerX, uintptr_t)` yields a deterministic spatial order independent of cursor position.
+  - Cancelling `WL_KEYBOARD_KEY_STATE_RELEASED` on `KEY_LEFTMETA` (`Super`) prevented Hyprland's XKB state machine from clearing `Super` after the very first `Super+Tab`, explaining why `Super+Tab` worked once right after boot and then required two presses afterward.
+  - Clearing `g_pSeatManager` keyboard & pointer focus on open prevents any input from reaching clients while allowing modifier/release events to pass through to Hyprland's XKB state cleanly.
+- **Handoff notes for next AI:**
+  - Any future Hyprland plugin cancelling `input.keyboard.key` MUST let `WL_KEYBOARD_KEY_STATE_RELEASED` and modifier keys pass through to avoid XKB modifier desync, and clear `g_pSeatManager` focus instead.
+
+## [T-044] 2026-12-07 — Map Full-Monitor `makeSnapshotFB` Textures 1:1 to Window Tiles (`feat/window-expose`) {#t-044}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-044]`) | **Linked Tasks:** `[T-042]`, `[T-043]` | **Plan:** `docs/plans/060-fix-expose-monitor-fbo-mapping.md`
+- **Commits (immutable):**
+  - `be02aee` — `fix(expose): map monitor-sized snapshots to window tiles`
+  - `6b67f88` — `chore(expose): verify monitor FBO snapshot mapping`
+- **Execution:** `Kimi (kimi-k3.1-pro, --coder auto, attempt 2/5, 186s, 0 Claude tokens)` — explicitly requested by user.
+- **Technical reasoning & mental model:**
+  - `IHyprRenderer::makeSnapshotFB(PHLWINDOW)` internally uses `beginFullFakeRender(monitor, ...)` and produces a framebuffer sized to `monitor->m_pixelSize` (transparent everywhere except the window's original monitor-local rect).
+  - Drawing the texture at `{ current.x - origBox.x * sx, current.y - origBox.y * sy, texLogical.x * sx, texLogical.y * sy }` maps the window sub-rect 1:1 onto `current` with zero jump at `m_progress == 0` (`sx = sy = 1.0`) and preserves native Hyprland rounded corners and drop shadow.
+  - Throttling `makeSnapshotFB` to `SNAPSHOT_INTERVAL_MS = 33.0` (with immediate capture on open / new windows) prevents unnecessary per-frame FBO reallocation at 144Hz while keeping windows live.
+- **Attempt log:**
+  - Attempt 1/5 implemented the mapping & throttling and committed `be02aee`, hitting `max_turns (12)`; Attempt 2/5 verified clean compilation + `./tools/check-gates.sh` (`6b67f88`).
+- **Handoff notes for next AI:**
+  - Because `makeSnapshotFB` includes transparent pixels across the whole monitor, if a window ever extends outside monitor bounds, consider setting `textureData.clipBox` around `current` + shadow margin if clipping is ever needed.
+
+## [T-043] 2026-12-06 — Fix Exposé Fake Box Artifacts, Visible Bounds Alignment & Single-Press `Super+Tab` (`feat/window-expose`) {#t-043}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-043]`) | **Linked Task:** `[T-042]` (`6abc1cc`, `4482b7c`) | **Plans:** `docs/plans/058-fix-expose-box-chrome-and-double-toggle.md`, `docs/plans/059-fix-expose-initial-arrow-select.md`
+- **Commits (immutable):**
+  - `8ec15ff` — `fix(expose): align window rendering and toggle debounce`
+  - `0e3c0b3` — `fix(expose): activate initial arrow selection and enter fallback`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 058: `--coder deepseek-auto` cascade (DeepSeek 4/4 hit missing `WindowPresentation.hpp` header -> Kimi attempt 1/3 added the include, compiled with 0 warnings, committed `8ec15ff` in 164s total).
+  - Plan 059: `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 21s, 0 Kimi / 0 Claude tokens)` -> `0e3c0b3`.
+- **Technical reasoning & mental model:**
+  - `CRectPassElement` has no blur, so drawing an expanded dark rect behind each window created an ugly solid frame; meanwhile `getFullWindowBoundingBox()` includes ~18px of transparent drop-shadow padding around the window, causing `CBorderPassElement` and `closeButtonBox` to float detached from the actual window edges.
+  - Using `mainBox + getFullWindowReservedArea()` as `origBox` while dynamically expanding the `CTexPassElement` draw box when `tex->m_size / scale` matches `fullBox.size()` aligns borders and the `×` close button tightly to the real window edges with zero fake boxes.
+  - Because Hyprland dispatches `Super+Tab` to `toggle()` (`beginOpen()`) and then delivers the same `KEY_TAB + META` event to `onKeyboardKey()` milliseconds later, sharing a `220ms` `m_lastToggle` debounce in both `toggle()` and `onKeyboardKey()` eliminates the immediate self-close on the first keypress.
+- **Handoff notes for next AI:**
+  - Remember to unload the old `.so` (`hyprctl plugin unload ...`) before loading a newly compiled `orion-expose.so` in an active Hyprland session so the new binary takes effect immediately.
+
+## [T-042] 2026-12-06 — Native Hyprland 0.57.2 C++ GPU-Scaled Live Exposé Plugin (`plugins/orion-expose/`, `feat/window-expose`) {#t-042}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-042]`) | **Linked Tasks:** `[T-040]`, `[T-041]` | **Plans:** `docs/plans/056-orion-expose-cpp-plugin.md`, `docs/plans/057-wire-orion-expose-plugin-and-hook-fix.md`
+- **Commits (immutable):**
+  - `6abc1cc` — `feat(expose): add native Hyprland overview plugin`
+  - `4482b7c` — `fix(expose): wire native plugin and harden hooks`
+  - `731011b` — `chore(tools): allow make in coder ALLOWED_TOOLS`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 056: `Kimi (kimi-k3.1-pro)` attempt 5/5 (1158s; attempts 1–4 hit `max_turns (18)` iterating on Hyprland 0.57.2 headers; attempt 5 replaced non-existent `CTexture` with `g_pHyprRenderer->createTexture(cairo_surface_t*)` and built with 0 warnings under `-Wall -Wextra -Wpedantic`).
+  - Plan 057: `--coder deepseek-auto` cascade in action — DeepSeek attempts 1–4 hit `max_turns (12)` (partly due to `bash -n` permission denial), automatically fell back to `Kimi (kimi-k3.1-pro)` attempt 1/3 which passed all gates and committed `4482b7c` (217s total).
+- **Technical reasoning & mental model:**
+  - Lua physical resize (`[T-040]`) reflowed terminal/app internals and allowed typing/interaction inside windows; native C++ plugin hooks `Render::IHyprRenderer::renderWorkspaceWindows` & `renderWorkspaceWindowsFullscreen` (both `eSceneMode` and non-`eSceneMode` overloads, matched strictly via `match.demangled.contains(name + "(")` so substring search cannot misbind) and captures live GPU FBOs in `Event::bus()->m_events.render.pre` via `g_pHyprRenderer->makeSnapshotFB(window)` under an `m_inSnapshot` re-entrancy guard.
+  - All input events (`input.mouse.{move,button,axis}`, `input.keyboard.key`) cancel via `info.cancelled = true` when active so zero clicks/scroll/keystrokes leak into underlying apps; `setCursorFromName("pointer", true)` updates pointer feedback cleanly on hover.
+  - `hypr/orion_expose.lua` routes `SUPER + Tab` to `hl.plugin.orion_expose.toggle()` when loaded and retains the Lua fallback otherwise; `install.sh` compiles and installs `orion-expose.so` alongside `orion-bars.so`.
+- **Handoff notes for next AI:**
+  - `plugins/orion-expose/` compiles against `/usr/include/hyprland` (Hyprland 0.57.2) with `make -C plugins/orion-expose`; if Hyprland upgrades its renderer headers later, check `IHyprRenderer::renderWorkspaceWindows*` and `makeSnapshotFB` signatures first.
+
+## [T-041] 2026-12-06 — Fix Invalid `workspace.focused` Event Name in `hypr/orion_expose.lua` (`feat/window-expose`) {#t-041}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-041]`) | **Linked Task:** `[T-040]` (`1a8cf49`) | **Plan:** `docs/plans/055-fix-expose-workspace-active-event.md`
+- **Commits (immutable):** `0d27a55` — `fix(expose): use valid workspace.active event in Lua config`
+- **Execution:** `DeepSeek (deepseek-flash, --coder deepseek-auto, attempt 1/4, 11s, 0 Kimi / 0 Claude tokens)`
+- **Technical reasoning & mental model:**
+  - Hyprland 0.57.2 threw a config load error at `hypr/orion_expose.lua:308` because `HL.EventName` defines `"workspace.active"`, not `"workspace.focused"`.
+  - Updated line 308 to `hl.on("workspace.active", ...)`; `luac -p` ran directly inside the coder thanks to `01d5fce` (`ALLOWED_TOOLS`).
+- **Handoff notes for next AI:**
+  - Valid workspace events in Hyprland 0.57.2 Lua (`hl.meta.lua` lines 36–41) are `"workspace.active"`, `"workspace.created"`, `"workspace.created_early"`, `"workspace.move_to_monitor"`, `"workspace.removed"`, and `"workspace.special_active"`.
+
+## [T-040] 2026-12-06 — Native Hyprland Lua Physical Window Exposé (`Super+Tab`) & Cleanup of Superseded GTK4 Overlay (`feat/window-expose`) {#t-040}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-040]`) | **Linked Tasks:** `[T-038]`, `[T-039]` | **Plans:** `docs/plans/053-lua-physical-window-expose.md`, `docs/plans/054-cleanup-unused-gtk-expose.md`
+- **Commits (immutable):**
+  - `1a8cf49` — `feat(expose): add native physical window overview`
+  - `0106c99` — `refactor(expose): remove unused gtk overlay and polish lua geometry`
+  - `01d5fce` — `chore(tools): allow git rm and luac in coder ALLOWED_TOOLS`
+- **Execution:** **0 Claude tokens used**:
+  - Plan 053: `Kimi (kimi-k3.1-pro)` attempt 1/5 (223s).
+  - Plan 054: First run hit `ALLOWED_TOOLS` missing `git rm` (DeepSeek 4/4 -> Kimi 1/3 reported permission rejection cleanly, proving the new cascade works). Architect stopped the run before wasting Claude tokens, added `Bash(git rm:*)` and `Bash(luac:*)` to `tools/run-coder.sh` (`01d5fce`), and re-ran `--coder deepseek-auto`: `DeepSeek (deepseek-flash)` completed all 26 file deletions/edits on attempt 2/4 in **42s** (`0106c99`, 0 Kimi / 0 Claude tokens).
+- **Technical reasoning & mental model:**
+  - User preferred real physical Hyprland windows moving & shrinking on the desktop (zero overlay, zero duplicate copies behind translucent glass) over a GTK4 screencopy overlay.
+  - `hypr/orion_expose.lua` saves each window's `{ addr, x, y, w, h, was_tiled, was_fullscreen }`, arranges mapped active-workspace windows in 1–4 balanced rows accounting for `orion-bars` titlebar height (`bar_h`), and enters `"orion-expose"` submap (`Escape`/`Super+Tab`/empty `mouse:272` cancel; `mouse:272` on slot or `Return` selects & raises; arrows focus; `Q` closes & re-lays out; `workspace.focused` safely exits).
+  - Removing the unused GTK4 Exposé overlay and `wayland-client`/`wayland-protocols-hyprland` keeps the `orion` crate lean and free of dead code while preserving full immutable commit history (`f46d440`..`aed6fa9`).
+- **Handoff notes for next AI:**
+  - `tools/run-coder.sh` now allows `Bash(git rm:*)` and `Bash(luac:*)` in `ALLOWED_TOOLS`, enabling coders to delete tracked files and validate Hyprland Lua syntax directly.
+
+## [T-039] 2026-12-06 — Redesign Exposé Overlay to GNOME-Style Proportional Overview (`/claude`, `feat/window-expose`) {#t-039}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-039]`) | **Linked Task:** `[T-038]` (`f46d440`, `fee6948`, `0510b90`, `823380b`, `506fed2`) | **Plan:** `docs/plans/052-claude-gnome-overview-expose.md`
+- **Commits (immutable):** `aed6fa9` — `feat(expose): redesign overlay to GNOME proportional overview layout`
+- **Execution:** `Claude (/claude direct, sonnet, effort=high, 3m19s)` — explicitly invoked by user with GNOME Overview reference screenshot.
+- **Technical reasoning & mental model:**
+  - The initial Exposé UI (`823380b`/`506fed2`) rendered uniform `280x168` framed cards inside a `ScrolledWindow` with `640px` captures, which felt like a modal thumbnail picker rather than GNOME Overview spreading the actual windows proportionally across the screen.
+  - `src/core/expose_layout.rs::compute_gnome_layout()` evaluates row counts `1..=min(N, 4)` using width-balanced contiguous partitions, maximizes a shared scale `s <= 0.85` against each window's real dimensions (`win.width x win.height`), and centers each row horizontally and the full stack vertically within the active monitor's logical bounds (`parse_monitor_logical_size` from `j/monitors`).
+  - `src/ui/expose/card.rs` strips all card chrome (`padding: 0`, `border: none`, transparent bg) so the `12px`-rounded `Picture` (`MAX_CAPTURE_WIDTH = 1440`) floats directly over the blurred desktop with a subtle drop shadow, `2px` `@orion_accent` highlight ring, non-targeting circular app-icon badge at bottom-center, and hover-revealed title pill + `@orion_danger` close button.
+  - `render::select()` toggles `.orion-expose-tile-selected` in place without rebuilding widgets, paired with 2D spatial `slot_next_index()` navigation across uneven centered rows.
+- **Attempt log:**
+  - Claude Master completed all 12 source/test/CSS edits cleanly and passed `./tools/check-gates.sh` (48/48 tests, 0 warnings), hitting `max_turns (20)` right before `git commit`. Architect audited the full diff, verified 0 missing CSS tokens in `assets/styles/expose.css`, and committed `aed6fa9`.
+- **Handoff notes for next AI:**
+  - Empty-space click dismissal attaches bubble-phase `connect_released` `GestureClick` controllers to both `backdrop` and `canvas` (never claiming `pressed` on ancestors of buttons, honoring the `[T-034]` GTK4 gesture invariant).
+
+## [T-038] 2026-12-06 — Window Exposé Overlay (`Super+Tab`) with Real Thumbnails, `Windows`/`Hidden` Tabs & 4-Tier Cascade Router (`feat/window-expose`) {#t-038}
+- **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-038]`) | **Plans:** `docs/plans/047-expose-core-and-tests.md`, `048-expose-wayland-service.md`, `049-expose-ipc-and-wiring.md`, `050-expose-gtk4-ui-css-and-bind.md`, `051-fix-expose-css-tokens-and-window-class.md`
+- **Commits (immutable):**
+  - `f46d440` — `feat(expose): add core domain and pixel normalization`
+  - `4106ec9` — `chore(tools): add DeepSeek(4) -> Kimi(3) -> Claude cascade and update rules`
+  - `fee6948` — `feat(expose): add Wayland thumbnail capture service`
+  - `0510b90` — `feat(expose): wire expose IPC, events, and thumbnail streaming`
+  - `56db871` — `docs(plans): add plan 049 for expose IPC and wiring`
+  - `823380b` — `feat(expose): add GTK4 overlay UI and styling`
+  - `506fed2` — `fix(expose): correct css tokens, window class, and grid spacing`
+- **Execution:** **0 Claude tokens used** across all 5 plans:
+  - Plan 047: `Kimi (kimi-k3.1-pro)` attempt 2/5 (525s).
+  - Cascade router + rules (`4106ec9`): Architect (`agy`) direct tooling update, verified with 3 isolated cascade tests.
+  - Plan 048: `Kimi (kimi-k3.1-pro)` attempt 5/5 (970s).
+  - Plan 049: `DeepSeek (deepseek-flash)` via `--coder deepseek-auto` attempt 2/4 (**86s**, 0 Kimi / 0 Claude tokens).
+  - Plan 050: `Kimi (kimi-k3.1-pro)` attempt 4/5 (669s).
+  - Plan 051: `DeepSeek (deepseek-flash)` via `--coder deepseek-auto` attempt 3/4 (**86s**, 0 Kimi / 0 Claude tokens).
+- **Technical reasoning & mental model:**
+  - Using `wayland-client 0.31` + `wayland-protocols-hyprland 1.2` (`hyprland_toplevel_export_manager_v1`) with an unlinked temp file in `$XDG_RUNTIME_DIR` passed to `wl_shm.create_pool` gives live per-window captures (even for obscured windows) with zero `unsafe`, zero C++ ABI coupling, and zero app window resizing.
+  - `normalize_shm_pixels()` downscales large captures to <=640px wide in pure Rust (preserving aspect ratio, handling `ARGB`/`XRGB`/`ABGR`/`XBGR` and `y_invert`), keeping per-thumbnail RAM under ~500 KB.
+  - Architect audit of `fee6948` caught a blocking `guard.read()` + missing `s.finished` early exit on `Event::Failed` (critical for unmapped `special:hidden` windows); fixed in Plan 049 via bounded `queue.roundtrip(state)` loop.
+  - Architect audit of `823380b` caught 5 visual/CSS defects before Arch testing: non-existent `@orion_fg`/`@orion_muted` tokens, missing `orion-expose` window class & `--windowed` guard, invalid GTK4 CSS `column-spacing`/`row-spacing`, `@orion_accent` instead of `@orion_danger` on close hover, and hardcoded fallback icon ignoring `IconTheme` lookup; fixed in Plan 051 via DeepSeek in 86s.
+- **Attempt log:**
+  - Plan 047: Attempt 1/5 hit `max_turns (12)`; Attempt 2/5 trimmed `expose.rs` to 210 lines, passed gates (`f46d440`).
+  - Plan 048: Attempts 1–4 hit `max_turns (12)` while splitting `expose_capture/protocol.rs`; Attempt 5/5 passed gates and committed `fee6948`.
+  - Plan 049: DeepSeek Attempt 1/4 committed full implementation (`0510b90`) and hit `max_turns (12)` leaving plan file untracked; Attempt 2/4 committed plan (`56db871`) and passed all gates.
+  - Plan 050: Attempts 1–3 hit `max_turns (12)` splitting `src/ui/expose/{mod,card,input,render}.rs`; Attempt 4/5 fixed `dead_code` on `button`, passed gates (`823380b`).
+  - Plan 051: DeepSeek Attempts 1–2 hit `max_turns (12)` after accidentally dropping `current_windows` re-export; Attempt 3/4 restored import, verified all tokens, passed gates (`506fed2`).
+- **Handoff notes for next AI:**
+  - `hyprland-toplevel-export-v1` may emit `Event::Failed` for windows currently unmapped in `special:hidden`; `CardWidget` gracefully shows the app's `IconTheme` icon + title fallback and caches received thumbnails by window address across tab switches.
+  - Remember Hyprland 0.57.2 Lua dispatchers for targeted windows require table syntax: `hl.dsp.focus({ window = "address:0x..." })`, `hl.dsp.window.close({ window = "address:0x..." })`, and `hl.dsp.window.move({ workspace = N, window = "address:0x...", follow = false })`.
+
 ## [T-037] 2026-12-06 — Integrate DeepSeek Provider & Network Error Detection in `tools/run-coder.sh` (`chore/run-coder-deepseek`) {#t-037}
 - **Linked DEVLOG:** `docs/DEVLOG.md` (`[T-037]`) | **Plan:** Direct Architect tooling update (no `src/`/`tests/`/`assets/styles/`/`hypr/` changes)
 - **Commits (immutable):** `809da07` — `chore(tools): integrate DeepSeek coder modes and network env-error checks`

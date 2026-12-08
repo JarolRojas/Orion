@@ -22,7 +22,11 @@ Follow this workflow for every coding, styling, or Hyprland configuration reques
   - **Tests Required:** exact test file and cases in `tests/`.
 
 ## 3. Select Coder & Execute
-- Default (`--coder auto`): **always start with Kimi** (up to 5 real attempts against `./tools/check-gates.sh`, including design/CSS/runtime fixes), then auto-escalates to **Claude** only after 5 failures:
+- **Simple / straightforward tasks (`--coder deepseek-auto`):** Starts with **DeepSeek** (4 attempts) -> **Kimi** (3 attempts) -> **Claude** (master):
+  ```bash
+  ./tools/run-coder.sh docs/plans/NNN-short-name.md --coder deepseek-auto
+  ```
+- **Complex tasks (`--coder auto`):** Starts with **Kimi** (5 attempts) -> **Claude** (master):
   ```bash
   ./tools/run-coder.sh docs/plans/NNN-short-name.md
   ```

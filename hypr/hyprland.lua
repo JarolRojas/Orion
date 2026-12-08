@@ -1,5 +1,6 @@
 local vars = require("orion_vars")
 local snap = require("orion_snap")
+local expose = require("orion_expose")
 
 _G.orion_toggle_maximize = function()
     snap.toggle_maximize(vars)
@@ -21,9 +22,22 @@ _G.orion_snap_down = function()
     snap.snap_direction("down", vars)
 end
 
+local function is_hidden_workspace(name)
+    return name == "special:hidden" or name:sub(1, 15) == "special:hidden-"
+end
+
+_G.orion_hide_window = function()
+    local win = hl.get_active_window()
+    local mon = hl.get_active_monitor()
+    local ws = mon and mon.active_workspace
+    if win and ws and ws.id and not (win.workspace and is_hidden_workspace(win.workspace.name)) then
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden-" .. tostring(ws.id), follow = false }))
+    end
+end
+
 _G.orion_unhide_window = function()
     local win = hl.get_active_window()
-    if not win or not win.workspace or win.workspace.name ~= "special:hidden" then
+    if not win or not win.workspace or not is_hidden_workspace(win.workspace.name) then
         return
     end
     local mon = hl.get_active_monitor()
@@ -43,6 +57,17 @@ local orion_bars_file = io.open(orion_bars_path, "r")
 if orion_bars_file then
     orion_bars_file:close()
     pcall(hl.plugin.load, orion_bars_path)
+end
+
+local orion_expose_path = os.getenv("HOME") .. "/.local/share/orion/plugins/orion-expose.so"
+local orion_expose_file = io.open(orion_expose_path, "r")
+if orion_expose_file then
+    orion_expose_file:close()
+    pcall(hl.plugin.load, orion_expose_path)
+end
+
+if hl.plugin and hl.plugin.orion_expose and hl.plugin.orion_expose.set_language then
+    pcall(hl.plugin.orion_expose.set_language, vars.language)
 end
 
 hl.config({
@@ -134,7 +159,7 @@ if hl.plugin and hl.plugin.hyprbars then
         fg_color = "rgb(febc2e)",
         size = 12,
         icon = "",
-        action = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"special:hidden\", follow = false })'",
+        action = "hyprctl dispatch 'orion_hide_window'",
     })
     hl.plugin.hyprbars.add_button({
         bg_color = "rgb(28c840)",
@@ -256,23 +281,34 @@ hl.bind(mainMod .. " + H", function()
     if not win then
         return
     end
-    if win.workspace and win.workspace.name == "special:hidden" then
-        local mon = hl.get_active_monitor()
-        local ws = mon and mon.active_workspace
-        if ws and ws.id then
-            hl.dispatch(hl.dsp.window.move({ workspace = ws.id, follow = false }))
-        end
+    if win.workspace and is_hidden_workspace(win.workspace.name) then
+        _G.orion_unhide_window()
     else
-        hl.dispatch(hl.dsp.window.move({ workspace = "special:hidden", follow = false }))
+        _G.orion_hide_window()
     end
 end)
 hl.bind(mainMod .. " + SHIFT + H", function()
     local mon = hl.get_active_monitor()
-    local was_open = mon and mon.active_special_workspace and mon.active_special_workspace.name == "special:hidden"
-    hl.dispatch(hl.dsp.workspace.toggle_special("hidden"))
+    local ws = mon and mon.active_workspace
+    if not ws or not ws.id then
+        return
+    end
+    local drawer = "hidden-" .. tostring(ws.id)
+    local special = "special:" .. drawer
+    local was_open = mon.active_special_workspace and mon.active_special_workspace.name == special
+    hl.dispatch(hl.dsp.workspace.toggle_special(drawer))
     if not was_open then
         local label = vars.language == "es" and "Ventanas ocultas" or "Hidden windows"
         hl.exec_cmd("$HOME/.local/bin/orion toast '" .. label .. "' || orion toast '" .. label .. "'")
+    end
+end)
+hl.on("workspace.active", function()
+    local mon = hl.get_active_monitor()
+    local ws = mon and mon.active_workspace
+    local drawer = mon and mon.active_special_workspace
+    if ws and ws.id and drawer and is_hidden_workspace(drawer.name) and
+        drawer.name ~= "special:hidden-" .. tostring(ws.id) then
+        hl.dispatch(hl.dsp.workspace.toggle_special(drawer.name:sub(9)))
     end
 end)
 hl.bind("ALT + Tab", function()
@@ -288,6 +324,7 @@ hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 40, y = 0, rel
 hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.resize({ x = 0, y = -40, relative = true }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.window.resize({ x = 0, y = 40, relative = true }), { repeating = true })
 snap.setup(mainMod, vars)
+expose.setup(mainMod, vars)
 hl.bind(mainMod .. " + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
 hl.bind(mainMod .. " + CTRL + Right", hl.dsp.focus({ workspace = "r+1" }))
 hl.bind(mainMod .. " + CTRL + SHIFT + Left", hl.dsp.window.move({ workspace = "r-1" }))
@@ -319,6 +356,9 @@ hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("orion settings"))
 hl.on("hyprland.start", function()
     if not (hl.plugin and hl.plugin.hyprbars) and orion_bars_file then
         hl.exec_cmd("hyprctl plugin load \"$HOME/.local/share/orion/plugins/orion-bars.so\" >/dev/null 2>&1 && hyprctl reload")
+    end
+    if not (hl.plugin and hl.plugin.orion_expose) and orion_expose_file then
+        hl.exec_cmd("hyprctl plugin load \"$HOME/.local/share/orion/plugins/orion-expose.so\" >/dev/null 2>&1 && hyprctl reload")
     end
     hl.exec_cmd("command -v hyprpaper >/dev/null 2>&1 && ! pgrep -x hyprpaper >/dev/null 2>&1 && hyprpaper")
     hl.exec_cmd("if [ -x \"$HOME/.local/bin/orion\" ]; then \"$HOME/.local/bin/orion\"; elif command -v orion >/dev/null 2>&1; then orion; fi")
